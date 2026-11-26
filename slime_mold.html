@@ -285,7 +285,13 @@
 
     const mainCanvas = document.getElementById('sim-canvas');
     const mainCtx = mainCanvas.getContext('2d');
-    const camera = createCamera(mainCanvas, () => renderSimulation());
+    const camera = createCamera(
+      mainCanvas,
+      () => renderSimulation(),
+      () => (state.boundary === 'infinite3x3' || state.boundary === 'cross5') && tileLayout.centerRect
+        ? { ox: tileLayout.centerRect.x, oy: tileLayout.centerRect.y, w: tileLayout.tileSize, h: tileLayout.tileSize }
+        : null
+    );
     let tileLayout = { tileSize: 0, tiles: [], centerRect: null };
 
     const CHUNK_SIZE = 32;

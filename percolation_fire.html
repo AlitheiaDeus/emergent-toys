@@ -157,7 +157,13 @@
     let imgData = null, pixelBuffer32 = null;
     const mainCanvas = document.getElementById('sim-canvas');
     const mainCtx = mainCanvas.getContext('2d');
-    const camera = createCamera(mainCanvas, () => renderSimulation());
+    const camera = createCamera(
+      mainCanvas,
+      () => renderSimulation(),
+      () => state.boundary === 'infinite3x3' && tileLayout.tiles.length >= 5
+        ? { ox: tileLayout.tiles[4].x, oy: tileLayout.tiles[4].y, w: tileLayout.tileSize, h: tileLayout.tileSize }
+        : null
+    );
     let tileLayout = { tileSize: 0, tiles: [] };
 
     function allocateBuffers() {

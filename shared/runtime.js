@@ -367,9 +367,17 @@
   /**
    * 2D Orthographic Pan & Zoom Camera (wheel zoom + right/middle/Alt-drag pan)
    */
-  function createCamera(canvas, onChange) {
+  function createCamera(canvas, onChange, getWrapBounds) {
     const cam = { x: 0, y: 0, zoom: 1.0, isPanning: false };
     let panStartX = 0, panStartY = 0, camStartX = 0, camStartY = 0;
+
+    function wrapIfPeriodic() {
+      if (!getWrapBounds) return;
+      const b = getWrapBounds();
+      if (!b || b.w <= 0 || b.h <= 0) return;
+      cam.x = b.ox + ((((cam.x - b.ox) % b.w) + b.w) % b.w);
+      cam.y = b.oy + ((((cam.y - b.oy) % b.h) + b.h) % b.h);
+    }
 
     function screenToWorld(clientX, clientY) {
       const rect = canvas.getBoundingClientRect();
@@ -403,6 +411,7 @@
       const after = screenToWorld(e.clientX, e.clientY);
       cam.x += before.x - after.x;
       cam.y += before.y - after.y;
+      wrapIfPeriodic();
       if (onChange) onChange();
     }, { passive: false });
 
@@ -421,6 +430,7 @@
       if (!cam.isPanning) return;
       cam.x = camStartX - (e.clientX - panStartX) / cam.zoom;
       cam.y = camStartY - (e.clientY - panStartY) / cam.zoom;
+      wrapIfPeriodic();
       if (onChange) onChange();
     });
 
