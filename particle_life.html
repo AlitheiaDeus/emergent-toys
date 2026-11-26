@@ -12,8 +12,8 @@
   <style>
     html, body {
       overflow: hidden;
-      background: #07080b;
-      color: #e2e8f0;
+      background: var(--bg-main);
+      color: var(--text-main);
       font-size: 11px;
       line-height: 1.3;
     }
@@ -37,39 +37,37 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      background: rgba(13, 16, 23, 0.92);
-      border: 1px solid #1f2735;
-      border-radius: 8px;
-      backdrop-filter: blur(6px);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 3px;
       overflow: hidden;
     }
 
     .tele-cell {
       padding: 6px 10px;
-      border-right: 1px solid #1f2735;
+      border-right: 1px solid var(--border);
       display: flex;
       align-items: center;
       gap: 6px;
-      font-family: 'JetBrains Mono', monospace;
       font-variant-numeric: tabular-nums;
     }
     .tele-cell:last-child { border-right: none; }
     .hub-link {
-      color: #cbd5e1;
+      color: var(--text-main);
       text-decoration: none;
-      background: #171c28;
+      background: var(--bg-surface);
       padding: 3px 7px;
-      border-radius: 4px;
-      border: 1px solid #263042;
+      border-radius: 3px;
+      border: 1px solid var(--border);
       font-size: 10px;
     }
-    .hub-link:hover { background: #1f273a; color: #22d3ee; }
+    .hub-link:hover { border-color: var(--accent-primary); color: var(--accent-primary); }
 
-    .status-led { width: 8px; height: 8px; border-radius: 2px; background: #10b981; box-shadow: 0 0 8px rgba(16, 185, 129, 0.8); }
-    .status-led.paused { background: #f59e0b; box-shadow: 0 0 8px rgba(245, 158, 11, 0.8); }
-    .tele-label { color: #7c8ba1; font-size: 10px; letter-spacing: 0.04em; }
-    .tele-val { color: #e2e8f0; font-weight: 600; }
-    .tele-val.accent { color: #22d3ee; }
+    .status-led { width: 8px; height: 8px; border-radius: 2px; background: var(--accent-secondary); }
+    .status-led.paused { background: var(--accent-warm); }
+    .tele-label { color: var(--text-muted); font-size: 10px; letter-spacing: 0.04em; }
+    .tele-val { color: var(--text-main); font-weight: 600; }
+    .tele-val.accent { color: var(--accent-primary); }
 
     .probe-bar {
       position: fixed;
@@ -78,36 +76,33 @@
       z-index: 10;
       display: flex;
       align-items: center;
-      background: rgba(13, 16, 23, 0.92);
-      border: 1px solid #1f2735;
-      border-radius: 8px;
-      backdrop-filter: blur(6px);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 3px;
       overflow: hidden;
     }
     .probe-title {
       padding: 7px 10px;
-      color: #7c8ba1;
-      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-muted);
       font-size: 10px;
       letter-spacing: 0.06em;
-      border-right: 1px solid #1f2735;
-      background: #0a0d13;
+      border-right: 1px solid var(--border);
+      background: var(--bg-input);
     }
     .tool-btn {
       appearance: none;
       border: none;
-      border-right: 1px solid #1f2735;
+      border-right: 1px solid var(--border);
       background: transparent;
-      color: #cbd5e1;
-      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-main);
       font-size: 10px;
       font-weight: 600;
       padding: 7px 11px;
       cursor: pointer;
     }
     .tool-btn:last-child { border-right: none; }
-    .tool-btn:hover { background: #171c28; }
-    .tool-btn.active { background: rgba(34, 211, 238, 0.18); color: #67e8f9; }
+    .tool-btn:hover { background: var(--bg-surface); }
+    .tool-btn.active { background: var(--bg-input); color: var(--accent-primary); }
 
     .hud-panel {
       position: fixed;
@@ -117,9 +112,9 @@
       width: 344px;
       max-width: calc(100vw - 24px);
       z-index: 12;
-      background: #0d1017;
-      border: 1px solid #1f2735;
-      border-radius: 10px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 3px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -135,28 +130,26 @@
       align-items: center;
       justify-content: space-between;
       padding: 0 12px;
-      background: #0a0d13;
-      border-bottom: 1px solid #1f2735;
+      background: var(--bg-input);
+      border-bottom: 1px solid var(--border);
     }
     .hud-title {
-      font-family: 'JetBrains Mono', monospace;
       font-weight: 700;
       font-size: 11px;
       letter-spacing: 0.08em;
-      color: #f59e0b;
+      color: var(--accent-warm);
     }
     .hud-toggle {
       appearance: none;
-      background: #171c28;
-      border: 1px solid #263042;
-      border-radius: 4px;
-      color: #e2e8f0;
-      font-family: 'JetBrains Mono', monospace;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      color: var(--text-main);
       font-size: 10px;
       padding: 3px 8px;
       cursor: pointer;
     }
-    .hud-toggle:hover { border-color: #22d3ee; color: #67e8f9; }
+    .hud-toggle:hover { border-color: var(--accent-primary); color: var(--accent-primary); }
 
     .hud-body {
       flex: 1;
@@ -167,9 +160,9 @@
       gap: 10px;
     }
     .rack-section {
-      background: #121620;
-      border: 1px solid #1f2735;
-      border-radius: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 3px;
       padding: 10px;
       display: flex;
       flex-direction: column;
@@ -182,58 +175,54 @@
       font-size: 10px;
       font-weight: 700;
       letter-spacing: 0.07em;
-      color: #94a3b8;
-      border-bottom: 1px solid #1f2735;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
       padding-bottom: 5px;
-      font-family: 'JetBrains Mono', monospace;
     }
 
     .btn-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
     .btn-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .lab-btn {
       appearance: none;
-      background: #171c28;
-      border: 1px solid #252f42;
-      border-radius: 5px;
-      color: #cbd5e1;
-      font-family: 'JetBrains Mono', monospace;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      color: var(--text-main);
       font-size: 10px;
       font-weight: 600;
       padding: 6px;
       cursor: pointer;
       text-align: center;
     }
-    .lab-btn:hover { border-color: #64748b; background: #1d2434; }
+    .lab-btn:hover { border-color: var(--accent-primary); }
     .lab-btn.active-preset {
-      background: rgba(34, 211, 238, 0.18);
-      border-color: rgba(34, 211, 238, 0.6);
-      color: #a5f3fc;
+      background: var(--bg-input);
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
     }
 
     .matrix-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
     .matrix-tab {
       appearance: none;
-      background: #0b0e14;
-      border: 1px solid #242e40;
-      border-radius: 4px;
-      color: #7c8ba1;
-      font-family: 'JetBrains Mono', monospace;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      color: var(--text-muted);
       font-size: 10px;
       font-weight: 600;
       padding: 5px 4px;
       cursor: pointer;
     }
     .matrix-tab.active {
-      background: rgba(34, 211, 238, 0.18);
-      border-color: rgba(34, 211, 238, 0.55);
-      color: #67e8f9;
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
     }
     .matrix-grid {
       display: grid;
       gap: 2px;
-      background: #090c11;
-      border: 1px solid #1f2735;
-      border-radius: 5px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 3px;
       padding: 4px;
     }
     .matrix-corner, .matrix-header-dot {
@@ -242,8 +231,7 @@
       justify-content: center;
       height: 22px;
       font-size: 9px;
-      color: #7c8ba1;
-      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-muted);
     }
     .species-pip { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
     .matrix-cell {
@@ -251,21 +239,19 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-family: 'JetBrains Mono', monospace;
       font-size: 9px;
       font-weight: 600;
       border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 3px;
+      border-radius: 2px;
       cursor: ns-resize;
     }
     .global-override-row { display: flex; align-items: center; gap: 6px; padding-top: 2px; }
     .lab-num-input {
       width: 54px;
-      background: #0b0e14;
-      border: 1px solid #263042;
-      border-radius: 4px;
-      color: #e2e8f0;
-      font-family: 'JetBrains Mono', monospace;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      color: var(--text-main);
       font-size: 10px;
       padding: 4px 5px;
       text-align: right;
@@ -273,8 +259,8 @@
 
     .slider-row { display: flex; flex-direction: column; gap: 4px; }
     .slider-meta { display: flex; justify-content: space-between; font-size: 10px; }
-    .slider-name { color: #94a3b8; }
-    .slider-val { color: #22d3ee; font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+    .slider-name { color: var(--text-muted); }
+    .slider-val { color: var(--accent-primary); font-weight: 600; }
 
     @media (max-width: 720px) {
       .hud-panel {
@@ -295,6 +281,7 @@
   <div class="telemetry-bar">
     <div class="tele-cell">
       <a href="./index.html" class="hub-link">&larr; Hub</a>
+      <button id="btn-theme" class="theme-btn">Theme: Chalk</button>
       <div class="status-led" id="statusDot"></div>
       <span class="tele-val accent">PARTICLE LIFE</span>
     </div>
@@ -1335,6 +1322,7 @@
       }
 
       window.addEventListener('DOMContentLoaded', () => {
+        window.ToysRuntime.Theme.initButton(document.getElementById('btn-theme'));
         applyPreset('symbiosis');
         syncGlobalMatrixControls();
         initParticles();

@@ -1,13 +1,36 @@
 # Emergent Toys Hub
 
-Collection of self-contained, hardware-friendly HTML simulations for emergent systems, cellular automata, flocking, percolation, and continuous particle/field dynamics.
+A collection of self-contained HTML/Canvas simulations for cellular automata, *Physarum* slime mold networks, multi-species particle life, 2D flocking boids, and critical percolation — styled with a utilitarian multi-theme UI (`Chalk`, `Plum`, `Slate`, `Forge`, `Ramapillar`) and built-in CPU/GPU safety guards.
 
-## Quick Launch (No CORS Issues)
+![Emergent Toys Hub](./assets/hub.png)
 
-From inside `playground/toys/`:
+## Quick Launch
 
-```powershell
-& "$HOME\anaconda3\envs\pylearn\python.exe" -m http.server 8000
+Serve locally with any static HTTP server (avoids `file://` CORS restrictions when loading `manifest.json`):
+
+```bash
+python -m http.server 8000
 ```
 
-Then open [http://localhost:8000](http://localhost:8000) in your browser.
+Then open [http://localhost:8000](http://localhost:8000).
+
+---
+
+## Simulations
+
+| Lab | Highlights | Topologies | Sample |
+| :--- | :--- | :--- | :---: |
+| **[Pixel Automata Lab](./pixel_automata.html)** | Langton's Ant, Multi-Color / Forward Turmite (`R/L/F/U`), Conway's Game of Life (`B.../S...`), Dragon Curve (`Heighway`, `Twin`, `Terdragon`) | Terrarium, Open World (`32×32` sparse chunks), 3x3 Infinite, Cube Net | ![Pixel Automata](./assets/pixel_automata.png) |
+| **[Physarum Slime Mold](./slime_mold.html)** | Continuous chemoattractant-sensing agents, disintegrating golden oats (`0..255` nutrient), exploratory empty-space wandering | Terrarium, Open World, 3x3 Infinite, 5-Tile Cross, Cube Net (`6×96` cap) | ![Slime Mold](./assets/slime_mold.png) |
+| **[Particle Life](./particle_life.html)** | Spatial-hash multi-species attraction/repulsion, interactive 3-layer `N×N` coupling matrix (`FORCES`, `MIN_RAD`, `MAX_RAD`), 6 presets | Torus 3x3, 5-Tile Cross, Cube Net, Open Plane | ![Particle Life](./assets/particle_life.png) |
+| **[2D Boids Flocking](./boids.html)** | Spatial-hash Reynolds flocking (Separation, Alignment, Cohesion), paintable obstacles, attract/predator probes, autonomous hawk | Terrarium, Toroidal Wrap, Cube Net | ![2D Boids](./assets/boids.png) |
+| **[Percolation & Forest Fire](./percolation_fire.html)** | Static Site Percolation (Union-Find spanning clusters near $p_c \approx 0.5927$) + Drossel-Schwabl Forest Fire | Terrarium, 3x3 Wrap, Cube Net | ![Percolation and Forest Fire](./assets/percolation_fire.png) |
+
+---
+
+## Architecture & Safety
+
+- **Zero Build Step**: Pure HTML + Canvas2D + vanilla JS (`shared/runtime.js`, `shared/theme.css`).
+- **6-Face Cube Net (`ToysRuntime.CubeNet`)**: Exact 3D edge-crossing coordinate and velocity/heading rotations across all 12 cube seams.
+- **Resource Guards (`ToysRuntime.createSafetyController`)**: Auto-pauses when the browser tab is hidden (`visibilitychange`) and dynamically throttles sub-steps if frame compute exceeds `10.5 ms`.
+- **Roadmap**: Future toy specs (Gray-Scott Reaction-Diffusion, Falling Sand, Curl-Noise Vector Field) are tracked in `.roadmap/`.

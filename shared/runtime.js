@@ -306,6 +306,64 @@
     return { allowedSteps, recordFrameCost, getStatus };
   }
 
+  const THEMES = [
+    { id: 'chalk', label: 'Theme: Chalk' },
+    { id: 'plum', label: 'Theme: Plum' },
+    { id: 'slate', label: 'Theme: Slate' },
+    { id: 'forge', label: 'Theme: Forge' },
+    { id: 'ramapillar', label: 'Theme: Ramapillar' }
+  ];
+
+  function applyTheme(themeId) {
+    const found = THEMES.find((t) => t.id === themeId) || THEMES[0];
+    if (typeof document !== 'undefined' && document.documentElement) {
+      document.documentElement.setAttribute('data-theme', found.id);
+    }
+    try { localStorage.setItem('toys_theme', found.id); } catch (_) {}
+    return found;
+  }
+
+  function getThemeColors() {
+    if (typeof document === 'undefined' || typeof getComputedStyle === 'undefined') {
+      return { bgMain: '#0F1412', bgPanel: '#16211D', border: '#3A4D45', accent: '#00F5D4', secondary: '#B5FF4D', hot: '#FF4D80', warm: '#FFB800' };
+    }
+    const cs = getComputedStyle(document.documentElement);
+    return {
+      bgMain: cs.getPropertyValue('--bg-main').trim() || '#0F1412',
+      bgPanel: cs.getPropertyValue('--bg-panel').trim() || '#16211D',
+      border: cs.getPropertyValue('--border').trim() || '#3A4D45',
+      accent: cs.getPropertyValue('--accent-primary').trim() || '#00F5D4',
+      secondary: cs.getPropertyValue('--accent-secondary').trim() || '#B5FF4D',
+      hot: cs.getPropertyValue('--accent-hot').trim() || '#FF4D80',
+      warm: cs.getPropertyValue('--accent-warm').trim() || '#FFB800'
+    };
+  }
+
+  function initThemeButton(btnEl) {
+    let saved = 'chalk';
+    try {
+      const urlTheme = new URLSearchParams(window.location.search).get('theme');
+      saved = urlTheme || localStorage.getItem('toys_theme') || 'chalk';
+    } catch (_) {}
+    let cur = applyTheme(saved);
+    if (btnEl) {
+      btnEl.textContent = cur.label;
+      btnEl.addEventListener('click', () => {
+        const idx = THEMES.findIndex((t) => t.id === cur.id);
+        cur = applyTheme(THEMES[(idx + 1) % THEMES.length].id);
+        btnEl.textContent = cur.label;
+      });
+    }
+    return cur;
+  }
+
+  // Apply saved theme immediately on script load to avoid flash
+  if (typeof document !== 'undefined') {
+    let initial = 'chalk';
+    try { initial = new URLSearchParams(window.location.search).get('theme') || localStorage.getItem('toys_theme') || 'chalk'; } catch (_) {}
+    applyTheme(initial);
+  }
+
   global.ToysRuntime = {
     cyrb128,
     mulberry32,
@@ -318,6 +376,12 @@
       rotateVec,
       mapCell: mapCubeCell,
       mapFloat: mapCubeFloat
+    },
+    Theme: {
+      THEMES,
+      apply: applyTheme,
+      colors: getThemeColors,
+      initButton: initThemeButton
     },
     createSafetyController
   };
