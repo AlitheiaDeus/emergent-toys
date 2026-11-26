@@ -752,6 +752,50 @@
         }
         mainCtx.strokeStyle = tc.border;
         mainCtx.strokeRect(ox + 0.5, oy + 0.5, dw - 1, dh - 1);
+
+        // Draw critical continuum percolation line (lambda_c = pi * R^2 * rho_c ≈ 4.512) & density scale
+        if (state.contGrad) {
+          const k = 0.88;
+          const baseRho = state.contCount / (CONT_W * CONT_H);
+          const piR2 = Math.PI * state.contRadius * state.contRadius;
+          const lam0 = piR2 * baseRho / (1 - k * 0.5);
+          const lam1 = lam0 * (1 - k);
+          const lambdaC = 4.512;
+          const tCrit = (1 - lambdaC / lam0) / k;
+
+          if (tCrit >= 0 && tCrit <= 1) {
+            const pcX = ox + tCrit * dw;
+            mainCtx.save();
+            mainCtx.strokeStyle = tc.accent;
+            mainCtx.lineWidth = 1.5;
+            mainCtx.setLineDash([4, 4]);
+            mainCtx.beginPath();
+            mainCtx.moveTo(pcX, oy);
+            mainCtx.lineTo(pcX, oy + dh);
+            mainCtx.stroke();
+            mainCtx.restore();
+          }
+
+          mainCtx.font = '10px Consolas, "Cascadia Code", monospace';
+          mainCtx.textAlign = 'center';
+          const candidates = [12, 10, 8, 6, 4.512, 3, 2, 1];
+          for (const lam of candidates) {
+            if (lam > lam0 * 1.02 || lam < lam1 * 0.98) continue;
+            const t = (1 - lam / lam0) / k;
+            if (t < 0 || t > 1) continue;
+            const mx = ox + t * dw;
+            const isPc = Math.abs(lam - lambdaC) < 0.01;
+            mainCtx.strokeStyle = isPc ? tc.accent : tc.border;
+            mainCtx.fillStyle = isPc ? tc.accent : tc.textMuted || '#96A8A0';
+            const label = isPc ? 'pc 4.51' : `λ=${lam}`;
+            mainCtx.beginPath();
+            mainCtx.moveTo(mx, oy - 4); mainCtx.lineTo(mx, oy);
+            mainCtx.moveTo(mx, oy + dh); mainCtx.lineTo(mx, oy + dh + 4);
+            mainCtx.stroke();
+            mainCtx.fillText(label, mx, oy - 7);
+            mainCtx.fillText(label, mx, oy + dh + 14);
+          }
+        }
         mainCtx.restore();
         return;
       }
@@ -881,6 +925,7 @@
       document.getElementById('slider-cont-radius').addEventListener('input', (e) => {
         state.contRadius = parseInt(e.target.value, 10);
         document.getElementById('val-cont-radius').textContent = `${state.contRadius} px`;
+        if (state.mode === 'continuum') renderSimulation();
       });
       document.getElementById('check-cont-grad').addEventListener('change', (e) => {
         state.contGrad = e.target.checked;
