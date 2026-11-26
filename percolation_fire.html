@@ -38,7 +38,7 @@
             Forest Fire
           </button>
           <button data-mode="density" class="mode-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">
-            Density Lab
+            Gradient Strip
           </button>
           <button data-mode="continuum" class="mode-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">
             Disk Continuum
@@ -88,39 +88,27 @@
         </div>
       </section>
 
-      <!-- Density Phase-Transition Lab -->
+      <!-- Gradient Strip Lab -->
       <section id="panel-density" class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5 hidden">
         <div class="flex items-center justify-between">
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Density Phase Lab</span>
-          <span id="val-burnt-pct" class="text-[11px] font-mono-code text-rose-300">0.0% burnt</span>
-        </div>
-        <div class="space-y-1">
-          <div class="flex justify-between text-[11px]">
-            <label for="slider-density-exp" class="text-slate-400">Tree Density (d)</label>
-            <span id="val-density-exp" class="font-mono-code text-emerald-300">0.593</span>
-          </div>
-          <input id="slider-density-exp" type="range" min="100" max="900" value="593" class="w-full" />
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Gradient Strip (0.92 &rarr; 0.20)</span>
+          <span id="val-layers" class="text-[11px] font-mono-code text-amber-300">Layers: 0</span>
         </div>
         <div class="grid grid-cols-2 gap-1.5">
-          <button id="btn-ignite-top" class="py-1.5 px-2 rounded bg-rose-500/20 border border-rose-500/40 text-rose-200 text-[11px] font-medium">Ignite Top</button>
-          <button id="btn-ignite-center" class="py-1.5 px-2 rounded bg-amber-500/20 border border-amber-500/40 text-amber-200 text-[11px] font-medium">Ignite Center</button>
+          <button id="btn-gradient-strip" class="py-1.5 px-2 rounded bg-amber-500/20 border border-amber-500/40 text-amber-200 text-[11px] font-medium">Next Wave</button>
+          <button id="btn-clear-layers" class="py-1.5 px-2 rounded bg-[#171c28] border border-[#252f42] text-slate-300 text-[11px] font-medium">Clear Layers</button>
         </div>
-        <div class="pt-1 border-t border-[#1f2735] space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] font-semibold uppercase tracking-wider text-amber-300">Gradient Strip (0.92 &rarr; 0.20)</span>
-            <span id="val-layers" class="text-[10px] font-mono-code text-slate-300">Layers: 0</span>
-          </div>
-          <div class="grid grid-cols-2 gap-1.5">
-            <button id="btn-gradient-strip" class="py-1.5 px-2 rounded bg-amber-500/20 border border-amber-500/40 text-amber-200 text-[11px] font-medium">Run Gradient</button>
-            <button id="btn-clear-layers" class="py-1.5 px-2 rounded bg-[#171c28] border border-[#252f42] text-slate-300 text-[11px] font-medium">Clear Layers</button>
-          </div>
-          <label class="flex items-center justify-between cursor-pointer">
-            <span class="text-[11px] text-slate-400">Auto-Layer Waves</span>
-            <input id="check-auto-layer" type="checkbox" checked class="w-4 h-4 rounded accent-cyan-400 bg-[#0b0e14] border-[#263042]" />
-          </label>
+        <label class="flex items-center justify-between cursor-pointer">
+          <span class="text-[11px] text-slate-400">Auto-Layer Waves</span>
+          <input id="check-auto-layer" type="checkbox" checked class="w-4 h-4 rounded accent-cyan-400 bg-[#0b0e14] border-[#263042]" />
+        </label>
+        <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-[#1f2735]">
+          <button data-neighbor="4way" class="nbr-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200">4-Way (pc 0.59)</button>
+          <button data-neighbor="8way" class="nbr-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">8-Way (pc 0.41)</button>
         </div>
         <button id="btn-phase-sweep" class="w-full py-1.5 px-2 rounded bg-cyan-500/20 border border-cyan-500/40 text-cyan-200 text-[11px] font-medium">Run Phase Sweep (0.1 &rarr; 0.9)</button>
         <canvas id="sweep-chart" width="268" height="76" class="w-full bg-[#0b0e14] border border-[#263042] rounded"></canvas>
+        <span id="val-burnt-pct" class="block text-[10px] font-mono-code text-rose-300 text-right">0.0% burnt</span>
       </section>
 
       <!-- Disk Continuum (Scattered Points + Burn Radius) -->
@@ -147,8 +135,8 @@
         </div>
       </section>
 
-      <!-- Topology -->
-      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+      <!-- Topology (for square grid modes: Site Cluster & Forest Fire) -->
+      <section id="panel-topology" class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
         <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Topology</span>
         <div class="space-y-1">
           <label for="select-grid-size" class="block text-[11px] text-slate-400">Grid Size</label>
@@ -263,7 +251,7 @@
     let tileLayout = { tileSize: 0, tiles: [] };
 
     function getDims() {
-      const isLongGrad = state.mode === 'density' && state.densityMode === 'gradient' && state.boundary !== 'cubenet';
+      const isLongGrad = state.mode === 'density';
       const W = isLongGrad ? Math.min(384, Math.round(state.gridSize * 2.5)) : state.gridSize;
       const H = state.gridSize;
       return { W, H, N: W * H, isLongGrad };
@@ -856,12 +844,15 @@
           document.getElementById('panel-fire').classList.toggle('hidden', state.mode !== 'fire');
           document.getElementById('panel-density').classList.toggle('hidden', state.mode !== 'density');
           document.getElementById('panel-continuum').classList.toggle('hidden', state.mode !== 'continuum');
+          document.getElementById('panel-topology').classList.toggle('hidden', state.mode === 'density' || state.mode === 'continuum');
+          if (state.mode === 'density' || state.mode === 'continuum') cube3d.setVisible(false);
+          else cube3d.setVisible(state.boundary === 'cubenet' && useCube3D);
           syncOffscreenSize();
           computeTileLayout();
           if (state.mode === 'site') generateSiteGrid();
           else if (state.mode === 'fire') initForestFire();
           else if (state.mode === 'continuum') initContinuum(true);
-          else initDensityExperiment('center');
+          else initGradientStrip(true);
         });
       });
 
@@ -897,13 +888,6 @@
       document.getElementById('btn-cont-ignite').addEventListener('click', () => initContinuum(false));
       document.getElementById('btn-cont-clear').addEventListener('click', () => initContinuum(true));
 
-      document.getElementById('slider-density-exp').addEventListener('input', (e) => {
-        state.pDensityExp = parseInt(e.target.value, 10) / 1000;
-        document.getElementById('val-density-exp').textContent = state.pDensityExp.toFixed(3);
-        initDensityExperiment('center');
-      });
-      document.getElementById('btn-ignite-top').addEventListener('click', () => initDensityExperiment('top'));
-      document.getElementById('btn-ignite-center').addEventListener('click', () => initDensityExperiment('center'));
       document.getElementById('btn-gradient-strip').addEventListener('click', () => initGradientStrip(false));
       document.getElementById('btn-clear-layers').addEventListener('click', () => initGradientStrip(true));
       document.getElementById('check-auto-layer').addEventListener('change', (e) => { state.autoLayer = e.target.checked; });
