@@ -95,6 +95,10 @@
           <span id="val-layers" class="text-[11px] font-mono-code text-amber-300">Layers: 0</span>
         </div>
         <div class="grid grid-cols-2 gap-1.5">
+          <button data-grad-edge="left" class="grad-edge-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200">Ignite Left</button>
+          <button data-grad-edge="top" class="grad-edge-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Ignite Top</button>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
           <button id="btn-gradient-strip" class="py-1.5 px-2 rounded bg-amber-500/20 border border-amber-500/40 text-amber-200 text-[11px] font-medium">Next Wave</button>
           <button id="btn-clear-layers" class="py-1.5 px-2 rounded bg-[#171c28] border border-[#252f42] text-slate-300 text-[11px] font-medium">Clear Layers</button>
         </div>
@@ -130,7 +134,11 @@
           <input id="check-cont-grad" type="checkbox" checked class="w-4 h-4 rounded accent-cyan-400 bg-[#0b0e14] border-[#263042]" />
         </label>
         <div class="grid grid-cols-2 gap-1.5">
-          <button id="btn-cont-ignite" class="py-1.5 px-2 rounded bg-rose-500/20 border border-rose-500/40 text-rose-200 text-[11px] font-medium">Ignite Left</button>
+          <button data-cont-edge="left" class="cont-edge-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200">Edge: Left</button>
+          <button data-cont-edge="top" class="cont-edge-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Edge: Top</button>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="btn-cont-ignite" class="py-1.5 px-2 rounded bg-rose-500/20 border border-rose-500/40 text-rose-200 text-[11px] font-medium">Re-Ignite</button>
           <button id="btn-cont-clear" class="py-1.5 px-2 rounded bg-[#171c28] border border-[#252f42] text-slate-300 text-[11px] font-medium">Clear Glow</button>
         </div>
       </section>
@@ -202,6 +210,7 @@
       pSite: 0.593,
       pDensityExp: 0.593,
       densityMode: 'uniform', // 'uniform' | 'gradient'
+      gradIgniteEdge: 'left', // 'left' | 'top'
       layerCount: 0,
       autoLayer: true,
       pGrowth: 0.015,
@@ -215,6 +224,7 @@
       contCount: 900,
       contRadius: 22,
       contGrad: true,
+      contIgniteEdge: 'left', // 'left' | 'top'
       contPoints: [], // { x, y, st: 0=tree, 1=burning, 2=ash }
       contBurnt: 0,
 
@@ -444,10 +454,14 @@
       }
       state.initialTrees = Math.max(1, trees);
       state.burntCount = 0;
-      // Ignite left dense edge
+      // Ignite left dense edge or top edge
       const startFace = state.boundary === 'cubenet' ? 1 : 0;
       const g0 = state.faces[startFace];
-      for (let y = 0; y < H; y++) if (g0[y * W] === 1) g0[y * W] = 2;
+      if (state.gradIgniteEdge === 'top') {
+        for (let x = 0; x < W; x++) if (g0[x] === 1) g0[x] = 2;
+      } else {
+        for (let y = 0; y < H; y++) if (g0[y * W] === 1) g0[y * W] = 2;
+      }
       document.getElementById('val-layers').textContent = `Layers: ${state.layerCount}`;
       updateDensityMetrics();
       renderSimulation();
@@ -520,7 +534,7 @@
           x = ((1 - Math.sqrt(1 - k * (2 - k) * u)) / k) * CONT_W;
         }
         const y = Math.random() * CONT_H;
-        const st = x < 24 ? 1 : 0; // Ignite left edge
+        const st = (state.contIgniteEdge === 'top' ? y < 16 : x < 24) ? 1 : 0;
         state.contPoints.push({ x, y, st });
       }
       updateContinuumMetrics();
@@ -934,6 +948,30 @@
       document.getElementById('btn-cont-ignite').addEventListener('click', () => initContinuum(false));
       document.getElementById('btn-cont-clear').addEventListener('click', () => initContinuum(true));
 
+      document.querySelectorAll('.grad-edge-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.gradIgniteEdge = btn.dataset.gradEdge;
+          document.querySelectorAll('.grad-edge-btn').forEach(b => {
+            const active = b.dataset.gradEdge === state.gradIgniteEdge;
+            b.className = active
+              ? 'grad-edge-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200'
+              : 'grad-edge-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500';
+          });
+          initGradientStrip(true);
+        });
+      });
+      document.querySelectorAll('.cont-edge-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.contIgniteEdge = btn.dataset.contEdge;
+          document.querySelectorAll('.cont-edge-btn').forEach(b => {
+            const active = b.dataset.contEdge === state.contIgniteEdge;
+            b.className = active
+              ? 'cont-edge-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200'
+              : 'cont-edge-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500';
+          });
+          initContinuum(true);
+        });
+      });
       document.getElementById('btn-gradient-strip').addEventListener('click', () => initGradientStrip(false));
       document.getElementById('btn-clear-layers').addEventListener('click', () => initGradientStrip(true));
       document.getElementById('check-auto-layer').addEventListener('change', (e) => { state.autoLayer = e.target.checked; });
