@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2D Boids Flocking // Emergent Toys</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./shared/theme.css" />
+  <script src="./shared/runtime.js"></script>
+</head>
+<body class="flex flex-col md:flex-row h-screen w-screen bg-[#07080b] text-slate-200 overflow-hidden">
+
+  <!-- Sidebar -->
+  <aside class="w-full md:w-[320px] md:min-w-[320px] md:max-w-[320px] h-[44vh] md:h-full bg-[#0d1017] border-b md:border-b-0 md:border-r border-[#1f2735] flex flex-col z-20 shrink-0">
+    <div class="px-3.5 py-2.5 border-b border-[#1f2735] flex items-center justify-between bg-[#0a0d13]">
+      <div class="flex items-center gap-2">
+        <a href="./index.html" class="px-2 py-1 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#263042] text-[10px] font-mono-code text-slate-300 transition">&larr; Hub</a>
+        <div class="w-2 h-2 rounded-sm bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.8)]"></div>
+        <span class="text-xs font-bold tracking-wider uppercase text-slate-100">2D Boids</span>
+      </div>
+      <span id="status-badge" class="px-2 py-0.5 text-[10px] font-mono-code uppercase tracking-wider rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Running</span>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-3.5 space-y-3.5">
+      <!-- Playback -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Playback</span>
+          <button id="btn-reset" class="text-[11px] font-mono-code text-cyan-300 hover:text-cyan-200">Scatter</button>
+        </div>
+        <div class="flex gap-2">
+          <button id="btn-play" class="flex-1 py-1.5 px-3 rounded bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-200 text-xs font-medium transition flex items-center justify-center gap-1.5">
+            <span id="play-icon">&#10074;&#10074;</span>
+            <span id="play-label">Pause</span>
+          </button>
+          <button id="btn-step" class="py-1.5 px-3 rounded bg-[#1a202c] hover:bg-[#242c3d] border border-[#2d3748] text-slate-200 text-xs font-medium transition">Step</button>
+        </div>
+      </section>
+
+      <!-- Brush -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Interactive Brush</span>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button data-brush="attractor" class="brush-btn py-1.5 px-2 rounded text-[11px] font-medium border transition bg-emerald-500/20 border-emerald-400/60 text-emerald-200">Attract</button>
+          <button data-brush="predator" class="brush-btn py-1.5 px-2 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Predator</button>
+          <button data-brush="obstacle" class="brush-btn py-1.5 px-2 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Obstacle</button>
+          <button data-brush="spawn" class="brush-btn py-1.5 px-2 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Spawn</button>
+        </div>
+        <div class="flex justify-between items-center pt-1">
+          <label class="flex items-center gap-2 text-[11px] text-slate-400 cursor-pointer">
+            <input id="check-hawk" type="checkbox" class="w-3.5 h-3.5 rounded accent-rose-400" />
+            <span>Autonomous Hawk</span>
+          </label>
+          <button id="btn-clear-obs" class="text-[11px] font-mono-code text-rose-300 hover:text-rose-200">Clear Obstacles</button>
+        </div>
+      </section>
+
+      <!-- Flocking Parameters -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Reynolds Rules</span>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]"><label for="slider-count" class="text-slate-400">Boid Count</label><span id="val-count" class="font-mono-code text-slate-200">450</span></div>
+          <input id="slider-count" type="range" min="40" max="2000" step="20" value="450" class="w-full" />
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]"><label for="slider-radius" class="text-slate-400">Perception Radius</label><span id="val-radius" class="font-mono-code text-slate-200">48 px</span></div>
+          <input id="slider-radius" type="range" min="16" max="110" step="2" value="48" class="w-full" />
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]"><label for="slider-sep" class="text-slate-400">Separation</label><span id="val-sep" class="font-mono-code text-slate-200">1.50</span></div>
+          <input id="slider-sep" type="range" min="0" max="4" step="0.1" value="1.5" class="w-full" />
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]"><label for="slider-ali" class="text-slate-400">Alignment</label><span id="val-ali" class="font-mono-code text-slate-200">1.10</span></div>
+          <input id="slider-ali" type="range" min="0" max="4" step="0.1" value="1.1" class="w-full" />
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]"><label for="slider-coh" class="text-slate-400">Cohesion</label><span id="val-coh" class="font-mono-code text-slate-200">0.95</span></div>
+          <input id="slider-coh" type="range" min="0" max="4" step="0.1" value="0.95" class="w-full" />
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]"><label for="slider-speed" class="text-slate-400">Max Speed</label><span id="val-speed" class="font-mono-code text-slate-200">3.4</span></div>
+          <input id="slider-speed" type="range" min="1.2" max="7" step="0.2" value="3.4" class="w-full" />
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]"><label for="slider-trails" class="text-slate-400">Trail Fade</label><span id="val-trails" class="font-mono-code text-slate-200">0.72</span></div>
+          <input id="slider-trails" type="range" min="0" max="0.95" step="0.03" value="0.72" class="w-full" />
+        </div>
+      </section>
+
+      <!-- Topology -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Topology</span>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button data-boundary="terrarium" class="boundary-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Terrarium</button>
+          <button data-boundary="infinite3x3" class="boundary-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200">Toroidal Wrap</button>
+          <button data-boundary="cubenet" class="boundary-btn col-span-2 py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Cube Net (6 Faces)</button>
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <!-- Main Viewport -->
+  <main id="viewport-container" class="flex-1 h-[56vh] md:h-full relative bg-[#07080b] overflow-hidden">
+    <canvas id="sim-canvas" class="block w-full h-full smooth-canvas"></canvas>
+
+    <div class="absolute top-3 right-3 flex flex-wrap items-center gap-2 pointer-events-none">
+      <div class="px-2.5 py-1 rounded bg-[#0d1017]/90 border border-[#1f2735] backdrop-blur-sm flex items-center gap-1.5">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400">FPS</span>
+        <span id="badge-fps" class="text-xs font-mono-code text-emerald-400">60</span>
+      </div>
+      <div class="px-2.5 py-1 rounded bg-[#0d1017]/90 border border-[#1f2735] backdrop-blur-sm flex items-center gap-1.5">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400">Boids</span>
+        <span id="badge-boids" class="text-xs font-mono-code text-sky-300">450</span>
+      </div>
+      <div class="px-2.5 py-1 rounded bg-[#0d1017]/90 border border-[#1f2735] backdrop-blur-sm flex items-center gap-1.5">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400">Obstacles</span>
+        <span id="badge-obs" class="text-xs font-mono-code text-amber-300">0</span>
+      </div>
+    </div>
+
+    <div class="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-[#0d1017]/85 border border-[#1f2735] text-[11px] text-slate-400 pointer-events-none backdrop-blur-sm whitespace-nowrap">
+      Hold pointer on canvas to Attract / Repel / Place Obstacles / Spawn Boids
+    </div>
+  </main>
+
+  <script>
+    const { CubeNet, createSafetyController } = window.ToysRuntime;
+
+    const MAX_BOIDS = 2000;
+    const CUBE_FACE_SIZE = 320;
+    const HASH_COLS = 24;
+    const HASH_STRIDE = HASH_COLS * HASH_COLS;
+    const gridHead = new Int32Array(6 * HASH_STRIDE);
+    const gridNext = new Int32Array(MAX_BOIDS);
+
+    const posX = new Float32Array(MAX_BOIDS);
+    const posY = new Float32Array(MAX_BOIDS);
+    const velX = new Float32Array(MAX_BOIDS);
+    const velY = new Float32Array(MAX_BOIDS);
+    const boidFace = new Uint8Array(MAX_BOIDS);
+
+    const state = {
+      count: 450,
+      radius: 48,
+      separation: 1.5,
+      alignment: 1.1,
+      cohesion: 0.95,
+      maxSpeed: 3.4,
+      maxForce: 0.14,
+      trailFade: 0.72,
+      boundary: 'infinite3x3', // 'terrarium' | 'infinite3x3' | 'cubenet'
+      brush: 'attractor',
+      running: true,
+      hasHawk: false,
+      hawk: { x: 200, y: 200, vx: 2.5, vy: 1.8, face: 2 },
+      obstacles: [] // { x, y, r, face }
+    };
+
+    const canvas = document.getElementById('sim-canvas');
+    const ctx = canvas.getContext('2d');
+    const pointer = { active: false, x: 0, y: 0, face: 2 };
+    let viewW = 800, viewH = 600, cubeTileSize = 180, cubeStartX = 0, cubeStartY = 0;
+
+    function computeCubeRenderLayout() {
+      const pad = 24;
+      cubeTileSize = Math.floor(Math.min((viewW - pad * 2) / 4, (viewH - pad * 2) / 3));
+      cubeStartX = Math.floor((viewW - cubeTileSize * 4) / 2);
+      cubeStartY = Math.floor((viewH - cubeTileSize * 3) / 2);
+    }
+
+    function initBoids() {
+      const isCube = state.boundary === 'cubenet';
+      const W = isCube ? CUBE_FACE_SIZE : viewW;
+      const H = isCube ? CUBE_FACE_SIZE : viewH;
+      for (let i = 0; i < MAX_BOIDS; i++) {
+        posX[i] = Math.random() * W;
+        posY[i] = Math.random() * H;
+        const ang = Math.random() * Math.PI * 2;
+        posX[i] = Math.random() * W;
+        velX[i] = Math.cos(ang) * state.maxSpeed * 0.8;
+        velY[i] = Math.sin(ang) * state.maxSpeed * 0.8;
+        boidFace[i] = isCube ? (i % 6) : 2;
+      }
+      state.hawk = { x: W * 0.5, y: H * 0.5, vx: 3.2, vy: 2.1, face: 2 };
+    }
+
+    function stepBoids() {
+      const N = state.count;
+      const isCube = state.boundary === 'cubenet';
+      const isTerrarium = state.boundary === 'terrarium';
+      const W = isCube ? CUBE_FACE_SIZE : viewW;
+      const H = isCube ? CUBE_FACE_SIZE : viewH;
+      const R = state.radius;
+      const R2 = R * R;
+      const sepR2 = (R * 0.45) * (R * 0.45);
+      const maxS = state.maxSpeed;
+      const maxF = state.maxForce;
+
+      const cols = isCube ? 8 : Math.min(HASH_COLS, Math.max(4, Math.floor(W / Math.max(20, R))));
+      const rows = isCube ? 8 : Math.min(HASH_COLS, Math.max(4, Math.floor(H / Math.max(20, R))));
+      const cellW = W / cols;
+      const cellH = H / rows;
+      const stride = cols * rows;
+      const facesCount = isCube ? 6 : 1;
+      for (let c = 0; c < facesCount * stride; c++) gridHead[c] = -1;
+
+      for (let i = 0; i < N; i++) {
+        const f = isCube ? boidFace[i] : 0;
+        const cx = Math.max(0, Math.min(cols - 1, Math.floor(posX[i] / cellW)));
+        const cy = Math.max(0, Math.min(rows - 1, Math.floor(posY[i] / cellH)));
+        const cIdx = f * stride + cy * cols + cx;
+        gridNext[i] = gridHead[cIdx];
+        gridHead[cIdx] = i;
+      }
+
+      const spanX = Math.min(Math.floor(cols / 2), Math.ceil(R / cellW));
+      const spanY = Math.min(Math.floor(rows / 2), Math.ceil(R / cellH));
+      const halfW = W * 0.5, halfH = H * 0.5;
+      const DX_EDGE = [0, 1, 0, -1], DY_EDGE = [-1, 0, 1, 0];
+
+      // Move autonomous hawk
+      if (state.hasHawk) {
+        const h = state.hawk;
+        h.x += h.vx; h.y += h.vy;
+        if (isCube) {
+          if (h.x < 0 || h.x >= W || h.y < 0 || h.y >= W) {
+            const moved = CubeNet.mapFloat(h.face, h.x, h.y, W);
+            h.face = moved.face; h.x = moved.x; h.y = moved.y;
+            const [rvx, rvy] = CubeNet.rotateVec(h.vx, h.vy, moved.rot);
+            h.vx = rvx; h.vy = rvy;
+          }
+        } else if (isTerrarium) {
+          if (h.x < 10 || h.x > W - 10) h.vx = -h.vx;
+          if (h.y < 10 || h.y > H - 10) h.vy = -h.vy;
+        } else {
+          h.x = ((h.x % W) + W) % W;
+          h.y = ((h.y % H) + H) % H;
+        }
+      }
+
+      for (let i = 0; i < N; i++) {
+        const f = isCube ? boidFace[i] : 2;
+        const px = posX[i], py = posY[i], vx = velX[i], vy = velY[i];
+        const cx0 = Math.max(0, Math.min(cols - 1, Math.floor(px / cellW)));
+        const cy0 = Math.max(0, Math.min(rows - 1, Math.floor(py / cellH)));
+
+        let sepX = 0, sepY = 0, sepCount = 0;
+        let aliX = 0, aliY = 0, aliCount = 0;
+        let cohX = 0, cohY = 0, cohCount = 0;
+
+        for (let dyCell = -spanY; dyCell <= spanY; dyCell++) {
+          for (let dxCell = -spanX; dxCell <= spanX; dxCell++) {
+            let qFace = isCube ? f : 0, qx = cx0 + dxCell, qy = cy0 + dyCell, edge = -1, rot = 0;
+            if (isCube) {
+              const xOut = qx < 0 || qx >= cols, yOut = qy < 0 || qy >= rows;
+              if (xOut && yOut) continue;
+              if (xOut || yOut) {
+                edge = qy < 0 ? 0 : qx >= cols ? 1 : qy >= rows ? 2 : 3;
+                const mapped = CubeNet.mapCell(f, qx, qy, cols, false);
+                if (!mapped) continue;
+                qFace = mapped.face; qx = mapped.x; qy = mapped.y; rot = mapped.rot;
+              }
+            } else if (isTerrarium) {
+              if (qx < 0 || qx >= cols || qy < 0 || qy >= rows) continue;
+            } else {
+              qx = (qx + cols) % cols;
+              qy = (qy + rows) % rows;
+            }
+
+            let j = gridHead[qFace * stride + qy * cols + qx];
+            while (j !== -1) {
+              if (j !== i) {
+                let jx = posX[j], jy = posY[j], jvx = velX[j], jvy = velY[j];
+                if (isCube && edge >= 0) {
+                  const invRot = (4 - rot) % 4;
+                  const [rx, ry] = CubeNet.rotateVec(jx - halfW, jy - halfH, invRot);
+                  jx = rx + halfW + DX_EDGE[edge] * W;
+                  jy = ry + halfH + DY_EDGE[edge] * H;
+                  const [rvx, rvy] = CubeNet.rotateVec(jvx, jvy, invRot);
+                  jvx = rvx; jvy = rvy;
+                }
+                let dx = jx - px, dy = jy - py;
+                if (!isCube && !isTerrarium) {
+                  if (dx > halfW) dx -= W; else if (dx < -halfW) dx += W;
+                  if (dy > halfH) dy -= H; else if (dy < -halfH) dy += H;
+                }
+                const d2 = dx * dx + dy * dy;
+                if (d2 > 0.001 && d2 < R2) {
+                  aliX += jvx; aliY += jvy; aliCount++;
+                  cohX += dx; cohY += dy; cohCount++;
+                  if (d2 < sepR2) {
+                    const invD = 1.0 / Math.sqrt(d2);
+                    sepX -= dx * invD; sepY -= dy * invD; sepCount++;
+                  }
+                }
+              }
+              j = gridNext[j];
+            }
+          }
+        }
+
+        let ax = 0, ay = 0;
+        if (sepCount > 0) {
+          const m = Math.hypot(sepX, sepY) || 1;
+          ax += ((sepX / m) * maxS - vx) * state.separation * 0.08;
+          ay += ((sepY / m) * maxS - vy) * state.separation * 0.08;
+        }
+        if (aliCount > 0) {
+          const avgVx = aliX / aliCount, avgVy = aliY / aliCount;
+          const m = Math.hypot(avgVx, avgVy) || 1;
+          ax += ((avgVx / m) * maxS - vx) * state.alignment * 0.05;
+          ay += ((avgVy / m) * maxS - vy) * state.alignment * 0.05;
+        }
+        if (cohCount > 0) {
+          const avgDx = cohX / cohCount, avgDy = cohY / cohCount;
+          const m = Math.hypot(avgDx, avgDy) || 1;
+          ax += ((avgDx / m) * maxS - vx) * state.cohesion * 0.05;
+          ay += ((avgDy / m) * maxS - vy) * state.cohesion * 0.05;
+        }
+
+        // Obstacle avoidance
+        for (const ob of state.obstacles) {
+          if (isCube && ob.face !== f) continue;
+          const dx = px - ob.x, dy = py - ob.y;
+          const safeR = ob.r + 22;
+          const d2 = dx * dx + dy * dy;
+          if (d2 > 0.001 && d2 < safeR * safeR) {
+            const d = Math.sqrt(d2);
+            const push = (1 - d / safeR) * 0.65;
+            ax += (dx / d) * push;
+            ay += (dy / d) * push;
+          }
+        }
+
+        // Pointer attract / predator
+        if (pointer.active && (state.brush === 'attractor' || state.brush === 'predator') && (!isCube || pointer.face === f)) {
+          const dx = pointer.x - px, dy = pointer.y - py;
+          const d2 = dx * dx + dy * dy;
+          const pr = isCube ? 110 : 180;
+          if (d2 > 1 && d2 < pr * pr) {
+            const d = Math.sqrt(d2);
+            const str = state.brush === 'attractor' ? 0.22 : -0.55;
+            ax += (dx / d) * str * (1 - d / pr);
+            ay += (dy / d) * str * (1 - d / pr);
+          }
+        }
+
+        // Autonomous hawk avoidance
+        if (state.hasHawk && (!isCube || state.hawk.face === f)) {
+          const dx = px - state.hawk.x, dy = py - state.hawk.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 > 1 && d2 < 9000) {
+            const d = Math.sqrt(d2);
+            ax += (dx / d) * 0.5; ay += (dy / d) * 0.5;
+          }
+        }
+
+        // Terrarium soft wall turn
+        if (isTerrarium) {
+          const margin = 36;
+          if (px < margin) ax += 0.28; else if (px > W - margin) ax -= 0.28;
+          if (py < margin) ay += 0.28; else if (py > H - margin) ay -= 0.28;
+        }
+
+        // Clamp steer
+        const fMag = Math.hypot(ax, ay);
+        if (fMag > maxF * 2.5) { ax = (ax / fMag) * maxF * 2.5; ay = (ay / fMag) * maxF * 2.5; }
+
+        let nvx = vx + ax, nvy = vy + ay;
+        const spd = Math.hypot(nvx, nvy) || 1;
+        const clampedSpd = Math.max(maxS * 0.45, Math.min(maxS, spd));
+        nvx = (nvx / spd) * clampedSpd;
+        nvy = (nvy / spd) * clampedSpd;
+
+        let nx = px + nvx, ny = py + nvy, nf = f;
+        if (isCube) {
+          if (nx < 0 || nx >= W || ny < 0 || ny >= W) {
+            const moved = CubeNet.mapFloat(f, nx, ny, W);
+            nf = moved.face; nx = moved.x; ny = moved.y;
+            const [rvx, rvy] = CubeNet.rotateVec(nvx, nvy, moved.rot);
+            nvx = rvx; nvy = rvy;
+          }
+        } else if (isTerrarium) {
+          if (nx < 2) { nx = 2; nvx = Math.abs(nvx); } else if (nx > W - 2) { nx = W - 2; nvx = -Math.abs(nvx); }
+          if (ny < 2) { ny = 2; nvy = Math.abs(nvy); } else if (ny > H - 2) { ny = H - 2; nvy = -Math.abs(nvy); }
+        } else {
+          nx = ((nx % W) + W) % W;
+          ny = ((ny % H) + H) % H;
+        }
+
+        posX[i] = nx; posY[i] = ny; velX[i] = nvx; velY[i] = nvy; boidFace[i] = nf;
+      }
+    }
+
+    function drawBoidTriangle(x, y, vx, vy, scale = 1.0) {
+      const ang = Math.atan2(vy, vx);
+      const cos = Math.cos(ang), sin = Math.sin(ang);
+      const len = 6.5 * scale, wid = 2.8 * scale;
+      ctx.moveTo(x + cos * len, y + sin * len);
+      ctx.lineTo(x - cos * len * 0.6 - sin * wid, y - sin * len * 0.6 + cos * wid);
+      ctx.lineTo(x - cos * len * 0.6 + sin * wid, y - sin * len * 0.6 - cos * wid);
+      ctx.closePath();
+    }
+
+    function renderBoids() {
+      if (state.trailFade > 0.01) {
+        ctx.fillStyle = `rgba(7, 8, 11, ${(1 - state.trailFade).toFixed(2)})`;
+        ctx.fillRect(0, 0, viewW, viewH);
+      } else {
+        ctx.fillStyle = '#07080b';
+        ctx.fillRect(0, 0, viewW, viewH);
+      }
+
+      const isCube = state.boundary === 'cubenet';
+      const N = state.count;
+
+      if (isCube) {
+        const scale = cubeTileSize / CUBE_FACE_SIZE;
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.32)';
+        ctx.lineWidth = 1;
+        for (const c of CubeNet.CELLS) {
+          const ox = cubeStartX + c.gx * cubeTileSize;
+          const oy = cubeStartY + c.gy * cubeTileSize;
+          ctx.strokeRect(ox + 0.5, oy + 0.5, cubeTileSize - 1, cubeTileSize - 1);
+        }
+
+        for (const ob of state.obstacles) {
+          const c = CubeNet.CELLS[ob.face];
+          const ox = cubeStartX + c.gx * cubeTileSize;
+          const oy = cubeStartY + c.gy * cubeTileSize;
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.25)';
+          ctx.strokeStyle = '#f59e0b';
+          ctx.beginPath();
+          ctx.arc(ox + ob.x * scale, oy + ob.y * scale, ob.r * scale, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+        }
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        for (let i = 0; i < N; i++) {
+          const c = CubeNet.CELLS[boidFace[i]];
+          const ox = cubeStartX + c.gx * cubeTileSize;
+          const oy = cubeStartY + c.gy * cubeTileSize;
+          drawBoidTriangle(ox + posX[i] * scale, oy + posY[i] * scale, velX[i], velY[i], Math.max(0.65, scale * 1.1));
+        }
+        ctx.fill();
+
+        if (state.hasHawk) {
+          const c = CubeNet.CELLS[state.hawk.face];
+          ctx.fillStyle = '#f43f5e';
+          ctx.beginPath();
+          drawBoidTriangle(cubeStartX + c.gx * cubeTileSize + state.hawk.x * scale, cubeStartY + c.gy * cubeTileSize + state.hawk.y * scale, state.hawk.vx, state.hawk.vy, 1.5);
+          ctx.fill();
+        }
+      } else {
+        for (const ob of state.obstacles) {
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.2)';
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(ob.x, ob.y, ob.r, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+        }
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        for (let i = 0; i < N; i++) {
+          drawBoidTriangle(posX[i], posY[i], velX[i], velY[i], 1.0);
+        }
+        ctx.fill();
+
+        if (state.hasHawk) {
+          ctx.fillStyle = '#f43f5e';
+          ctx.beginPath();
+          drawBoidTriangle(state.hawk.x, state.hawk.y, state.hawk.vx, state.hawk.vy, 1.8);
+          ctx.fill();
+        }
+      }
+    }
+
+    function handleResize() {
+      const container = document.getElementById('viewport-container');
+      const rect = container.getBoundingClientRect();
+      viewW = Math.max(200, Math.floor(rect.width));
+      viewH = Math.max(200, Math.floor(rect.height));
+      canvas.width = viewW;
+      canvas.height = viewH;
+      computeCubeRenderLayout();
+    }
+
+    function mapScreenToSim(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const px = clientX - rect.left;
+      const py = clientY - rect.top;
+      if (state.boundary === 'cubenet') {
+        for (const c of CubeNet.CELLS) {
+          const ox = cubeStartX + c.gx * cubeTileSize;
+          const oy = cubeStartY + c.gy * cubeTileSize;
+          if (px >= ox && px < ox + cubeTileSize && py >= oy && py < oy + cubeTileSize) {
+            return { x: ((px - ox) / cubeTileSize) * CUBE_FACE_SIZE, y: ((py - oy) / cubeTileSize) * CUBE_FACE_SIZE, face: c.face };
+          }
+        }
+        return null;
+      }
+      return { x: px, y: py, face: 2 };
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      canvas.setPointerCapture(e.pointerId);
+      const hit = mapScreenToSim(e.clientX, e.clientY);
+      if (!hit) return;
+      pointer.active = true; pointer.x = hit.x; pointer.y = hit.y; pointer.face = hit.face;
+      if (state.brush === 'obstacle') {
+        state.obstacles.push({ x: hit.x, y: hit.y, r: state.boundary === 'cubenet' ? 16 : 22, face: hit.face });
+        document.getElementById('badge-obs').textContent = state.obstacles.length;
+      } else if (state.brush === 'spawn') {
+        const add = Math.min(40, MAX_BOIDS - state.count);
+        for (let k = 0; k < add; k++) {
+          const idx = state.count++;
+          const ang = Math.random() * Math.PI * 2;
+          posX[idx] = hit.x; posY[idx] = hit.y; boidFace[idx] = hit.face;
+          velX[idx] = Math.cos(ang) * state.maxSpeed; velY[idx] = Math.sin(ang) * state.maxSpeed;
+        }
+        document.getElementById('slider-count').value = state.count;
+        document.getElementById('val-count').textContent = state.count;
+        document.getElementById('badge-boids').textContent = state.count;
+      }
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!pointer.active) return;
+      const hit = mapScreenToSim(e.clientX, e.clientY);
+      if (hit) { pointer.x = hit.x; pointer.y = hit.y; pointer.face = hit.face; }
+    });
+    canvas.addEventListener('pointerup', (e) => {
+      pointer.active = false;
+      if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
+    });
+
+    function setRunning(val, silent = false) {
+      state.running = val;
+      if (!silent) {
+        document.getElementById('play-icon').innerHTML = val ? '&#10074;&#10074;' : '&#9654;';
+        document.getElementById('play-label').textContent = val ? 'Pause' : 'Play';
+        const sb = document.getElementById('status-badge');
+        sb.textContent = val ? 'Running' : 'Paused';
+        sb.className = val
+          ? 'px-2 py-0.5 text-[10px] font-mono-code uppercase tracking-wider rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+          : 'px-2 py-0.5 text-[10px] font-mono-code uppercase tracking-wider rounded bg-amber-500/15 text-amber-300 border border-amber-500/30';
+      }
+    }
+
+    const safety = createSafetyController({ maxStepMs: 12, getRunning: () => state.running, setRunning: (v) => setRunning(v, false) });
+
+    function bindEvents() {
+      document.getElementById('btn-play').addEventListener('click', () => setRunning(!state.running));
+      document.getElementById('btn-step').addEventListener('click', () => { setRunning(false); stepBoids(); renderBoids(); });
+      document.getElementById('btn-reset').addEventListener('click', initBoids);
+      document.getElementById('btn-clear-obs').addEventListener('click', () => { state.obstacles = []; document.getElementById('badge-obs').textContent = '0'; });
+      document.getElementById('check-hawk').addEventListener('change', (e) => { state.hasHawk = e.target.checked; });
+
+      document.querySelectorAll('.brush-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.brush = btn.dataset.brush;
+          document.querySelectorAll('.brush-btn').forEach(b => {
+            const active = b.dataset.brush === state.brush;
+            b.className = active
+              ? 'brush-btn py-1.5 px-2 rounded text-[11px] font-medium border transition bg-emerald-500/20 border-emerald-400/60 text-emerald-200'
+              : 'brush-btn py-1.5 px-2 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500';
+          });
+        });
+      });
+
+      document.querySelectorAll('.boundary-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.boundary = btn.dataset.boundary;
+          document.querySelectorAll('.boundary-btn').forEach(b => {
+            const active = b.dataset.boundary === state.boundary;
+            b.className = active
+              ? 'boundary-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200'
+              : 'boundary-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500';
+            if (b.dataset.boundary === 'cubenet') b.classList.add('col-span-2');
+          });
+          state.obstacles = [];
+          document.getElementById('badge-obs').textContent = '0';
+          initBoids();
+        });
+      });
+
+      const bind = (id, valId, fmt, fn) => {
+        document.getElementById(id).addEventListener('input', (e) => {
+          const v = parseFloat(e.target.value);
+          document.getElementById(valId).textContent = fmt(v);
+          fn(v);
+        });
+      };
+      bind('slider-count', 'val-count', v => String(Math.round(v)), v => { state.count = Math.round(v); document.getElementById('badge-boids').textContent = state.count; });
+      bind('slider-radius', 'val-radius', v => `${Math.round(v)} px`, v => { state.radius = v; });
+      bind('slider-sep', 'val-sep', v => v.toFixed(2), v => { state.separation = v; });
+      bind('slider-ali', 'val-ali', v => v.toFixed(2), v => { state.alignment = v; });
+      bind('slider-coh', 'val-coh', v => v.toFixed(2), v => { state.cohesion = v; });
+      bind('slider-speed', 'val-speed', v => v.toFixed(1), v => { state.maxSpeed = v; });
+      bind('slider-trails', 'val-trails', v => v.toFixed(2), v => { state.trailFade = v; });
+      window.addEventListener('resize', handleResize);
+    }
+
+    let frameCount = 0, lastFpsTime = performance.now();
+    function loop(now) {
+      frameCount++;
+      if (now - lastFpsTime >= 500) {
+        document.getElementById('badge-fps').textContent = Math.round((frameCount * 1000) / (now - lastFpsTime));
+        frameCount = 0; lastFpsTime = now;
+      }
+      if (state.running) {
+        const t0 = performance.now();
+        stepBoids();
+        safety.recordFrameCost(performance.now() - t0);
+      }
+      renderBoids();
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      handleResize();
+      bindEvents();
+      initBoids();
+      requestAnimationFrame(loop);
+    });
+  </script>
+</body>
+</html>

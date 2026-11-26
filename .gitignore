@@ -1,0 +1,8 @@
+# Node / Python / OS / Roadmap local artifacts
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+.roadmap/.server.json
+.roadmap/snapshot.html
+.roadmap/tasks/archived/

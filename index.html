@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Emergent Toys Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./shared/theme.css" />
+</head>
+<body class="min-h-screen bg-[#07080b] text-slate-200 overflow-y-auto">
+  <div class="max-w-6xl mx-auto px-5 py-8 space-y-8">
+    <!-- Top Header -->
+    <header class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#1f2735] pb-6">
+      <div class="space-y-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-3 h-3 rounded-sm bg-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.85)]"></div>
+          <span class="text-xs font-mono-code uppercase tracking-widest text-cyan-300">playground/toys</span>
+        </div>
+        <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-slate-100">Emergent Toys Hub</h1>
+        <p class="text-sm text-slate-400 max-w-2xl">
+          Self-contained interactive labs for cellular automata, continuous chemoattractant fields, particle-life matrices, flocking swarms, and critical percolation.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div id="server-pill" class="px-3 py-1.5 rounded-md bg-[#0d1017] border border-[#1f2735] text-[11px] font-mono-code text-slate-300 flex items-center gap-2">
+          <span id="server-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="server-status">Checking HTTP origin...</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Category Filters & Search -->
+    <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex flex-wrap gap-1.5" id="filter-bar">
+        <button data-cat="all" class="filter-btn px-3 py-1.5 rounded-md text-xs font-medium border bg-cyan-500/20 border-cyan-400/60 text-cyan-200 transition">All</button>
+        <button data-cat="discrete" class="filter-btn px-3 py-1.5 rounded-md text-xs font-medium border bg-[#121620] border-[#1f2735] text-slate-300 hover:border-slate-500 transition">Discrete / Grid</button>
+        <button data-cat="continuous" class="filter-btn px-3 py-1.5 rounded-md text-xs font-medium border bg-[#121620] border-[#1f2735] text-slate-300 hover:border-slate-500 transition">Continuous Fields</button>
+        <button data-cat="particle" class="filter-btn px-3 py-1.5 rounded-md text-xs font-medium border bg-[#121620] border-[#1f2735] text-slate-300 hover:border-slate-500 transition">Particles &amp; Swarms</button>
+      </div>
+      <input id="search-input" type="text" placeholder="Filter toys..." class="w-full sm:w-60 bg-[#0d1017] border border-[#263042] rounded-md px-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+    </section>
+
+    <!-- Cards Grid -->
+    <main id="toy-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></main>
+
+    <!-- Serve Tip & Safety Note -->
+    <footer class="border-t border-[#1f2735] pt-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-slate-500">
+      <div>
+        Serve locally via <code class="font-mono-code text-slate-300 bg-[#0d1017] px-1.5 py-0.5 rounded border border-[#1f2735]">python -m http.server 8000</code> inside <code class="font-mono-code text-slate-400">playground/toys/</code>
+      </div>
+      <div class="font-mono-code text-[11px] text-slate-400">
+        Auto-pause on hidden tab &bull; 10.5 ms frame-budget governor
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const FALLBACK_MANIFEST = {
+      toys: [
+        {
+          id: 'pixel-automata',
+          title: 'Pixel Automata Lab',
+          subtitle: 'Discrete Grid & Turtle Rules',
+          description: "Langton's Ant, Multi-Color / Forward Turmite (R/L/F/U), Conway's Game of Life, and Dragon Curve fractals.",
+          path: './pixel_automata.html',
+          category: 'discrete',
+          accent: 'cyan',
+          badges: ['Terrarium', 'Open World', '3x3 Infinite', 'Cube Net']
+        },
+        {
+          id: 'slime-mold',
+          title: 'Physarum Slime Mold',
+          subtitle: 'Continuous Agent & Field Lab',
+          description: 'Chemoattractant-sensing Physarum agents with disintegrating oats, exploratory branching, and seamless Cube Net manifolds.',
+          path: './slime_mold.html',
+          category: 'continuous',
+          accent: 'emerald',
+          badges: ['Disintegrating Oats', 'Cube Net', '5-Tile Cross', 'GPU Safe']
+        },
+        {
+          id: 'particle-life',
+          title: 'Particle Life',
+          subtitle: 'Spatial-Hash Force Clusters',
+          description: 'Multi-species asymmetric attraction/repulsion matrix forming living cells, gliders, and chains across 3x3, Cube Net, and Open worlds.',
+          path: './particle_life.html',
+          category: 'particle',
+          accent: 'amber',
+          badges: ['10 Species', 'Cube Net', 'Open Plane', 'Spatial Hash']
+        },
+        {
+          id: 'boids-2d',
+          title: '2D Boids Flocking',
+          subtitle: 'Swarm Steering & Obstacles',
+          description: 'Spatial-hash Separation, Alignment, and Cohesion flocking with paintable obstacles, predator/attractor probes, and Cube Net flight.',
+          path: './boids.html',
+          category: 'particle',
+          accent: 'sky',
+          badges: ['Up to 2,000 Boids', 'Obstacles', 'Predator', 'Cube Net']
+        },
+        {
+          id: 'percolation-fire',
+          title: 'Percolation & Forest Fire',
+          subtitle: 'Critical Phase Transitions',
+          description: 'Static Site Percolation with live Union-Find spanning clusters near pc = 0.5927 plus Drossel-Schwabl dynamic Forest Fire.',
+          path: './percolation_fire.html',
+          category: 'discrete',
+          accent: 'rose',
+          badges: ['Union-Find', 'pc = 0.5927', 'Forest Fire', 'Cube Net']
+        }
+      ]
+    };
+
+    const ACCENT_CLASSES = {
+      cyan: 'bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.8)]',
+      emerald: 'bg-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.8)]',
+      amber: 'bg-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.8)]',
+      sky: 'bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.8)]',
+      rose: 'bg-rose-400 shadow-[0_0_8px_rgba(244,63,94,0.8)]'
+    };
+
+    let toys = [];
+    let activeCategory = 'all';
+    let query = '';
+
+    function renderGrid() {
+      const grid = document.getElementById('toy-grid');
+      grid.innerHTML = '';
+      const filtered = toys.filter((t) => {
+        const catOk = activeCategory === 'all' || t.category === activeCategory;
+        const q = query.trim().toLowerCase();
+        const textOk = !q || t.title.toLowerCase().includes(q) || t.description.toLowerCase().includes(q) || t.badges.some((b) => b.toLowerCase().includes(q));
+        return catOk && textOk;
+      });
+
+      for (const toy of filtered) {
+        const card = document.createElement('a');
+        card.href = toy.path;
+        card.className = 'group bg-[#0d1017] hover:bg-[#121620] border border-[#1f2735] hover:border-cyan-400/50 rounded-xl p-5 flex flex-col justify-between gap-4 transition';
+
+        const dotClass = ACCENT_CLASSES[toy.accent] || ACCENT_CLASSES.cyan;
+        const badgesHtml = toy.badges
+          .map((b) => `<span class="px-2 py-0.5 rounded bg-[#171c28] border border-[#252f42] text-[10px] font-mono-code text-slate-300">${b}</span>`)
+          .join('');
+
+        card.innerHTML = `
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-sm ${dotClass}"></span>
+                <span class="text-[11px] font-mono-code uppercase tracking-wider text-slate-400">${toy.subtitle}</span>
+              </div>
+              <span class="text-xs text-slate-500 group-hover:text-cyan-300 transition">&rarr;</span>
+            </div>
+            <h2 class="text-lg font-semibold text-slate-100 group-hover:text-cyan-200 transition">${toy.title}</h2>
+            <p class="text-xs leading-relaxed text-slate-400">${toy.description}</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-2 border-t border-[#1a2230]">
+            ${badgesHtml}
+          </div>
+        `;
+        grid.appendChild(card);
+      }
+    }
+
+    async function boot() {
+      const serverDot = document.getElementById('server-dot');
+      const serverStatus = document.getElementById('server-status');
+      const isHttp = location.protocol === 'http:' || location.protocol === 'https:';
+
+      if (isHttp) {
+        try {
+          const res = await fetch('./manifest.json', { cache: 'no-store' });
+          if (res.ok) {
+            const data = await res.json();
+            toys = data.toys || FALLBACK_MANIFEST.toys;
+            serverDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+            serverStatus.textContent = `HTTP (${location.host})`;
+          } else {
+            throw new Error('HTTP ' + res.status);
+          }
+        } catch (err) {
+          toys = FALLBACK_MANIFEST.toys;
+          serverDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+          serverStatus.textContent = 'HTTP fallback manifest';
+        }
+      } else {
+        toys = FALLBACK_MANIFEST.toys;
+        serverDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        serverStatus.textContent = 'file:// mode (run python -m http.server)';
+      }
+
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.dataset.cat;
+          document.querySelectorAll('.filter-btn').forEach((b) => {
+            const active = b.dataset.cat === activeCategory;
+            b.className = active
+              ? 'filter-btn px-3 py-1.5 rounded-md text-xs font-medium border bg-cyan-500/20 border-cyan-400/60 text-cyan-200 transition'
+              : 'filter-btn px-3 py-1.5 rounded-md text-xs font-medium border bg-[#121620] border-[#1f2735] text-slate-300 hover:border-slate-500 transition';
+          });
+          renderGrid();
+        });
+      });
+
+      document.getElementById('search-input').addEventListener('input', (e) => {
+        query = e.target.value;
+        renderGrid();
+      });
+
+      renderGrid();
+    }
+
+    boot();
+  </script>
+</body>
+</html>

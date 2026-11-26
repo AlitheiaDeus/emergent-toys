@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Particle Life // Emergent Toys</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./shared/theme.css" />
+  <script src="./shared/runtime.js"></script>
+  <style>
+    html, body {
+      overflow: hidden;
+      background: #07080b;
+      color: #e2e8f0;
+      font-size: 11px;
+      line-height: 1.3;
+    }
+
+    #simCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .telemetry-bar {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      background: rgba(13, 16, 23, 0.92);
+      border: 1px solid #1f2735;
+      border-radius: 8px;
+      backdrop-filter: blur(6px);
+      overflow: hidden;
+    }
+
+    .tele-cell {
+      padding: 6px 10px;
+      border-right: 1px solid #1f2735;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .tele-cell:last-child { border-right: none; }
+    .hub-link {
+      color: #cbd5e1;
+      text-decoration: none;
+      background: #171c28;
+      padding: 3px 7px;
+      border-radius: 4px;
+      border: 1px solid #263042;
+      font-size: 10px;
+    }
+    .hub-link:hover { background: #1f273a; color: #22d3ee; }
+
+    .status-led { width: 8px; height: 8px; border-radius: 2px; background: #10b981; box-shadow: 0 0 8px rgba(16, 185, 129, 0.8); }
+    .status-led.paused { background: #f59e0b; box-shadow: 0 0 8px rgba(245, 158, 11, 0.8); }
+    .tele-label { color: #7c8ba1; font-size: 10px; letter-spacing: 0.04em; }
+    .tele-val { color: #e2e8f0; font-weight: 600; }
+    .tele-val.accent { color: #22d3ee; }
+
+    .probe-bar {
+      position: fixed;
+      bottom: 14px;
+      left: 14px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      background: rgba(13, 16, 23, 0.92);
+      border: 1px solid #1f2735;
+      border-radius: 8px;
+      backdrop-filter: blur(6px);
+      overflow: hidden;
+    }
+    .probe-title {
+      padding: 7px 10px;
+      color: #7c8ba1;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      border-right: 1px solid #1f2735;
+      background: #0a0d13;
+    }
+    .tool-btn {
+      appearance: none;
+      border: none;
+      border-right: 1px solid #1f2735;
+      background: transparent;
+      color: #cbd5e1;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 7px 11px;
+      cursor: pointer;
+    }
+    .tool-btn:last-child { border-right: none; }
+    .tool-btn:hover { background: #171c28; }
+    .tool-btn.active { background: rgba(34, 211, 238, 0.18); color: #67e8f9; }
+
+    .hud-panel {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      bottom: 12px;
+      width: 344px;
+      max-width: calc(100vw - 24px);
+      z-index: 12;
+      background: #0d1017;
+      border: 1px solid #1f2735;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: height 0.16s ease;
+    }
+    .hud-panel.collapsed { height: 38px; bottom: auto; }
+    .hud-panel.collapsed .hud-body { display: none; }
+
+    .hud-header {
+      height: 38px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      background: #0a0d13;
+      border-bottom: 1px solid #1f2735;
+    }
+    .hud-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: #f59e0b;
+    }
+    .hud-toggle {
+      appearance: none;
+      background: #171c28;
+      border: 1px solid #263042;
+      border-radius: 4px;
+      color: #e2e8f0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      padding: 3px 8px;
+      cursor: pointer;
+    }
+    .hud-toggle:hover { border-color: #22d3ee; color: #67e8f9; }
+
+    .hud-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .rack-section {
+      background: #121620;
+      border: 1px solid #1f2735;
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .section-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      color: #94a3b8;
+      border-bottom: 1px solid #1f2735;
+      padding-bottom: 5px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .btn-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .btn-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .lab-btn {
+      appearance: none;
+      background: #171c28;
+      border: 1px solid #252f42;
+      border-radius: 5px;
+      color: #cbd5e1;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 6px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .lab-btn:hover { border-color: #64748b; background: #1d2434; }
+    .lab-btn.active-preset {
+      background: rgba(34, 211, 238, 0.18);
+      border-color: rgba(34, 211, 238, 0.6);
+      color: #a5f3fc;
+    }
+
+    .matrix-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+    .matrix-tab {
+      appearance: none;
+      background: #0b0e14;
+      border: 1px solid #242e40;
+      border-radius: 4px;
+      color: #7c8ba1;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 5px 4px;
+      cursor: pointer;
+    }
+    .matrix-tab.active {
+      background: rgba(34, 211, 238, 0.18);
+      border-color: rgba(34, 211, 238, 0.55);
+      color: #67e8f9;
+    }
+    .matrix-grid {
+      display: grid;
+      gap: 2px;
+      background: #090c11;
+      border: 1px solid #1f2735;
+      border-radius: 5px;
+      padding: 4px;
+    }
+    .matrix-corner, .matrix-header-dot {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 22px;
+      font-size: 9px;
+      color: #7c8ba1;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .species-pip { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+    .matrix-cell {
+      height: 23px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 3px;
+      cursor: ns-resize;
+    }
+    .global-override-row { display: flex; align-items: center; gap: 6px; padding-top: 2px; }
+    .lab-num-input {
+      width: 54px;
+      background: #0b0e14;
+      border: 1px solid #263042;
+      border-radius: 4px;
+      color: #e2e8f0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      padding: 4px 5px;
+      text-align: right;
+    }
+
+    .slider-row { display: flex; flex-direction: column; gap: 4px; }
+    .slider-meta { display: flex; justify-content: space-between; font-size: 10px; }
+    .slider-name { color: #94a3b8; }
+    .slider-val { color: #22d3ee; font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+
+    @media (max-width: 720px) {
+      .hud-panel {
+        top: auto;
+        left: 10px;
+        right: 10px;
+        bottom: 54px;
+        width: auto;
+        height: 44vh;
+      }
+      .hud-panel.collapsed { height: 38px; bottom: 54px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="simCanvas"></canvas>
+
+  <div class="telemetry-bar">
+    <div class="tele-cell">
+      <a href="./index.html" class="hub-link">&larr; Hub</a>
+      <div class="status-led" id="statusDot"></div>
+      <span class="tele-val accent">PARTICLE LIFE</span>
+    </div>
+    <div class="tele-cell"><span class="tele-label">FPS</span><span class="tele-val" id="fpsCounter">60</span></div>
+    <div class="tele-cell"><span class="tele-label">N</span><span class="tele-val" id="particleStat">1400</span></div>
+    <div class="tele-cell"><span class="tele-label">SPP</span><span class="tele-val" id="speciesStat">6</span></div>
+    <div class="tele-cell"><span class="tele-label">SPACE</span><span class="tele-val accent" id="spaceStat">TORUS_3X3</span></div>
+    <div class="tele-cell"><span class="tele-label">ZOOM</span><span class="tele-val" id="zoomStat">1.00X</span></div>
+  </div>
+
+  <div class="probe-bar">
+    <span class="probe-title">PROBE</span>
+    <button class="tool-btn active" data-tool="pan">PAN</button>
+    <button class="tool-btn" data-tool="attract">ATTRACT</button>
+    <button class="tool-btn" data-tool="repel">REPEL</button>
+    <button class="tool-btn" data-tool="spawn">INJECT</button>
+  </div>
+
+  <aside class="hud-panel" id="hudPanel">
+    <div class="hud-header">
+      <span class="hud-title">CONTROL RACK</span>
+      <button class="hud-toggle" id="toggleHudBtn"><span id="toggleHudIcon">[X]</span> <span id="toggleHudText">HIDE</span></button>
+    </div>
+
+    <div class="hud-body">
+      <div class="rack-section">
+        <div class="section-hdr">
+          <span>01 // TRANSPORT &amp; SPACE</span>
+          <span id="activePresetLabel" style="color: #22d3ee;">SYMBIOSIS</span>
+        </div>
+        <div class="btn-grid-3">
+          <button class="lab-btn" id="playPauseBtn">|| PAUSE</button>
+          <button class="lab-btn" id="stepBtn">&gt;| STEP</button>
+          <button class="lab-btn" id="scatterBtn">SCATTER</button>
+        </div>
+        <div class="btn-grid-2">
+          <button class="lab-btn" id="topologyToggleBtn">MODE: TORUS_3X3</button>
+          <button class="lab-btn" id="resetCamBtn">RESET_VIEW [0]</button>
+        </div>
+      </div>
+
+      <div class="rack-section">
+        <div class="section-hdr"><span>02 // MATRIX PRESETS</span></div>
+        <div class="btn-grid-3">
+          <button class="lab-btn preset-btn active-preset" data-preset="symbiosis">SYMBIOSIS</button>
+          <button class="lab-btn preset-btn" data-preset="random">RANDOMIZE</button>
+          <button class="lab-btn preset-btn" data-preset="snakes">SNAKES</button>
+          <button class="lab-btn preset-btn" data-preset="clusters">CLUSTERS</button>
+          <button class="lab-btn preset-btn" data-preset="orbits">ORBITS</button>
+          <button class="lab-btn preset-btn" data-preset="zero">ZERO_ALL</button>
+        </div>
+      </div>
+
+      <div class="rack-section">
+        <div class="section-hdr">
+          <span>03 // COUPLING MATRIX</span>
+          <span id="matrixHoverReadout" style="color: #7c8ba1;">DRAG / WHEEL</span>
+        </div>
+        <div class="matrix-tabs">
+          <button class="matrix-tab active" data-layer="force">FORCES</button>
+          <button class="matrix-tab" data-layer="minR">MIN_RAD</button>
+          <button class="matrix-tab" data-layer="maxR">MAX_RAD</button>
+        </div>
+        <div class="matrix-grid" id="matrixGrid"></div>
+        <div class="global-override-row">
+          <button class="lab-btn" id="applyAllMatrixBtn" style="flex-shrink:0;">ALL_PAIRS</button>
+          <input type="range" id="globalMatrixSlider" min="-1" max="1" step="0.05" value="0" style="flex:1;" />
+          <input type="number" class="lab-num-input" id="globalMatrixInput" min="-1" max="1" step="0.05" value="0.00" />
+        </div>
+      </div>
+
+      <div class="rack-section">
+        <div class="section-hdr"><span>04 // FIELD PARAMETERS</span></div>
+        <div class="slider-row"><div class="slider-meta"><span class="slider-name">PARTICLE_COUNT</span><span class="slider-val" id="valCount">1400</span></div><input type="range" id="sliderCount" min="200" max="4000" step="100" value="1400" /></div>
+        <div class="slider-row"><div class="slider-meta"><span class="slider-name">SPECIES_COUNT</span><span class="slider-val" id="valSpecies">6</span></div><input type="range" id="sliderSpecies" min="2" max="10" step="1" value="6" /></div>
+        <div class="slider-row"><div class="slider-meta"><span class="slider-name">MAX_RANGE_SCALE</span><span class="slider-val" id="valRadius">1.00X</span></div><input type="range" id="sliderRadius" min="0.3" max="2.5" step="0.05" value="1.0" /></div>
+        <div class="slider-row"><div class="slider-meta"><span class="slider-name">MIN_CORE_BETA</span><span class="slider-val" id="valMinBeta">1.00X</span></div><input type="range" id="sliderMinBeta" min="0.25" max="2.2" step="0.05" value="1.0" /></div>
+        <div class="slider-row"><div class="slider-meta"><span class="slider-name">CORE_STIFFNESS</span><span class="slider-val" id="valCoreStiff">2.60</span></div><input type="range" id="sliderCoreStiff" min="0.2" max="5.0" step="0.1" value="2.6" /></div>
+        <div class="slider-row"><div class="slider-meta"><span class="slider-name">FORCE_GAIN</span><span class="slider-val" id="valForce">0.24</span></div><input type="range" id="sliderForce" min="0.02" max="1.5" step="0.02" value="0.24" /></div>
+        <div class="slider-row"><div class="slider-meta"><span class="slider-name">VISCOUS_DAMPING</span><span class="slider-val" id="valFriction">0.80</span></div><input type="range" id="sliderFriction" min="0.50" max="0.98" step="0.01" value="0.80" /></div>
+        <div class="slider-row"><div class="slider-meta"><span class="slider-name">TIME_STEP (DT)</span><span class="slider-val" id="valSpeed">1.00X</span></div><input type="range" id="sliderSpeed" min="0.1" max="2.5" step="0.05" value="1.0" /></div>
+        <div class="slider-row"><div class="slider-meta"><span class="slider-name">PHOSPHOR_TRAILS</span><span class="slider-val" id="valTrails">0.00</span></div><input type="range" id="sliderTrails" min="0.0" max="0.95" step="0.01" value="0.0" /></div>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    (function () {
+      'use strict';
+      const { CubeNet, createSafetyController } = window.ToysRuntime;
+
+      const MAX_PARTICLES = 6000;
+      const MAX_SPECIES = 10;
+      const CUBE_FACE_SIZE = 360;
+      const DX_EDGE = [0, 1, 0, -1];
+      const DY_EDGE = [-1, 0, 1, 0];
+
+      const PALETTE = [
+        '#22D3EE', '#F43F5E', '#F59E0B', '#10B981', '#A855F7',
+        '#38BDF8', '#EC4899', '#84CC16', '#FB923C', '#E2E8F0'
+      ];
+
+      const config = {
+        particleCount: 1400,
+        speciesCount: 6,
+        rangeScale: 1.0,
+        minBetaScale: 1.0,
+        coreStiffness: 2.6,
+        forceStrength: 0.24,
+        friction: 0.80,
+        timeStep: 1.0,
+        trailPersistence: 0.0,
+        particleRadius: 2.3,
+        paused: false,
+        topology: 'torus', // 'torus' | 'cross' | 'cubenet' | 'infinite'
+        mouseTool: 'pan',
+        matrixLayer: 'force'
+      };
+
+      const posX = new Float32Array(MAX_PARTICLES);
+      const posY = new Float32Array(MAX_PARTICLES);
+      const velX = new Float32Array(MAX_PARTICLES);
+      const velY = new Float32Array(MAX_PARTICLES);
+      const species = new Uint8Array(MAX_PARTICLES);
+      const cubeFace = new Uint8Array(MAX_PARTICLES);
+
+      const forceMatrix = new Float32Array(MAX_SPECIES * MAX_SPECIES);
+      const minRMatrix = new Float32Array(MAX_SPECIES * MAX_SPECIES);
+      const maxRMatrix = new Float32Array(MAX_SPECIES * MAX_SPECIES);
+
+      const MAX_GRID_CELLS = 16384;
+      const gridHead = new Int32Array(MAX_GRID_CELLS);
+      const gridNext = new Int32Array(MAX_PARTICLES);
+
+      const OPEN_HASH_SIZE = 16384;
+      const OPEN_HASH_MASK = OPEN_HASH_SIZE - 1;
+      const openGridHead = new Int32Array(OPEN_HASH_SIZE);
+      const openGridNext = new Int32Array(MAX_PARTICLES);
+
+      const CUBE_COLS = 6;
+      const CUBE_CELL_STRIDE = CUBE_COLS * CUBE_COLS;
+      const cubeGridHead = new Int32Array(6 * CUBE_CELL_STRIDE);
+      const cubeGridNext = new Int32Array(MAX_PARTICLES);
+
+      const canvas = document.getElementById('simCanvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+
+      let viewW = window.innerWidth;
+      let viewH = window.innerHeight;
+      let worldW = viewW;
+      let worldH = viewH;
+      let dpr = 1;
+      let worldInitialized = false;
+
+      const camera = { x: worldW * 0.5, y: worldH * 0.5, zoom: 1.0 };
+      const pointer = { active: false, worldX: 0, worldY: 0, face: 2, localX: 0, localY: 0, radius: 130 };
+
+      function screenToWorld(sx, sy) {
+        return {
+          x: camera.x + (sx - viewW * 0.5) / camera.zoom,
+          y: camera.y + (sy - viewH * 0.5) / camera.zoom
+        };
+      }
+
+      function worldToCubeFace(wx, wy) {
+        for (const c of CubeNet.CELLS) {
+          const ox = (c.gx - 1) * CUBE_FACE_SIZE;
+          const oy = (c.gy - 1) * CUBE_FACE_SIZE;
+          if (wx >= ox && wx < ox + CUBE_FACE_SIZE && wy >= oy && wy < oy + CUBE_FACE_SIZE) {
+            return { face: c.face, x: wx - ox, y: wy - oy };
+          }
+        }
+        return null;
+      }
+
+      function updateCameraZoomReadout() {
+        document.getElementById('zoomStat').textContent = `${camera.zoom.toFixed(2)}X`;
+      }
+
+      function resetCamera() {
+        if (config.topology === 'cubenet') {
+          const rackOpen = viewW > 720 && hudPanel && !hudPanel.classList.contains('collapsed');
+          const rackReserve = rackOpen ? 368 : 24;
+          const availW = Math.max(240, viewW - rackReserve);
+          const availH = Math.max(240, viewH - 64);
+          camera.zoom = Math.max(0.22, Math.min(availW / (CUBE_FACE_SIZE * 4.25), availH / (CUBE_FACE_SIZE * 3.25)));
+          camera.x = CUBE_FACE_SIZE + (rackOpen ? (rackReserve * 0.5) / camera.zoom : 0);
+          camera.y = CUBE_FACE_SIZE * 0.5;
+        } else {
+          camera.x = worldW * 0.5;
+          camera.y = worldH * 0.5;
+          camera.zoom = 1.0;
+        }
+        updateCameraZoomReadout();
+      }
+
+      function resizeCanvas() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        viewW = window.innerWidth;
+        viewH = window.innerHeight;
+        canvas.width = Math.floor(viewW * dpr);
+        canvas.height = Math.floor(viewH * dpr);
+        if (!worldInitialized) {
+          worldW = viewW;
+          worldH = viewH;
+          camera.x = worldW * 0.5;
+          camera.y = worldH * 0.5;
+          worldInitialized = true;
+        }
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      function getMatrix(layer, i, j) {
+        const idx = i * MAX_SPECIES + j;
+        if (layer === 'minR') return minRMatrix[idx];
+        if (layer === 'maxR') return maxRMatrix[idx];
+        return forceMatrix[idx];
+      }
+
+      function setMatrix(layer, i, j, val) {
+        const idx = i * MAX_SPECIES + j;
+        if (layer === 'minR') minRMatrix[idx] = Math.max(4, Math.min(140, val));
+        else if (layer === 'maxR') maxRMatrix[idx] = Math.max(15, Math.min(260, val));
+        else forceMatrix[idx] = Math.max(-1, Math.min(1, val));
+      }
+
+      function resetRadiiMatrices(defaultMin = 26, defaultMax = 72) {
+        for (let i = 0; i < MAX_SPECIES; i++) {
+          for (let j = 0; j < MAX_SPECIES; j++) {
+            setMatrix('minR', i, j, defaultMin);
+            setMatrix('maxR', i, j, defaultMax);
+          }
+        }
+      }
+
+      function updatePresetButtons(activePreset) {
+        document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.toggle('active-preset', btn.dataset.preset === activePreset));
+        if (activePreset) document.getElementById('activePresetLabel').textContent = activePreset.toUpperCase();
+      }
+
+      function applyPreset(name) {
+        const S = config.speciesCount;
+        resetRadiiMatrices(26, 72);
+        if (name === 'zero') {
+          for (let i = 0; i < MAX_SPECIES; i++) for (let j = 0; j < MAX_SPECIES; j++) setMatrix('force', i, j, 0);
+        } else if (name === 'random') {
+          for (let i = 0; i < MAX_SPECIES; i++) for (let j = 0; j < MAX_SPECIES; j++) {
+            setMatrix('force', i, j, Math.round((Math.random() * 2 - 1) * 20) / 20);
+            setMatrix('minR', i, j, Math.round(18 + Math.random() * 18));
+            setMatrix('maxR', i, j, Math.round(52 + Math.random() * 48));
+          }
+        } else if (name === 'symbiosis') {
+          for (let i = 0; i < MAX_SPECIES; i++) for (let j = 0; j < MAX_SPECIES; j++) {
+            const diff = (j - i + S) % S;
+            if (diff === 0) { setMatrix('force', i, j, 0.45); setMatrix('minR', i, j, 22); setMatrix('maxR', i, j, 58); }
+            else if (diff === 1) { setMatrix('force', i, j, 0.55); setMatrix('minR', i, j, 26); setMatrix('maxR', i, j, 68); }
+            else if (diff === S - 1) { setMatrix('force', i, j, -0.35); setMatrix('minR', i, j, 28); setMatrix('maxR', i, j, 74); }
+            else { setMatrix('force', i, j, -0.15); setMatrix('minR', i, j, 30); setMatrix('maxR', i, j, 64); }
+          }
+        } else if (name === 'snakes') {
+          for (let i = 0; i < MAX_SPECIES; i++) for (let j = 0; j < MAX_SPECIES; j++) {
+            const diff = (j - i + S) % S;
+            if (diff === 0) { setMatrix('force', i, j, 0.30); setMatrix('minR', i, j, 20); setMatrix('maxR', i, j, 50); }
+            else if (diff === 1) { setMatrix('force', i, j, 0.85); setMatrix('minR', i, j, 22); setMatrix('maxR', i, j, 72); }
+            else if (diff === S - 1) { setMatrix('force', i, j, -0.50); setMatrix('minR', i, j, 24); setMatrix('maxR', i, j, 66); }
+            else { setMatrix('force', i, j, -0.10); setMatrix('minR', i, j, 26); setMatrix('maxR', i, j, 54); }
+          }
+        } else if (name === 'clusters') {
+          for (let i = 0; i < MAX_SPECIES; i++) for (let j = 0; j < MAX_SPECIES; j++) {
+            if (i === j) { setMatrix('force', i, j, 0.70); setMatrix('minR', i, j, 22); setMatrix('maxR', i, j, 66); }
+            else { setMatrix('force', i, j, -0.45); setMatrix('minR', i, j, 30); setMatrix('maxR', i, j, 82); }
+          }
+        } else if (name === 'orbits') {
+          for (let i = 0; i < MAX_SPECIES; i++) for (let j = 0; j < MAX_SPECIES; j++) {
+            if (i === 0 && j === 0) { setMatrix('force', i, j, 0.65); setMatrix('minR', i, j, 20); setMatrix('maxR', i, j, 60); }
+            else if (i === 0 && j > 0) { setMatrix('force', i, j, -0.25); setMatrix('minR', i, j, 28); setMatrix('maxR', i, j, 70); }
+            else if (i > 0 && j === 0) { setMatrix('force', i, j, 0.55); setMatrix('minR', i, j, 34 + i * 5); setMatrix('maxR', i, j, 86 + i * 6); }
+            else if (i === j) { setMatrix('force', i, j, -0.20); setMatrix('minR', i, j, 24); setMatrix('maxR', i, j, 56); }
+            else {
+              const diff = (j - i + S) % S;
+              setMatrix('force', i, j, diff === 1 ? 0.35 : -0.15);
+              setMatrix('minR', i, j, 24);
+              setMatrix('maxR', i, j, 60);
+            }
+          }
+        }
+        updatePresetButtons(name);
+        renderMatrixUI();
+      }
+
+      function updateTelemetryCounts() {
+        document.getElementById('particleStat').textContent = String(config.particleCount);
+        document.getElementById('speciesStat').textContent = String(config.speciesCount);
+      }
+
+      function initParticles() {
+        const N = config.particleCount;
+        const S = config.speciesCount;
+        const isCube = config.topology === 'cubenet';
+        for (let i = 0; i < N; i++) {
+          posX[i] = Math.random() * (isCube ? CUBE_FACE_SIZE : worldW);
+          posY[i] = Math.random() * (isCube ? CUBE_FACE_SIZE : worldH);
+          velX[i] = (Math.random() - 0.5) * 0.6;
+          velY[i] = (Math.random() - 0.5) * 0.6;
+          species[i] = i % S;
+          cubeFace[i] = isCube ? (i % 6) : 2;
+        }
+        updateTelemetryCounts();
+      }
+
+      function reassignSpecies() {
+        for (let i = 0; i < config.particleCount; i++) species[i] = i % config.speciesCount;
+        updateTelemetryCounts();
+      }
+
+      function spawnParticleBurst(wx, wy, count, face = 2) {
+        const S = config.speciesCount;
+        const current = config.particleCount;
+        const toAdd = Math.min(count, MAX_PARTICLES - current);
+        if (toAdd <= 0) return;
+        const isCube = config.topology === 'cubenet';
+
+        for (let k = 0; k < toAdd; k++) {
+          const idx = current + k;
+          const angle = Math.random() * Math.PI * 2;
+          const dist = Math.random() * 26;
+          let nx = wx + Math.cos(angle) * dist;
+          let ny = wy + Math.sin(angle) * dist;
+          let nf = face;
+          if (isCube) {
+            if (nx < 0 || nx >= CUBE_FACE_SIZE || ny < 0 || ny >= CUBE_FACE_SIZE) {
+              const moved = CubeNet.mapFloat(face, nx, ny, CUBE_FACE_SIZE);
+              nf = moved.face; nx = moved.x; ny = moved.y;
+            }
+          } else if (config.topology !== 'infinite') {
+            nx = ((nx % worldW) + worldW) % worldW;
+            ny = ((ny % worldH) + worldH) % worldH;
+          }
+          posX[idx] = nx; posY[idx] = ny; cubeFace[idx] = nf;
+          velX[idx] = Math.cos(angle) * 1.4;
+          velY[idx] = Math.sin(angle) * 1.4;
+          species[idx] = Math.floor(Math.random() * S);
+        }
+        config.particleCount = current + toAdd;
+        document.getElementById('sliderCount').value = String(config.particleCount);
+        document.getElementById('valCount').textContent = String(config.particleCount);
+        updateTelemetryCounts();
+      }
+
+      function getGlobalMaxCutoff() {
+        const S = config.speciesCount;
+        let maxCutoff = 30;
+        for (let i = 0; i < S; i++) {
+          for (let j = 0; j < S; j++) {
+            const r = maxRMatrix[i * MAX_SPECIES + j] * config.rangeScale;
+            if (r > maxCutoff) maxCutoff = r;
+          }
+        }
+        return maxCutoff;
+      }
+
+      function stepPhysics() {
+        const N = config.particleCount;
+        const dt = config.timeStep;
+        const forceGain = config.forceStrength * dt;
+        const damp = Math.pow(config.friction, dt);
+        const rangeScale = config.rangeScale;
+        const minBetaScale = config.minBetaScale;
+        const coreStiff = config.coreStiffness;
+        const globalMaxR = getGlobalMaxCutoff();
+        const cellSize = Math.max(16, globalMaxR);
+        const invCellSize = 1.0 / cellSize;
+
+        if (config.topology === 'cubenet') {
+          cubeGridHead.fill(-1);
+          const cellW = CUBE_FACE_SIZE / CUBE_COLS;
+          for (let i = 0; i < N; i++) {
+            const f = cubeFace[i];
+            const cx = Math.max(0, Math.min(CUBE_COLS - 1, Math.floor(posX[i] / cellW)));
+            const cy = Math.max(0, Math.min(CUBE_COLS - 1, Math.floor(posY[i] / cellW)));
+            const cellIdx = f * CUBE_CELL_STRIDE + cy * CUBE_COLS + cx;
+            cubeGridNext[i] = cubeGridHead[cellIdx];
+            cubeGridHead[cellIdx] = i;
+          }
+          const span = Math.min(2, Math.ceil(globalMaxR / cellW));
+          const halfF = CUBE_FACE_SIZE * 0.5;
+
+          for (let i = 0; i < N; i++) {
+            const f = cubeFace[i];
+            const px = posX[i];
+            const py = posY[i];
+            const rowOffset = species[i] * MAX_SPECIES;
+            let fx = 0.0, fy = 0.0;
+
+            const cx0 = Math.max(0, Math.min(CUBE_COLS - 1, Math.floor(px / cellW)));
+            const cy0 = Math.max(0, Math.min(CUBE_COLS - 1, Math.floor(py / cellW)));
+
+            for (let dyCell = -span; dyCell <= span; dyCell++) {
+              for (let dxCell = -span; dxCell <= span; dxCell++) {
+                const tx = cx0 + dxCell;
+                const ty = cy0 + dyCell;
+                const xOut = tx < 0 || tx >= CUBE_COLS;
+                const yOut = ty < 0 || ty >= CUBE_COLS;
+                if (xOut && yOut) continue; // 3-way cube corner: skip diagonal corner cell
+
+                let queryFace = f, qx = tx, qy = ty, edge = -1, rot = 0;
+                if (xOut || yOut) {
+                  edge = ty < 0 ? 0 : tx >= CUBE_COLS ? 1 : ty >= CUBE_COLS ? 2 : 3;
+                  const mapped = CubeNet.mapCell(f, tx, ty, CUBE_COLS, false);
+                  if (!mapped) continue;
+                  queryFace = mapped.face; qx = mapped.x; qy = mapped.y; rot = mapped.rot;
+                }
+
+                let j = cubeGridHead[queryFace * CUBE_CELL_STRIDE + qy * CUBE_COLS + qx];
+                while (j !== -1) {
+                  if (j !== i) {
+                    let jx = posX[j], jy = posY[j];
+                    if (edge >= 0) {
+                      const invRot = (4 - rot) % 4;
+                      const [rx, ry] = CubeNet.rotateVec(jx - halfF, jy - halfF, invRot);
+                      jx = rx + halfF + DX_EDGE[edge] * CUBE_FACE_SIZE;
+                      jy = ry + halfF + DY_EDGE[edge] * CUBE_FACE_SIZE;
+                    }
+                    const dx = jx - px;
+                    const dy = jy - py;
+                    const d2 = dx * dx + dy * dy;
+                    const mIdx = rowOffset + species[j];
+                    const rMax = maxRMatrix[mIdx] * rangeScale;
+                    if (d2 > 0.0001 && d2 < rMax * rMax) {
+                      const d = Math.sqrt(d2);
+                      const rMin = Math.min(rMax * 0.85, minRMatrix[mIdx] * minBetaScale);
+                      let fVal = 0.0;
+                      if (d < rMin) fVal = coreStiff * (d / rMin - 1.0);
+                      else {
+                        const g = forceMatrix[mIdx];
+                        const halfBand = 0.5 * (rMax - rMin);
+                        if (halfBand > 0.001) fVal = g * (1.0 - Math.abs(d - rMin - halfBand) / halfBand);
+                      }
+                      const mag = (fVal * forceGain) / d;
+                      fx += dx * mag;
+                      fy += dy * mag;
+                    }
+                  }
+                  j = cubeGridNext[j];
+                }
+              }
+            }
+
+            if (pointer.active && config.mouseTool !== 'pan' && config.mouseTool !== 'spawn' && pointer.face === f) {
+              const mdx = pointer.localX - px;
+              const mdy = pointer.localY - py;
+              const md2 = mdx * mdx + mdy * mdy;
+              const pr = pointer.radius / camera.zoom;
+              if (md2 > 1.0 && md2 < pr * pr) {
+                const md = Math.sqrt(md2);
+                const dir = config.mouseTool === 'attract' ? 1.4 : -2.2;
+                const pMag = (dir * (1.0 - md / pr) * dt) / md;
+                fx += mdx * pMag; fy += mdy * pMag;
+              }
+            }
+
+            let vx = (velX[i] + fx) * damp;
+            let vy = (velY[i] + fy) * damp;
+            const speedSq = vx * vx + vy * vy;
+            if (speedSq > 196.0) { const s = 14.0 / Math.sqrt(speedSq); vx *= s; vy *= s; }
+
+            let nx = px + vx * dt;
+            let ny = py + vy * dt;
+            let nf = f;
+            if (nx < 0 || nx >= CUBE_FACE_SIZE || ny < 0 || ny >= CUBE_FACE_SIZE) {
+              const moved = CubeNet.mapFloat(f, nx, ny, CUBE_FACE_SIZE);
+              nf = moved.face; nx = moved.x; ny = moved.y;
+              const [rvx, rvy] = CubeNet.rotateVec(vx, vy, moved.rot);
+              vx = rvx; vy = rvy;
+            }
+            cubeFace[i] = nf; posX[i] = nx; posY[i] = ny; velX[i] = vx; velY[i] = vy;
+          }
+          return;
+        }
+
+        const isInfinite = config.topology === 'infinite';
+        const isCross = config.topology === 'cross';
+        const halfW = worldW * 0.5;
+        const halfH = worldH * 0.5;
+
+        if (!isInfinite) {
+          let cols = Math.max(3, Math.floor(worldW * invCellSize));
+          let rows = Math.max(3, Math.floor(worldH * invCellSize));
+          while (cols * rows > MAX_GRID_CELLS) { cols = Math.max(3, Math.floor(cols * 0.85)); rows = Math.max(3, Math.floor(rows * 0.85)); }
+          const cellW = worldW / cols;
+          const cellH = worldH / rows;
+          for (let c = 0; c < cols * rows; c++) gridHead[c] = -1;
+
+          for (let i = 0; i < N; i++) {
+            const cx = Math.max(0, Math.min(cols - 1, Math.floor(posX[i] / cellW)));
+            const cy = Math.max(0, Math.min(rows - 1, Math.floor(posY[i] / cellH)));
+            const cellIdx = cy * cols + cx;
+            gridNext[i] = gridHead[cellIdx];
+            gridHead[cellIdx] = i;
+          }
+          const spanX = Math.min(Math.floor(cols * 0.5), Math.ceil(globalMaxR / cellW));
+          const spanY = Math.min(Math.floor(rows * 0.5), Math.ceil(globalMaxR / cellH));
+
+          for (let i = 0; i < N; i++) {
+            const px = posX[i], py = posY[i], rowOffset = species[i] * MAX_SPECIES;
+            let fx = 0.0, fy = 0.0;
+            const cx0 = Math.max(0, Math.min(cols - 1, Math.floor(px / cellW)));
+            const cy0 = Math.max(0, Math.min(rows - 1, Math.floor(py / cellH)));
+
+            for (let dyCell = -spanY; dyCell <= spanY; dyCell++) {
+              let nyCell = cy0 + dyCell;
+              if (nyCell < 0) nyCell += rows; else if (nyCell >= rows) nyCell -= rows;
+              const nyRow = nyCell * cols;
+              for (let dxCell = -spanX; dxCell <= spanX; dxCell++) {
+                let nxCell = cx0 + dxCell;
+                if (nxCell < 0) nxCell += cols; else if (nxCell >= cols) nxCell -= cols;
+                let j = gridHead[nyRow + nxCell];
+                while (j !== -1) {
+                  if (j !== i) {
+                    let dx = posX[j] - px, dy = posY[j] - py, wrappedX = false, wrappedY = false;
+                    if (dx > halfW) { dx -= worldW; wrappedX = true; } else if (dx < -halfW) { dx += worldW; wrappedX = true; }
+                    if (dy > halfH) { dy -= worldH; wrappedY = true; } else if (dy < -halfH) { dy += worldH; wrappedY = true; }
+                    if (!(isCross && wrappedX && wrappedY)) {
+                      const d2 = dx * dx + dy * dy;
+                      const mIdx = rowOffset + species[j];
+                      const rMax = maxRMatrix[mIdx] * rangeScale;
+                      if (d2 > 0.0001 && d2 < rMax * rMax) {
+                        const d = Math.sqrt(d2);
+                        const rMin = Math.min(rMax * 0.85, minRMatrix[mIdx] * minBetaScale);
+                        let f = 0.0;
+                        if (d < rMin) f = coreStiff * (d / rMin - 1.0);
+                        else {
+                          const g = forceMatrix[mIdx];
+                          const halfBand = 0.5 * (rMax - rMin);
+                          if (halfBand > 0.001) f = g * (1.0 - Math.abs(d - rMin - halfBand) / halfBand);
+                        }
+                        const mag = (f * forceGain) / d;
+                        fx += dx * mag; fy += dy * mag;
+                      }
+                    }
+                  }
+                  j = gridNext[j];
+                }
+              }
+            }
+
+            if (pointer.active && config.mouseTool !== 'pan' && config.mouseTool !== 'spawn') {
+              let mdx = pointer.worldX - px, mdy = pointer.worldY - py;
+              if (mdx > halfW) mdx -= worldW; else if (mdx < -halfW) mdx += worldW;
+              if (mdy > halfH) mdy -= worldH; else if (mdy < -halfH) mdy += worldH;
+              const md2 = mdx * mdx + mdy * mdy;
+              const pr = pointer.radius / camera.zoom;
+              if (md2 > 1.0 && md2 < pr * pr) {
+                const md = Math.sqrt(md2);
+                const dir = config.mouseTool === 'attract' ? 1.4 : -2.2;
+                const pMag = (dir * (1.0 - md / pr) * dt) / md;
+                fx += mdx * pMag; fy += mdy * pMag;
+              }
+            }
+
+            let vx = (velX[i] + fx) * damp, vy = (velY[i] + fy) * damp;
+            const speedSq = vx * vx + vy * vy;
+            if (speedSq > 196.0) { const s = 14.0 / Math.sqrt(speedSq); vx *= s; vy *= s; }
+            let nx = px + vx * dt, ny = py + vy * dt;
+            if (nx < 0) nx += worldW; else if (nx >= worldW) nx -= worldW;
+            if (ny < 0) ny += worldH; else if (ny >= worldH) ny -= worldH;
+            velX[i] = vx; velY[i] = vy; posX[i] = nx; posY[i] = ny;
+          }
+        } else {
+          openGridHead.fill(-1);
+          for (let i = 0; i < N; i++) {
+            const bucket = ((Math.floor(posX[i] * invCellSize) * 73856093) ^ (Math.floor(posY[i] * invCellSize) * 19349663)) & OPEN_HASH_MASK;
+            openGridNext[i] = openGridHead[bucket];
+            openGridHead[bucket] = i;
+          }
+          for (let i = 0; i < N; i++) {
+            const px = posX[i], py = posY[i], rowOffset = species[i] * MAX_SPECIES;
+            let fx = 0.0, fy = 0.0;
+            const cx0 = Math.floor(px * invCellSize), cy0 = Math.floor(py * invCellSize);
+            for (let dyCell = -1; dyCell <= 1; dyCell++) {
+              const cyHash = (cy0 + dyCell) * 19349663;
+              for (let dxCell = -1; dxCell <= 1; dxCell++) {
+                let j = openGridHead[(((cx0 + dxCell) * 73856093) ^ cyHash) & OPEN_HASH_MASK];
+                while (j !== -1) {
+                  if (j !== i) {
+                    const dx = posX[j] - px, dy = posY[j] - py, d2 = dx * dx + dy * dy;
+                    const mIdx = rowOffset + species[j], rMax = maxRMatrix[mIdx] * rangeScale;
+                    if (d2 > 0.0001 && d2 < rMax * rMax) {
+                      const d = Math.sqrt(d2), rMin = Math.min(rMax * 0.85, minRMatrix[mIdx] * minBetaScale);
+                      let f = 0.0;
+                      if (d < rMin) f = coreStiff * (d / rMin - 1.0);
+                      else {
+                        const g = forceMatrix[mIdx], halfBand = 0.5 * (rMax - rMin);
+                        if (halfBand > 0.001) f = g * (1.0 - Math.abs(d - rMin - halfBand) / halfBand);
+                      }
+                      const mag = (f * forceGain) / d;
+                      fx += dx * mag; fy += dy * mag;
+                    }
+                  }
+                  j = openGridNext[j];
+                }
+              }
+            }
+            if (pointer.active && config.mouseTool !== 'pan' && config.mouseTool !== 'spawn') {
+              const mdx = pointer.worldX - px, mdy = pointer.worldY - py, md2 = mdx * mdx + mdy * mdy;
+              const pr = pointer.radius / camera.zoom;
+              if (md2 > 1.0 && md2 < pr * pr) {
+                const md = Math.sqrt(md2);
+                const dir = config.mouseTool === 'attract' ? 1.4 : -2.2;
+                const pMag = (dir * (1.0 - md / pr) * dt) / md;
+                fx += mdx * pMag; fy += mdy * pMag;
+              }
+            }
+            let vx = (velX[i] + fx) * damp, vy = (velY[i] + fy) * damp;
+            const speedSq = vx * vx + vy * vy;
+            if (speedSq > 196.0) { const s = 14.0 / Math.sqrt(speedSq); vx *= s; vy *= s; }
+            velX[i] = vx; velY[i] = vy; posX[i] = px + vx * dt; posY[i] = py + vy * dt;
+          }
+        }
+      }
+
+      function renderFrame() {
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (config.trailPersistence > 0.005) {
+          ctx.fillStyle = `rgba(7, 8, 11, ${1.0 - config.trailPersistence})`;
+          ctx.fillRect(0, 0, viewW, viewH);
+        } else {
+          ctx.fillStyle = '#07080b';
+          ctx.fillRect(0, 0, viewW, viewH);
+        }
+
+        ctx.translate(viewW * 0.5, viewH * 0.5);
+        ctx.scale(camera.zoom, camera.zoom);
+        ctx.translate(-camera.x, -camera.y);
+
+        const N = config.particleCount, S = config.speciesCount, r = config.particleRadius, twoPi = Math.PI * 2;
+        const halfViewW = (viewW * 0.5) / camera.zoom, halfViewH = (viewH * 0.5) / camera.zoom;
+        const minVisX = camera.x - halfViewW, maxVisX = camera.x + halfViewW;
+        const minVisY = camera.y - halfViewH, maxVisY = camera.y + halfViewH;
+
+        if (config.topology === 'cubenet') {
+          for (const c of CubeNet.CELLS) {
+            const ox = (c.gx - 1) * CUBE_FACE_SIZE;
+            const oy = (c.gy - 1) * CUBE_FACE_SIZE;
+            if (ox + CUBE_FACE_SIZE < minVisX || ox > maxVisX || oy + CUBE_FACE_SIZE < minVisY || oy > maxVisY) continue;
+            for (let s = 0; s < S; s++) {
+              ctx.fillStyle = PALETTE[s % PALETTE.length];
+              ctx.beginPath();
+              for (let i = 0; i < N; i++) {
+                if (cubeFace[i] === c.face && species[i] === s) {
+                  const px = ox + posX[i], py = oy + posY[i];
+                  ctx.moveTo(px + r, py);
+                  ctx.arc(px, py, r, 0, twoPi);
+                }
+              }
+              ctx.fill();
+            }
+            ctx.strokeStyle = c.face === 2 ? 'rgba(34, 211, 238, 0.55)' : '#1f2735';
+            ctx.lineWidth = (c.face === 2 ? 1.5 : 1.0) / camera.zoom;
+            ctx.strokeRect(ox, oy, CUBE_FACE_SIZE, CUBE_FACE_SIZE);
+          }
+        } else if (config.topology === 'infinite') {
+          const gridStep = 120;
+          ctx.strokeStyle = '#121620';
+          ctx.lineWidth = 1 / camera.zoom;
+          ctx.beginPath();
+          for (let gx = Math.floor(minVisX / gridStep) * gridStep; gx <= maxVisX; gx += gridStep) { ctx.moveTo(gx, minVisY); ctx.lineTo(gx, maxVisY); }
+          for (let gy = Math.floor(minVisY / gridStep) * gridStep; gy <= maxVisY; gy += gridStep) { ctx.moveTo(minVisX, gy); ctx.lineTo(maxVisX, gy); }
+          ctx.stroke();
+          ctx.strokeStyle = 'rgba(34, 211, 238, 0.25)';
+          ctx.lineWidth = 1.25 / camera.zoom;
+          ctx.strokeRect(0, 0, worldW, worldH);
+
+          for (let s = 0; s < S; s++) {
+            ctx.fillStyle = PALETTE[s % PALETTE.length];
+            ctx.beginPath();
+            for (let i = 0; i < N; i++) {
+              if (species[i] === s) {
+                const px = posX[i], py = posY[i];
+                if (px >= minVisX - r && px <= maxVisX + r && py >= minVisY - r && py <= maxVisY + r) {
+                  ctx.moveTo(px + r, py); ctx.arc(px, py, r, 0, twoPi);
+                }
+              }
+            }
+            ctx.fill();
+          }
+        } else {
+          const isCross = config.topology === 'cross';
+          for (let ty = -1; ty <= 1; ty++) {
+            for (let tx = -1; tx <= 1; tx++) {
+              if (isCross && tx !== 0 && ty !== 0) continue;
+              const ox = tx * worldW, oy = ty * worldH;
+              if (ox + worldW < minVisX || ox > maxVisX || oy + worldH < minVisY || oy > maxVisY) continue;
+              const isPrimary = (tx === 0 && ty === 0);
+              ctx.globalAlpha = isPrimary ? 1.0 : 0.65;
+              for (let s = 0; s < S; s++) {
+                ctx.fillStyle = PALETTE[s % PALETTE.length];
+                ctx.beginPath();
+                for (let i = 0; i < N; i++) {
+                  if (species[i] === s) {
+                    const px = posX[i] + ox, py = posY[i] + oy;
+                    ctx.moveTo(px + r, py); ctx.arc(px, py, r, 0, twoPi);
+                  }
+                }
+                ctx.fill();
+              }
+              ctx.globalAlpha = 1.0;
+              ctx.strokeStyle = isPrimary ? 'rgba(34, 211, 238, 0.55)' : '#1f2735';
+              ctx.lineWidth = (isPrimary ? 1.5 : 1.0) / camera.zoom;
+              ctx.strokeRect(ox, oy, worldW, worldH);
+            }
+          }
+        }
+
+        if (pointer.active && config.mouseTool !== 'pan') {
+          ctx.strokeStyle = config.mouseTool === 'attract' ? '#10b981' : config.mouseTool === 'repel' ? '#f43f5e' : '#f59e0b';
+          ctx.lineWidth = 1.25 / camera.zoom;
+          ctx.beginPath();
+          ctx.arc(pointer.worldX, pointer.worldY, pointer.radius / camera.zoom, 0, twoPi);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function formatCellVal(layer, val) { return layer === 'force' ? (val >= 0 ? '+' : '') + val.toFixed(1) : String(Math.round(val)); }
+      function styleMatrixCell(cell, layer, val) {
+        cell.textContent = formatCellVal(layer, val);
+        if (layer === 'force') {
+          if (Math.abs(val) < 0.02) { cell.style.background = '#171c28'; cell.style.color = '#e2e8f0'; }
+          else if (val > 0) { const a = Math.min(0.95, 0.22 + val * 0.73); cell.style.background = `rgba(16, 185, 129, ${a.toFixed(2)})`; cell.style.color = a > 0.45 ? '#07080b' : '#e2e8f0'; }
+          else { const a = Math.min(0.95, 0.22 + Math.abs(val) * 0.73); cell.style.background = `rgba(244, 63, 94, ${a.toFixed(2)})`; cell.style.color = '#e2e8f0'; }
+        } else if (layer === 'minR') {
+          const a = 0.2 + Math.max(0, Math.min(1, (val - 4) / 136)) * 0.75;
+          cell.style.background = `rgba(245, 158, 11, ${a.toFixed(2)})`; cell.style.color = a > 0.45 ? '#07080b' : '#e2e8f0';
+        } else {
+          const a = 0.2 + Math.max(0, Math.min(1, (val - 15) / 245)) * 0.75;
+          cell.style.background = `rgba(34, 211, 238, ${a.toFixed(2)})`; cell.style.color = a > 0.45 ? '#07080b' : '#e2e8f0';
+        }
+      }
+
+      function renderMatrixUI() {
+        const gridEl = document.getElementById('matrixGrid');
+        const S = config.speciesCount, layer = config.matrixLayer;
+        gridEl.innerHTML = '';
+        gridEl.style.gridTemplateColumns = `24px repeat(${S}, 1fr)`;
+        const corner = document.createElement('div');
+        corner.className = 'matrix-corner'; corner.textContent = 'i\\j';
+        gridEl.appendChild(corner);
+
+        for (let j = 0; j < S; j++) {
+          const hdr = document.createElement('div');
+          hdr.className = 'matrix-header-dot';
+          hdr.innerHTML = `<span class="species-pip" style="background:${PALETTE[j % PALETTE.length]}"></span>`;
+          gridEl.appendChild(hdr);
+        }
+        for (let i = 0; i < S; i++) {
+          const rowHdr = document.createElement('div');
+          rowHdr.className = 'matrix-header-dot';
+          rowHdr.innerHTML = `<span class="species-pip" style="background:${PALETTE[i % PALETTE.length]}"></span>`;
+          gridEl.appendChild(rowHdr);
+          for (let j = 0; j < S; j++) {
+            const cell = document.createElement('div');
+            cell.className = 'matrix-cell';
+            const updateCellVisual = () => styleMatrixCell(cell, layer, getMatrix(layer, i, j));
+            const updateHover = () => { document.getElementById('matrixHoverReadout').textContent = `S${i + 1}->S${j + 1}: ${formatCellVal(layer, getMatrix(layer, i, j))}`; };
+            updateCellVisual();
+            cell.addEventListener('pointerenter', updateHover);
+            cell.addEventListener('wheel', (e) => {
+              e.preventDefault(); e.stopPropagation();
+              const step = layer === 'force' ? 0.1 : 4;
+              setMatrix(layer, i, j, Math.round((getMatrix(layer, i, j) + (e.deltaY < 0 ? step : -step)) * 100) / 100);
+              updateCellVisual(); updateHover(); updatePresetButtons(null);
+            }, { passive: false });
+            cell.addEventListener('pointerdown', (e) => {
+              e.preventDefault(); e.stopPropagation();
+              const startY = e.clientY, startVal = getMatrix(layer, i, j);
+              let moved = false;
+              const onMove = (me) => {
+                const dy = startY - me.clientY;
+                if (Math.abs(dy) > 3) moved = true;
+                if (moved) {
+                  const raw = startVal + dy * (layer === 'force' ? 0.01 : 0.75);
+                  setMatrix(layer, i, j, layer === 'force' ? Math.round(raw * 10) / 10 : Math.round(raw));
+                  updateCellVisual(); updateHover(); updatePresetButtons(null);
+                }
+              };
+              const onUp = () => {
+                window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp);
+                if (!moved) {
+                  let nextVal = layer === 'force' ? Math.round((startVal + 0.2) * 10) / 10 : layer === 'minR' ? startVal + 6 : startVal + 12;
+                  if (layer === 'force' && nextVal > 1.0) nextVal = -1.0;
+                  if (layer === 'minR' && nextVal > 140) nextVal = 10;
+                  if (layer === 'maxR' && nextVal > 260) nextVal = 30;
+                  setMatrix(layer, i, j, nextVal); updateCellVisual(); updateHover(); updatePresetButtons(null);
+                }
+              };
+              window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
+            });
+            gridEl.appendChild(cell);
+          }
+        }
+      }
+
+      function syncGlobalMatrixControls() {
+        const slider = document.getElementById('globalMatrixSlider'), input = document.getElementById('globalMatrixInput');
+        if (config.matrixLayer === 'force') { slider.min = '-1'; slider.max = '1'; slider.step = '0.05'; slider.value = '0'; input.min = '-1'; input.max = '1'; input.step = '0.05'; input.value = '0.00'; }
+        else if (config.matrixLayer === 'minR') { slider.min = '4'; slider.max = '140'; slider.step = '2'; slider.value = '26'; input.min = '4'; input.max = '140'; input.step = '2'; input.value = '26'; }
+        else { slider.min = '15'; slider.max = '260'; slider.step = '5'; slider.value = '72'; input.min = '15'; input.max = '260'; input.step = '5'; input.value = '72'; }
+      }
+
+      const hudPanel = document.getElementById('hudPanel'), toggleHudBtn = document.getElementById('toggleHudBtn');
+      toggleHudBtn.addEventListener('click', () => {
+        const collapsed = hudPanel.classList.toggle('collapsed');
+        document.getElementById('toggleHudIcon').textContent = collapsed ? '[+]' : '[X]';
+        document.getElementById('toggleHudText').textContent = collapsed ? 'RACK' : 'HIDE';
+        toggleHudBtn.blur();
+      });
+      document.querySelectorAll('button').forEach(b => b.addEventListener('click', () => b.blur()));
+
+      function setActiveTool(toolName) {
+        config.mouseTool = toolName;
+        document.querySelectorAll('.tool-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tool === toolName));
+        canvas.style.cursor = toolName === 'pan' ? 'grab' : 'crosshair';
+      }
+      document.querySelectorAll('.tool-btn').forEach(btn => btn.addEventListener('click', () => setActiveTool(btn.dataset.tool)));
+
+      function setPaused(val) {
+        config.paused = val;
+        document.getElementById('playPauseBtn').textContent = config.paused ? '> PLAY' : '|| PAUSE';
+        document.getElementById('statusDot').classList.toggle('paused', config.paused);
+      }
+      document.getElementById('playPauseBtn').addEventListener('click', () => setPaused(!config.paused));
+      document.getElementById('stepBtn').addEventListener('click', () => { if (!config.paused) setPaused(true); stepPhysics(); });
+      document.getElementById('scatterBtn').addEventListener('click', initParticles);
+
+      const safety = createSafetyController({
+        maxStepMs: 14,
+        getRunning: () => !config.paused,
+        setRunning: (run) => setPaused(!run)
+      });
+
+      function cycleTopology() {
+        const order = ['torus', 'cross', 'cubenet', 'infinite'];
+        const labels = { torus: 'TORUS_3X3', cross: 'CROSS_5X', cubenet: 'CUBE_NET', infinite: 'OPEN_PLANE' };
+        const next = order[(order.indexOf(config.topology) + 1) % order.length];
+        config.topology = next;
+        document.getElementById('topologyToggleBtn').textContent = `MODE: ${labels[next]}`;
+        document.getElementById('spaceStat').textContent = labels[next];
+        if (next === 'cubenet') {
+          initParticles();
+          resetCamera();
+        } else if (next === 'torus') {
+          for (let i = 0; i < config.particleCount; i++) {
+            posX[i] = ((posX[i] % worldW) + worldW) % worldW;
+            posY[i] = ((posY[i] % worldH) + worldH) % worldH;
+          }
+          resetCamera();
+        }
+      }
+      document.getElementById('topologyToggleBtn').addEventListener('click', cycleTopology);
+      document.getElementById('resetCamBtn').addEventListener('click', resetCamera);
+      document.querySelectorAll('.preset-btn').forEach(btn => btn.addEventListener('click', () => applyPreset(btn.dataset.preset)));
+      document.querySelectorAll('.matrix-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          config.matrixLayer = tab.dataset.layer;
+          document.querySelectorAll('.matrix-tab').forEach(t => t.classList.toggle('active', t === tab));
+          syncGlobalMatrixControls(); renderMatrixUI();
+        });
+      });
+
+      const globalSlider = document.getElementById('globalMatrixSlider'), globalInput = document.getElementById('globalMatrixInput');
+      globalSlider.addEventListener('input', () => { const v = parseFloat(globalSlider.value); globalInput.value = config.matrixLayer === 'force' ? v.toFixed(2) : String(Math.round(v)); });
+      globalInput.addEventListener('change', () => { const v = parseFloat(globalInput.value); if (!Number.isNaN(v)) globalSlider.value = String(v); });
+      document.getElementById('applyAllMatrixBtn').addEventListener('click', () => {
+        const v = parseFloat(globalSlider.value);
+        if (Number.isNaN(v)) return;
+        for (let i = 0; i < MAX_SPECIES; i++) for (let j = 0; j < MAX_SPECIES; j++) setMatrix(config.matrixLayer, i, j, v);
+        renderMatrixUI(); updatePresetButtons(null);
+      });
+
+      function bindSlider(id, valId, formatter, onChange) {
+        document.getElementById(id).addEventListener('input', (e) => {
+          const v = parseFloat(e.target.value);
+          document.getElementById(valId).textContent = formatter(v);
+          onChange(v);
+        });
+      }
+      bindSlider('sliderCount', 'valCount', v => String(Math.round(v)), v => {
+        const prev = config.particleCount, next = Math.round(v), S = config.speciesCount;
+        config.particleCount = next;
+        for (let i = prev; i < next; i++) {
+          posX[i] = Math.random() * (config.topology === 'cubenet' ? CUBE_FACE_SIZE : worldW);
+          posY[i] = Math.random() * (config.topology === 'cubenet' ? CUBE_FACE_SIZE : worldH);
+          velX[i] = 0; velY[i] = 0; species[i] = i % S; cubeFace[i] = i % 6;
+        }
+        updateTelemetryCounts();
+      });
+      bindSlider('sliderSpecies', 'valSpecies', v => String(Math.round(v)), v => { config.speciesCount = Math.round(v); reassignSpecies(); renderMatrixUI(); });
+      bindSlider('sliderRadius', 'valRadius', v => `${v.toFixed(2)}X`, v => { config.rangeScale = v; });
+      bindSlider('sliderMinBeta', 'valMinBeta', v => `${v.toFixed(2)}X`, v => { config.minBetaScale = v; });
+      bindSlider('sliderCoreStiff', 'valCoreStiff', v => v.toFixed(2), v => { config.coreStiffness = v; });
+      bindSlider('sliderForce', 'valForce', v => v.toFixed(2), v => { config.forceStrength = v; });
+      bindSlider('sliderFriction', 'valFriction', v => v.toFixed(2), v => { config.friction = v; });
+      bindSlider('sliderSpeed', 'valSpeed', v => `${v.toFixed(2)}X`, v => { config.timeStep = v; });
+      bindSlider('sliderTrails', 'valTrails', v => v.toFixed(2), v => { config.trailPersistence = v; });
+
+      const activePointers = new Map();
+      let isPanning = false, panStartScreenX = 0, panStartScreenY = 0, panStartCamX = 0, panStartCamY = 0, lastPinchDist = 0;
+
+      function wrapCameraIfPeriodic() {
+        if (config.topology === 'torus' || config.topology === 'cross') {
+          camera.x = ((camera.x % worldW) + worldW) % worldW;
+          camera.y = ((camera.y % worldH) + worldH) % worldH;
+        }
+      }
+
+      canvas.addEventListener('contextmenu', e => e.preventDefault());
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const before = screenToWorld(e.clientX, e.clientY);
+        camera.zoom = Math.max(0.12, Math.min(8.0, camera.zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12)));
+        const after = screenToWorld(e.clientX, e.clientY);
+        camera.x += before.x - after.x; camera.y += before.y - after.y;
+        wrapCameraIfPeriodic(); updateCameraZoomReadout();
+      }, { passive: false });
+
+      function updatePointerWorld(clientX, clientY) {
+        const wPos = screenToWorld(clientX, clientY);
+        if (config.topology === 'cubenet') {
+          pointer.worldX = wPos.x; pointer.worldY = wPos.y;
+          const hit = worldToCubeFace(wPos.x, wPos.y);
+          if (hit) { pointer.face = hit.face; pointer.localX = hit.x; pointer.localY = hit.y; }
+          return hit;
+        }
+        if (config.topology !== 'infinite') {
+          wPos.x = ((wPos.x % worldW) + worldW) % worldW;
+          wPos.y = ((wPos.y % worldH) + worldH) % worldH;
+        }
+        pointer.worldX = wPos.x; pointer.worldY = wPos.y;
+        return wPos;
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        canvas.setPointerCapture(e.pointerId);
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activePointers.size === 2) {
+          const pts = Array.from(activePointers.values());
+          lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          isPanning = true; pointer.active = false;
+          panStartScreenX = (pts[0].x + pts[1].x) * 0.5; panStartScreenY = (pts[0].y + pts[1].y) * 0.5;
+          panStartCamX = camera.x; panStartCamY = camera.y;
+          return;
+        }
+        if (config.mouseTool === 'pan' || e.button === 1 || e.button === 2 || e.shiftKey) {
+          isPanning = true; pointer.active = false;
+          panStartScreenX = e.clientX; panStartScreenY = e.clientY;
+          panStartCamX = camera.x; panStartCamY = camera.y;
+          canvas.style.cursor = 'grabbing';
+        } else {
+          const hit = updatePointerWorld(e.clientX, e.clientY);
+          pointer.active = true;
+          if (config.mouseTool === 'spawn' && hit) {
+            if (config.topology === 'cubenet') spawnParticleBurst(hit.x, hit.y, 24, hit.face);
+            else spawnParticleBurst(hit.x, hit.y, 24);
+          }
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (activePointers.has(e.pointerId)) activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activePointers.size === 2) {
+          const pts = Array.from(activePointers.values());
+          const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          const midX = (pts[0].x + pts[1].x) * 0.5, midY = (pts[0].y + pts[1].y) * 0.5;
+          if (lastPinchDist > 1) {
+            const before = screenToWorld(midX, midY);
+            camera.zoom = Math.max(0.12, Math.min(8.0, camera.zoom * (dist / lastPinchDist)));
+            const after = screenToWorld(midX, midY);
+            camera.x += before.x - after.x; camera.y += before.y - after.y;
+            updateCameraZoomReadout();
+          }
+          lastPinchDist = dist;
+          camera.x -= (midX - panStartScreenX) / camera.zoom; camera.y -= (midY - panStartScreenY) / camera.zoom;
+          panStartScreenX = midX; panStartScreenY = midY;
+          wrapCameraIfPeriodic(); return;
+        }
+        if (isPanning) {
+          camera.x = panStartCamX - (e.clientX - panStartScreenX) / camera.zoom;
+          camera.y = panStartCamY - (e.clientY - panStartScreenY) / camera.zoom;
+          wrapCameraIfPeriodic(); return;
+        }
+        const hit = updatePointerWorld(e.clientX, e.clientY);
+        if (pointer.active && config.mouseTool === 'spawn' && hit) {
+          if (config.topology === 'cubenet') spawnParticleBurst(hit.x, hit.y, 6, hit.face);
+          else spawnParticleBurst(hit.x, hit.y, 6);
+        }
+      });
+
+      function handlePointerRelease(e) {
+        activePointers.delete(e.pointerId);
+        if (activePointers.size < 2) lastPinchDist = 0;
+        if (activePointers.size === 0) { isPanning = false; pointer.active = false; canvas.style.cursor = config.mouseTool === 'pan' ? 'grab' : 'crosshair'; }
+      }
+      canvas.addEventListener('pointerup', handlePointerRelease);
+      canvas.addEventListener('pointercancel', handlePointerRelease);
+
+      window.addEventListener('keydown', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        const key = e.key.toLowerCase();
+        if (e.code === 'Space') { e.preventDefault(); setPaused(!config.paused); }
+        else if (key === 's') { if (!config.paused) setPaused(true); stepPhysics(); }
+        else if (key === 'r') initParticles();
+        else if (key === 't') cycleTopology();
+        else if (key === '0') resetCamera();
+        else if (key === '1') setActiveTool('pan');
+        else if (key === '2') setActiveTool('attract');
+        else if (key === '3') setActiveTool('repel');
+        else if (key === '4') setActiveTool('spawn');
+        else if (key === 'h') toggleHudBtn.click();
+      });
+
+      let frameCount = 0, lastFpsTime = performance.now();
+      function animate(now) {
+        if (!config.paused) {
+          const t0 = performance.now();
+          stepPhysics();
+          safety.recordFrameCost(performance.now() - t0);
+        }
+        renderFrame();
+        frameCount++;
+        if (now - lastFpsTime >= 400) {
+          document.getElementById('fpsCounter').textContent = String(Math.round((frameCount * 1000) / (now - lastFpsTime)));
+          frameCount = 0; lastFpsTime = now;
+        }
+        requestAnimationFrame(animate);
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        applyPreset('symbiosis');
+        syncGlobalMatrixControls();
+        initParticles();
+        updateCameraZoomReadout();
+        requestAnimationFrame(animate);
+      });
+    })();
+  </script>
+</body>
+</html>

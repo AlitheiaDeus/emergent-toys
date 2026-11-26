@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pixel Automata Lab // Emergent Toys</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./shared/theme.css" />
+  <script src="./shared/runtime.js"></script>
+</head>
+<body class="flex flex-col md:flex-row h-screen w-screen bg-[#07080b] text-slate-200 overflow-hidden">
+
+  <!-- Left Control Sidebar -->
+  <aside id="sidebar" class="w-full md:w-[320px] md:min-w-[320px] md:max-w-[320px] h-[44vh] md:h-full bg-[#0d1017] border-b md:border-b-0 md:border-r border-[#1f2735] flex flex-col z-20 shrink-0">
+    <!-- Header -->
+    <div class="px-3.5 py-2.5 border-b border-[#1f2735] flex items-center justify-between bg-[#0a0d13]">
+      <div class="flex items-center gap-2">
+        <a href="./index.html" class="px-2 py-1 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#263042] text-[10px] font-mono-code text-slate-300 transition">&larr; Hub</a>
+        <div class="w-2 h-2 rounded-sm bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.8)]"></div>
+        <span class="text-xs font-bold tracking-wider uppercase text-slate-100">Pixel Automata</span>
+      </div>
+      <span id="status-badge" class="px-2 py-0.5 text-[10px] font-mono-code uppercase tracking-wider rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Running</span>
+    </div>
+
+    <!-- Scrollable Controls Container -->
+    <div class="flex-1 overflow-y-auto p-3.5 space-y-3.5">
+
+      <!-- Playback Section -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Playback</span>
+          <span id="tick-counter" class="text-[11px] font-mono-code text-cyan-300">0</span>
+        </div>
+        <div class="flex gap-2">
+          <button id="btn-play" class="flex-1 py-1.5 px-3 rounded bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 text-xs font-medium transition flex items-center justify-center gap-1.5">
+            <span id="play-icon">&#10074;&#10074;</span>
+            <span id="play-label">Pause</span>
+          </button>
+          <button id="btn-step" class="py-1.5 px-3 rounded bg-[#1a202c] hover:bg-[#242c3d] border border-[#2d3748] text-slate-200 text-xs font-medium transition">
+            Step
+          </button>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-speed" class="text-slate-400">Steps / Frame</label>
+            <span id="val-speed" class="font-mono-code text-slate-200">12x</span>
+          </div>
+          <input id="slider-speed" type="range" min="1" max="120" value="12" class="w-full" />
+        </div>
+      </section>
+
+      <!-- Simulation Engine Selector -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+        <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Automaton</label>
+        <div class="grid grid-cols-2 gap-1.5" id="engine-grid">
+          <button data-engine="langton" class="engine-btn py-1.5 px-2 rounded text-left text-[11px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200">
+            Langton's Ant
+          </button>
+          <button data-engine="turmite" class="engine-btn py-1.5 px-2 rounded text-left text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">
+            Multi-Color / Turmite
+          </button>
+          <button data-engine="life" class="engine-btn py-1.5 px-2 rounded text-left text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">
+            Game of Life
+          </button>
+          <button data-engine="dragon" class="engine-btn py-1.5 px-2 rounded text-left text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">
+            Dragon Curve
+          </button>
+        </div>
+      </section>
+
+      <!-- Engine Specific Parameters -->
+      <section id="engine-params" class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-3">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Parameters</span>
+
+        <!-- 1. Langton's Ant Controls -->
+        <div id="params-langton" class="space-y-2.5">
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px]">
+              <label for="slider-ant-count" class="text-slate-400">Ant Count</label>
+              <span id="val-ant-count" class="font-mono-code text-slate-200">1</span>
+            </div>
+            <input id="slider-ant-count" type="range" min="1" max="16" value="1" class="w-full" />
+          </div>
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-[11px] text-slate-400">Rule</span>
+            <span class="font-mono-code text-xs text-cyan-300 bg-[#0b0e14] px-2 py-0.5 rounded border border-[#1f2735]">RL</span>
+          </div>
+        </div>
+
+        <!-- 2. Multi-Color / Forward Turmite Controls -->
+        <div id="params-turmite" class="space-y-2.5 hidden">
+          <div class="space-y-1">
+            <label for="select-turmite-preset" class="block text-[11px] text-slate-400">Preset</label>
+            <select id="select-turmite-preset" class="w-full bg-[#0b0e14] border border-[#263042] rounded px-2 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-cyan-400">
+              <option value="RLR">RLR (Chaos)</option>
+              <option value="LLRR">LLRR (Symmetric)</option>
+              <option value="LRRRRRLLR" selected>LRRRRRLLR (Square Filler)</option>
+              <option value="RRLLLRLLLRRR">RRLLLRLLLRRR (Triangle)</option>
+              <option value="RRLRLLRRRRLL">RRLRLLRRRRLL (Convoluted Highway)</option>
+              <option value="RLF">RLF (Corridors)</option>
+              <option value="RFFL">RFFL (Weave)</option>
+              <option value="LLRRF">LLRRF (Crystals)</option>
+              <option value="RLFU">RLFU (Labyrinth)</option>
+              <option value="RRLFLL">RRLFLL (Spire)</option>
+            </select>
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px]">
+              <label for="slider-turmite-states" class="text-slate-400">States</label>
+              <span id="val-turmite-states" class="font-mono-code text-slate-200">9</span>
+            </div>
+            <input id="slider-turmite-states" type="range" min="2" max="12" value="9" class="w-full" />
+          </div>
+          <div class="space-y-1">
+            <label for="input-turmite-rule" class="block text-[11px] text-slate-400">Rule String (R/L/F/U)</label>
+            <div class="flex gap-1.5">
+              <input id="input-turmite-rule" type="text" maxlength="12" value="LRRRRRLLR" class="flex-1 bg-[#0b0e14] border border-[#263042] rounded px-2 py-1 text-xs font-mono-code uppercase text-cyan-300 focus:outline-none focus:border-cyan-400" />
+              <button id="btn-turmite-random" class="px-2 py-1 rounded bg-[#1b2333] hover:bg-[#253045] border border-[#2d3a52] text-[11px] text-slate-200 whitespace-nowrap">
+                Random
+              </button>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px]">
+              <label for="slider-turmite-ants" class="text-slate-400">Ant Count</label>
+              <span id="val-turmite-ants" class="font-mono-code text-slate-200">1</span>
+            </div>
+            <input id="slider-turmite-ants" type="range" min="1" max="12" value="1" class="w-full" />
+          </div>
+          <div id="swatches-turmite" class="flex flex-wrap gap-1 pt-1"></div>
+        </div>
+
+        <!-- 3. Game of Life Controls -->
+        <div id="params-life" class="space-y-2.5 hidden">
+          <div class="space-y-1">
+            <label for="select-life-preset" class="block text-[11px] text-slate-400">Ruleset</label>
+            <select id="select-life-preset" class="w-full bg-[#0b0e14] border border-[#263042] rounded px-2 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-cyan-400">
+              <option value="B3/S23">Life (B3/S23)</option>
+              <option value="B36/S23">HighLife (B36/S23)</option>
+              <option value="B2/S">Seeds (B2/S)</option>
+              <option value="B3678/S34678">Day and Night (B3678/S34678)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 4. Dragon Curve Controls -->
+        <div id="params-dragon" class="space-y-2.5 hidden">
+          <div class="space-y-1">
+            <label for="select-dragon-variant" class="block text-[11px] text-slate-400">Variant</label>
+            <select id="select-dragon-variant" class="w-full bg-[#0b0e14] border border-[#263042] rounded px-2 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-cyan-400">
+              <option value="heighway">Heighway Dragon</option>
+              <option value="twindragon">Twin Dragon</option>
+              <option value="terdragon">Terdragon</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Topology Section -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-3">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Topology</span>
+
+        <div class="space-y-1">
+          <label for="select-grid-size" class="block text-[11px] text-slate-400">Grid Size</label>
+          <select id="select-grid-size" class="w-full bg-[#0b0e14] border border-[#263042] rounded px-2 py-1.5 text-xs font-mono-code text-slate-200 focus:outline-none focus:border-cyan-400">
+            <option value="64">64 x 64</option>
+            <option value="96">96 x 96</option>
+            <option value="128" selected>128 x 128</option>
+            <option value="192">192 x 192</option>
+            <option value="256">256 x 256</option>
+            <option value="384">384 x 384</option>
+            <option value="512">512 x 512</option>
+          </select>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="block text-[11px] text-slate-400">Boundary</label>
+          <div id="boundary-grid" class="grid grid-cols-2 gap-1.5">
+            <button data-boundary="terrarium" class="boundary-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">
+              Terrarium
+            </button>
+            <button data-boundary="open" class="boundary-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">
+              Open World
+            </button>
+            <button data-boundary="infinite3x3" class="boundary-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200">
+              3x3 Infinite
+            </button>
+            <button data-boundary="cubenet" class="boundary-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">
+              Cube Net
+            </button>
+          </div>
+        </div>
+
+        <label class="flex items-center justify-between pt-1 cursor-pointer">
+          <span class="text-[11px] text-slate-400">Tile Seams</span>
+          <input id="check-seams" type="checkbox" checked class="w-4 h-4 rounded accent-cyan-400 bg-[#0b0e14] border-[#263042]" />
+        </label>
+      </section>
+
+      <!-- Initialization Section -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-3">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Initialization</span>
+
+        <div class="space-y-1">
+          <label for="input-seed" class="block text-[11px] text-slate-400">Seed</label>
+          <input id="input-seed" type="text" value="OBSIDIAN-01" class="w-full bg-[#0b0e14] border border-[#263042] rounded px-2.5 py-1.5 text-xs font-mono-code text-slate-200 focus:outline-none focus:border-cyan-400" />
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-density" class="text-slate-400">Fill Density</label>
+            <span id="val-density" class="font-mono-code text-slate-200">18%</span>
+          </div>
+          <input id="slider-density" type="range" min="1" max="80" value="18" class="w-full" />
+        </div>
+
+        <div class="grid grid-cols-3 gap-1.5 pt-1">
+          <button id="btn-apply-seed" class="py-1.5 px-2 rounded bg-[#1b2333] hover:bg-[#253045] border border-[#2d3a52] text-[11px] font-medium text-slate-200 transition">Apply</button>
+          <button id="btn-randomize" class="py-1.5 px-2 rounded bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-[11px] font-medium text-emerald-300 transition">Random</button>
+          <button id="btn-blank" class="py-1.5 px-2 rounded bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-[11px] font-medium text-rose-300 transition">Blank</button>
+        </div>
+      </section>
+
+    </div>
+  </aside>
+
+  <!-- Main Viewport Area -->
+  <main id="viewport-container" class="flex-1 h-[56vh] md:h-full relative bg-[#07080b] flex items-center justify-center overflow-hidden">
+    <canvas id="sim-canvas" class="block pixel-canvas"></canvas>
+
+    <!-- Floating Telemetry Badges -->
+    <div class="absolute top-3 right-3 flex flex-wrap items-center gap-2 pointer-events-none">
+      <div class="px-2.5 py-1 rounded bg-[#0d1017]/90 border border-[#1f2735] backdrop-blur-sm flex items-center gap-1.5">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400">FPS</span>
+        <span id="badge-fps" class="text-xs font-mono-code text-emerald-400">60</span>
+      </div>
+      <div class="px-2.5 py-1 rounded bg-[#0d1017]/90 border border-[#1f2735] backdrop-blur-sm flex items-center gap-1.5">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400">Agents</span>
+        <span id="badge-agents" class="text-xs font-mono-code text-cyan-300">1</span>
+      </div>
+      <div class="px-2.5 py-1 rounded bg-[#0d1017]/90 border border-[#1f2735] backdrop-blur-sm flex items-center gap-1.5">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400">Res</span>
+        <span id="badge-res" class="text-xs font-mono-code text-slate-200">128x128</span>
+      </div>
+    </div>
+
+    <!-- Bottom Interactive Hint -->
+    <div class="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-[#0d1017]/85 border border-[#1f2735] text-[11px] text-slate-400 pointer-events-none backdrop-blur-sm whitespace-nowrap">
+      <span id="hint-text">Click or drag on any tile to flip cell states</span>
+    </div>
+  </main>
+
+  <script>
+    const { cyrb128, mulberry32, generateRandomAlphaSeed, packRGBA, hslToRgb, CubeNet, createSafetyController } = window.ToysRuntime;
+
+    const STATE_PALETTE_HEX = [
+      '#090b10', '#22d3ee', '#f43f5e', '#f59e0b',
+      '#10b981', '#a855f7', '#3b82f6', '#ec4899',
+      '#84cc16', '#f97316', '#14b8a6', '#e2e8f0'
+    ];
+
+    const STATE_PALETTE_U32 = new Uint32Array(STATE_PALETTE_HEX.map(hex => {
+      const r = parseInt(hex.slice(1, 3), 16);
+      const g = parseInt(hex.slice(3, 5), 16);
+      const b = parseInt(hex.slice(5, 7), 16);
+      return packRGBA(r, g, b, 255);
+    }));
+
+    const DRAGON_LUT_U32 = new Uint32Array(64);
+    (function buildDragonLUT() {
+      DRAGON_LUT_U32[0] = packRGBA(9, 11, 16, 255);
+      for (let i = 1; i < 64; i++) {
+        const hue = (185 + (i - 1) * 14) % 360;
+        const light = Math.min(72, 48 + Math.floor(i / 4) * 3);
+        const [r, g, b] = hslToRgb(hue, 88, light);
+        DRAGON_LUT_U32[i] = packRGBA(r, g, b, 255);
+      }
+    })();
+
+    const state = {
+      engine: 'langton', // 'langton' | 'turmite' | 'life' | 'dragon'
+      boundary: 'infinite3x3', // 'terrarium' | 'open' | 'infinite3x3' | 'cubenet'
+      gridSize: 128,
+      running: true,
+      stepsPerFrame: 12,
+      ticks: 0,
+      seed: 'OBSIDIAN-01',
+      density: 0.18,
+      showSeams: true,
+      lastModeWasBlank: true,
+
+      langtonAnts: 1,
+      turmiteRule: 'LRRRRRLLR',
+      turmiteAnts: 1,
+      lifeBirth: [3],
+      lifeSurvive: [2, 3],
+      dragonVariant: 'heighway',
+
+      grid: null,
+      gridNext: null,
+      cubeGrids: null,
+      cubeGridsNext: null,
+      openChunks: new Map(),
+      openChunksNext: new Map(),
+      openBounds: { minX: -16, maxX: 15, minY: -16, maxY: 15 },
+
+      ants: [],
+      dragons: []
+    };
+
+    const DX = [0, 1, 0, -1];
+    const DY = [-1, 0, 1, 0];
+
+    const offscreenCanvas = document.createElement('canvas');
+    const offscreenCtx = offscreenCanvas.getContext('2d');
+    let imgData = null;
+    let pixelBuffer32 = null;
+
+    const openCanvas = document.createElement('canvas');
+    const openCtx = openCanvas.getContext('2d');
+    let openImgData = null;
+    let openPixelBuffer32 = null;
+
+    const mainCanvas = document.getElementById('sim-canvas');
+    const mainCtx = mainCanvas.getContext('2d');
+    let tileLayout = { tileSize: 0, tiles: [], centerRect: null };
+
+    const CHUNK_SIZE = 32;
+    function getOpenCell(map, x, y) {
+      const cx = Math.floor(x / CHUNK_SIZE);
+      const cy = Math.floor(y / CHUNK_SIZE);
+      const chunk = map.get(`${cx},${cy}`);
+      if (!chunk) return 0;
+      return chunk[(y - cy * CHUNK_SIZE) * CHUNK_SIZE + (x - cx * CHUNK_SIZE)];
+    }
+
+    function setOpenCell(map, x, y, val, trackBounds = true) {
+      const cx = Math.floor(x / CHUNK_SIZE);
+      const cy = Math.floor(y / CHUNK_SIZE);
+      const key = `${cx},${cy}`;
+      let chunk = map.get(key);
+      if (!chunk) {
+        if (val === 0) return;
+        chunk = new Uint8Array(CHUNK_SIZE * CHUNK_SIZE);
+        map.set(key, chunk);
+      }
+      chunk[(y - cy * CHUNK_SIZE) * CHUNK_SIZE + (x - cx * CHUNK_SIZE)] = val;
+      if (trackBounds && val !== 0) {
+        if (x < state.openBounds.minX) state.openBounds.minX = x;
+        if (x > state.openBounds.maxX) state.openBounds.maxX = x;
+        if (y < state.openBounds.minY) state.openBounds.minY = y;
+        if (y > state.openBounds.maxY) state.openBounds.maxY = y;
+      }
+    }
+
+    function getOpenViewport() {
+      const b = state.openBounds;
+      const span = Math.max(64, Math.max(b.maxX - b.minX + 1, b.maxY - b.minY + 1) + 12);
+      const half = Math.ceil(span / 2);
+      const cx = Math.floor((b.minX + b.maxX) / 2);
+      const cy = Math.floor((b.minY + b.maxY) / 2);
+      return { x0: cx - half, y0: cy - half, size: half * 2 };
+    }
+
+    function allocateBuffers() {
+      const N = state.gridSize * state.gridSize;
+      state.grid = new Uint8Array(N);
+      state.gridNext = new Uint8Array(N);
+      state.cubeGrids = Array.from({ length: 6 }, () => new Uint8Array(N));
+      state.cubeGridsNext = Array.from({ length: 6 }, () => new Uint8Array(N));
+
+      offscreenCanvas.width = state.gridSize;
+      offscreenCanvas.height = state.gridSize;
+      imgData = offscreenCtx.createImageData(state.gridSize, state.gridSize);
+      pixelBuffer32 = new Uint32Array(imgData.data.buffer);
+    }
+
+    function initSimulation(blank = false) {
+      state.lastModeWasBlank = blank;
+      state.ticks = 0;
+      const W = state.gridSize;
+      const H = state.gridSize;
+      const N = W * H;
+
+      state.grid.fill(0);
+      state.gridNext.fill(0);
+      for (let f = 0; f < 6; f++) {
+        state.cubeGrids[f].fill(0);
+        state.cubeGridsNext[f].fill(0);
+      }
+      state.openChunks.clear();
+      state.openChunksNext.clear();
+      state.openBounds = { minX: -16, maxX: 15, minY: -16, maxY: 15 };
+      state.ants = [];
+      state.dragons = [];
+
+      const seedInts = cyrb128(state.seed || 'DEFAULT');
+      const rng = mulberry32(seedInts[0]);
+      const cx = Math.floor(W / 2);
+      const cy = Math.floor(H / 2);
+      const isOpenWorld = state.boundary === 'open';
+      const isCube = state.boundary === 'cubenet';
+
+      if (state.engine === 'langton' || state.engine === 'turmite') {
+        const stateCount = state.engine === 'langton' ? 2 : state.turmiteRule.length;
+        const antCount = state.engine === 'langton' ? state.langtonAnts : state.turmiteAnts;
+
+        if (!blank) {
+          if (isOpenWorld) {
+            for (let y = -12; y < 12; y++) {
+              for (let x = -12; x < 12; x++) {
+                if (rng() < state.density) {
+                  setOpenCell(state.openChunks, x, y, 1 + Math.floor(rng() * (stateCount - 1)));
+                }
+              }
+            }
+            for (let a = 0; a < antCount; a++) {
+              state.ants.push({ x: Math.floor((rng() - 0.5) * 16), y: Math.floor((rng() - 0.5) * 16), dir: Math.floor(rng() * 4), face: 2 });
+            }
+          } else if (isCube) {
+            for (let f = 0; f < 6; f++) {
+              for (let i = 0; i < N; i++) {
+                if (rng() < state.density) state.cubeGrids[f][i] = 1 + Math.floor(rng() * (stateCount - 1));
+              }
+            }
+            for (let a = 0; a < antCount; a++) {
+              state.ants.push({ x: Math.floor(rng() * W), y: Math.floor(rng() * H), dir: Math.floor(rng() * 4), face: a % 6 });
+            }
+          } else {
+            for (let i = 0; i < N; i++) {
+              if (rng() < state.density) state.grid[i] = 1 + Math.floor(rng() * (stateCount - 1));
+            }
+            for (let a = 0; a < antCount; a++) {
+              state.ants.push({ x: Math.floor(rng() * W), y: Math.floor(rng() * H), dir: Math.floor(rng() * 4), face: 2 });
+            }
+          }
+        } else {
+          const sx = isOpenWorld ? 0 : cx;
+          const sy = isOpenWorld ? 0 : cy;
+          if (antCount === 1) {
+            state.ants.push({ x: sx, y: sy, dir: 0, face: 2 });
+          } else {
+            const radius = isOpenWorld ? 4 : Math.max(2, Math.floor(W * 0.14));
+            for (let a = 0; a < antCount; a++) {
+              const theta = (a / antCount) * Math.PI * 2;
+              const ax = sx + Math.round(Math.cos(theta) * radius);
+              const ay = sy + Math.round(Math.sin(theta) * radius);
+              state.ants.push({
+                x: isOpenWorld ? ax : (ax + W) % W,
+                y: isOpenWorld ? ay : (ay + H) % H,
+                dir: a % 4,
+                face: 2
+              });
+            }
+          }
+        }
+      } else if (state.engine === 'life') {
+        if (!blank) {
+          if (isOpenWorld) {
+            for (let y = -12; y < 12; y++) {
+              for (let x = -12; x < 12; x++) {
+                if (rng() < state.density) setOpenCell(state.openChunks, x, y, 1);
+              }
+            }
+          } else if (isCube) {
+            for (let f = 0; f < 6; f++) {
+              for (let i = 0; i < N; i++) state.cubeGrids[f][i] = rng() < state.density ? 1 : 0;
+            }
+          } else {
+            for (let i = 0; i < N; i++) state.grid[i] = rng() < state.density ? 1 : 0;
+          }
+        }
+      } else if (state.engine === 'dragon') {
+        if (!blank) {
+          const walkerCount = state.dragonVariant === 'twindragon' ? 2 :
+                              state.dragonVariant === 'terdragon' ? 3 : 2;
+          for (let i = 0; i < walkerCount; i++) {
+            state.dragons.push({
+              x: isOpenWorld ? Math.floor((rng() - 0.5) * 16) : Math.floor(rng() * W),
+              y: isOpenWorld ? Math.floor((rng() - 0.5) * 16) : Math.floor(rng() * H),
+              dir: Math.floor(rng() * 4),
+              step: 1,
+              parity: i % 2 === 0 ? 1 : -1,
+              face: isCube ? (i % 6) : 2
+            });
+          }
+        } else {
+          const sx = isOpenWorld ? 0 : cx;
+          const sy = isOpenWorld ? 0 : cy;
+          if (state.dragonVariant === 'twindragon') {
+            state.dragons.push({ x: sx, y: sy, dir: 0, step: 1, parity: 1, face: 2 });
+            state.dragons.push({ x: sx, y: sy, dir: 2, step: 1, parity: 1, face: 2 });
+          } else if (state.dragonVariant === 'terdragon') {
+            state.dragons.push({ x: sx, y: sy, dir: 0, step: 1, parity: 1, face: 2 });
+            state.dragons.push({ x: sx, y: sy, dir: 1, step: 1, parity: -1, face: 2 });
+            state.dragons.push({ x: sx, y: sy, dir: 3, step: 1, parity: 1, face: 2 });
+          } else {
+            state.dragons.push({ x: sx, y: sy, dir: 1, step: 1, parity: 1, face: 2 });
+          }
+        }
+      }
+
+      updateMetrics();
+      renderSimulation();
+    }
+
+    function moveWalker(entity) {
+      const W = state.gridSize;
+      const H = state.gridSize;
+      let nx = entity.x + DX[entity.dir];
+      let ny = entity.y + DY[entity.dir];
+
+      if (state.boundary === 'terrarium') {
+        if (nx < 0 || nx >= W || ny < 0 || ny >= H) {
+          entity.dir = (entity.dir + 2) % 4;
+          nx = Math.max(0, Math.min(W - 1, entity.x + DX[entity.dir]));
+          ny = Math.max(0, Math.min(H - 1, entity.y + DY[entity.dir]));
+        }
+        entity.x = nx;
+        entity.y = ny;
+      } else if (state.boundary === 'open') {
+        entity.x = nx;
+        entity.y = ny;
+      } else if (state.boundary === 'cubenet') {
+        if (nx < 0 || nx >= W || ny < 0 || ny >= H) {
+          const t = CubeNet.mapCell(entity.face, nx, ny, W, false);
+          if (t) {
+            entity.face = t.face;
+            entity.x = t.x;
+            entity.y = t.y;
+            entity.dir = (entity.dir + t.rot) % 4;
+          }
+        } else {
+          entity.x = nx;
+          entity.y = ny;
+        }
+      } else {
+        entity.x = (nx + W) % W;
+        entity.y = (ny + H) % H;
+      }
+    }
+
+    function stepLangton() {
+      const W = state.gridSize;
+      const isOpenWorld = state.boundary === 'open';
+      const isCube = state.boundary === 'cubenet';
+      for (let i = 0; i < state.ants.length; i++) {
+        const ant = state.ants[i];
+        if (isOpenWorld) {
+          const cell = getOpenCell(state.openChunks, ant.x, ant.y);
+          setOpenCell(state.openChunks, ant.x, ant.y, cell === 0 ? 1 : 0);
+          ant.dir = (ant.dir + (cell === 0 ? 1 : 3)) % 4;
+        } else {
+          const grid = isCube ? state.cubeGrids[ant.face] : state.grid;
+          const idx = ant.y * W + ant.x;
+          const cell = grid[idx];
+          grid[idx] = cell === 0 ? 1 : 0;
+          ant.dir = (ant.dir + (cell === 0 ? 1 : 3)) % 4;
+        }
+        moveWalker(ant);
+      }
+    }
+
+    function stepTurmite() {
+      const W = state.gridSize;
+      const rule = state.turmiteRule;
+      const nStates = rule.length;
+      const isOpenWorld = state.boundary === 'open';
+      const isCube = state.boundary === 'cubenet';
+      for (let i = 0; i < state.ants.length; i++) {
+        const ant = state.ants[i];
+        let s = 0;
+        if (isOpenWorld) {
+          s = getOpenCell(state.openChunks, ant.x, ant.y) % nStates;
+          setOpenCell(state.openChunks, ant.x, ant.y, (s + 1) % nStates);
+        } else {
+          const grid = isCube ? state.cubeGrids[ant.face] : state.grid;
+          const idx = ant.y * W + ant.x;
+          s = grid[idx] % nStates;
+          grid[idx] = (s + 1) % nStates;
+        }
+        const cmd = rule[s];
+        if (cmd === 'R') ant.dir = (ant.dir + 1) % 4;
+        else if (cmd === 'L') ant.dir = (ant.dir + 3) % 4;
+        else if (cmd === 'U') ant.dir = (ant.dir + 2) % 4;
+        moveWalker(ant);
+      }
+    }
+
+    function stepLife() {
+      const W = state.gridSize;
+      const H = state.gridSize;
+      const isTerrarium = state.boundary === 'terrarium';
+      const isOpenWorld = state.boundary === 'open';
+      const isCube = state.boundary === 'cubenet';
+      const birth = state.lifeBirth;
+      const survive = state.lifeSurvive;
+
+      if (isOpenWorld) {
+        state.openChunksNext.clear();
+        const sweepMinX = Math.max(state.openBounds.minX - 1, -320);
+        const sweepMaxX = Math.min(state.openBounds.maxX + 1, 320);
+        const sweepMinY = Math.max(state.openBounds.minY - 1, -320);
+        const sweepMaxY = Math.min(state.openBounds.maxY + 1, 320);
+        for (let y = sweepMinY; y <= sweepMaxY; y++) {
+          for (let x = sweepMinX; x <= sweepMaxX; x++) {
+            let neighbors = 0;
+            for (let dy = -1; dy <= 1; dy++) {
+              for (let dx = -1; dx <= 1; dx++) {
+                if (dx === 0 && dy === 0) continue;
+                if (getOpenCell(state.openChunks, x + dx, y + dy) > 0) neighbors++;
+              }
+            }
+            const age = getOpenCell(state.openChunks, x, y);
+            const nextAge = age > 0
+              ? (survive.includes(neighbors) ? Math.min(255, age + 1) : 0)
+              : (birth.includes(neighbors) ? 1 : 0);
+            if (nextAge > 0) setOpenCell(state.openChunksNext, x, y, nextAge);
+          }
+        }
+        const tmp = state.openChunks;
+        state.openChunks = state.openChunksNext;
+        state.openChunksNext = tmp;
+        return;
+      }
+
+      if (isCube) {
+        const curFaces = state.cubeGrids;
+        const nxtFaces = state.cubeGridsNext;
+        for (let f = 0; f < 6; f++) {
+          const cur = curFaces[f];
+          const nxt = nxtFaces[f];
+          for (let y = 0; y < H; y++) {
+            const rowOffset = y * W;
+            for (let x = 0; x < W; x++) {
+              let neighbors = 0;
+              for (let dy = -1; dy <= 1; dy++) {
+                for (let dx = -1; dx <= 1; dx++) {
+                  if (dx === 0 && dy === 0) continue;
+                  const target = CubeNet.mapCell(f, x + dx, y + dy, W, false);
+                  if (target && curFaces[target.face][target.y * W + target.x] > 0) neighbors++;
+                }
+              }
+              const idx = rowOffset + x;
+              const age = cur[idx];
+              nxt[idx] = age > 0
+                ? (survive.includes(neighbors) ? Math.min(255, age + 1) : 0)
+                : (birth.includes(neighbors) ? 1 : 0);
+            }
+          }
+        }
+        state.cubeGrids = nxtFaces;
+        state.cubeGridsNext = curFaces;
+        return;
+      }
+
+      const cur = state.grid;
+      const nxt = state.gridNext;
+      for (let y = 0; y < H; y++) {
+        const rowOffset = y * W;
+        for (let x = 0; x < W; x++) {
+          let neighbors = 0;
+          for (let dy = -1; dy <= 1; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              if (dx === 0 && dy === 0) continue;
+              let nx = x + dx;
+              let ny = y + dy;
+              if (isTerrarium) {
+                if (nx < 0 || nx >= W || ny < 0 || ny >= H) continue;
+              } else {
+                nx = (nx + W) % W;
+                ny = (ny + H) % H;
+              }
+              if (cur[ny * W + nx] > 0) neighbors++;
+            }
+          }
+          const idx = rowOffset + x;
+          const age = cur[idx];
+          nxt[idx] = age > 0
+            ? (survive.includes(neighbors) ? Math.min(255, age + 1) : 0)
+            : (birth.includes(neighbors) ? 1 : 0);
+        }
+      }
+      state.grid = nxt;
+      state.gridNext = cur;
+    }
+
+    function stepDragon() {
+      const W = state.gridSize;
+      const isOpenWorld = state.boundary === 'open';
+      const isCube = state.boundary === 'cubenet';
+      for (let i = 0; i < state.dragons.length; i++) {
+        const d = state.dragons[i];
+        if (isOpenWorld) {
+          const cur = getOpenCell(state.openChunks, d.x, d.y);
+          setOpenCell(state.openChunks, d.x, d.y, Math.min(63, cur + 1));
+        } else {
+          const grid = isCube ? state.cubeGrids[d.face] : state.grid;
+          const idx = d.y * W + d.x;
+          grid[idx] = Math.min(63, grid[idx] + 1);
+        }
+
+        const n = d.step;
+        let turnRight = false;
+        if (state.dragonVariant === 'terdragon') {
+          let k = n;
+          while (k % 3 === 0) k = Math.floor(k / 3);
+          turnRight = (k % 3) === 1;
+        } else {
+          turnRight = (((n & -n) << 1) & n) !== 0;
+        }
+        if (d.parity < 0) turnRight = !turnRight;
+        d.dir = (d.dir + (turnRight ? 1 : 3)) % 4;
+        d.step++;
+        moveWalker(d);
+      }
+    }
+
+    function advanceTick() {
+      state.ticks++;
+      switch (state.engine) {
+        case 'langton': stepLangton(); break;
+        case 'turmite': stepTurmite(); break;
+        case 'life': stepLife(); break;
+        case 'dragon': stepDragon(); break;
+      }
+    }
+
+    function fillBufferFromArray(buf, N, grid) {
+      if (state.engine === 'langton' || state.engine === 'turmite') {
+        for (let i = 0; i < N; i++) buf[i] = STATE_PALETTE_U32[grid[i] % 12];
+      } else if (state.engine === 'life') {
+        for (let i = 0; i < N; i++) {
+          const age = grid[i];
+          if (age === 0) buf[i] = packRGBA(9, 11, 16, 255);
+          else if (age === 1) buf[i] = packRGBA(224, 242, 254, 255);
+          else if (age < 6) buf[i] = packRGBA(34, 211, 238, 255);
+          else if (age < 18) buf[i] = packRGBA(16, 185, 129, 255);
+          else buf[i] = packRGBA(13, 115, 119, 255);
+        }
+      } else if (state.engine === 'dragon') {
+        for (let i = 0; i < N; i++) buf[i] = DRAGON_LUT_U32[grid[i] & 63];
+      }
+    }
+
+    function updateOffscreenBuffer(face = -1) {
+      const N = state.gridSize * state.gridSize;
+      fillBufferFromArray(pixelBuffer32, N, face >= 0 ? state.cubeGrids[face] : state.grid);
+      offscreenCtx.putImageData(imgData, 0, 0);
+    }
+
+    function updateOpenWorldBuffer(vp) {
+      const renderDim = Math.min(512, vp.size);
+      if (openCanvas.width !== renderDim || openCanvas.height !== renderDim) {
+        openCanvas.width = renderDim;
+        openCanvas.height = renderDim;
+        openImgData = openCtx.createImageData(renderDim, renderDim);
+        openPixelBuffer32 = new Uint32Array(openImgData.data.buffer);
+      }
+      const step = vp.size / renderDim;
+      const buf = openPixelBuffer32;
+      for (let py = 0; py < renderDim; py++) {
+        const wy = vp.y0 + Math.floor(py * step);
+        const row = py * renderDim;
+        for (let px = 0; px < renderDim; px++) {
+          const wx = vp.x0 + Math.floor(px * step);
+          const idx = row + px;
+          if (state.engine === 'langton' || state.engine === 'turmite') {
+            buf[idx] = STATE_PALETTE_U32[getOpenCell(state.openChunks, wx, wy) % 12];
+          } else if (state.engine === 'life') {
+            const age = getOpenCell(state.openChunks, wx, wy);
+            if (age === 0) buf[idx] = packRGBA(9, 11, 16, 255);
+            else if (age === 1) buf[idx] = packRGBA(224, 242, 254, 255);
+            else if (age < 6) buf[idx] = packRGBA(34, 211, 238, 255);
+            else if (age < 18) buf[idx] = packRGBA(16, 185, 129, 255);
+            else buf[idx] = packRGBA(13, 115, 119, 255);
+          } else if (state.engine === 'dragon') {
+            buf[idx] = DRAGON_LUT_U32[getOpenCell(state.openChunks, wx, wy) & 63];
+          }
+        }
+      }
+      openCtx.putImageData(openImgData, 0, 0);
+    }
+
+    function computeTileLayout() {
+      const cw = mainCanvas.width;
+      const ch = mainCanvas.height;
+      const pad = 24;
+      const availW = Math.max(64, cw - pad * 2);
+      const availH = Math.max(64, ch - pad * 2);
+
+      const tiles = [];
+      let tileSize = 0;
+      let centerRect = null;
+
+      if (state.boundary === 'terrarium' || state.boundary === 'open') {
+        tileSize = Math.floor(Math.min(availW, availH));
+        const ox = Math.floor((cw - tileSize) / 2);
+        const oy = Math.floor((ch - tileSize) / 2);
+        centerRect = { x: ox, y: oy, size: tileSize, isCenter: true, face: 2 };
+        tiles.push(centerRect);
+      } else if (state.boundary === 'cubenet') {
+        tileSize = Math.floor(Math.min(availW / 4, availH / 3));
+        const startX = Math.floor((cw - tileSize * 4) / 2);
+        const startY = Math.floor((ch - tileSize * 3) / 2);
+        for (const c of CubeNet.CELLS) {
+          const rect = { x: startX + c.gx * tileSize, y: startY + c.gy * tileSize, size: tileSize, isCenter: c.face === 2, face: c.face };
+          tiles.push(rect);
+          if (c.face === 2) centerRect = rect;
+        }
+      } else {
+        tileSize = Math.floor(Math.min(availW, availH) / 3);
+        const totalSize = tileSize * 3;
+        const startX = Math.floor((cw - totalSize) / 2);
+        const startY = Math.floor((ch - totalSize) / 2);
+        for (let gy = 0; gy < 3; gy++) {
+          for (let gx = 0; gx < 3; gx++) {
+            const isCenter = gx === 1 && gy === 1;
+            const rect = { x: startX + gx * tileSize, y: startY + gy * tileSize, size: tileSize, isCenter, face: 2 };
+            tiles.push(rect);
+            if (isCenter) centerRect = rect;
+          }
+        }
+      }
+
+      tileLayout = { tileSize, tiles, centerRect };
+    }
+
+    function renderSimulation() {
+      const cw = mainCanvas.width;
+      const ch = mainCanvas.height;
+      mainCtx.fillStyle = '#07080b';
+      mainCtx.fillRect(0, 0, cw, ch);
+      mainCtx.imageSmoothingEnabled = false;
+
+      const { tileSize, tiles, centerRect } = tileLayout;
+      if (tileSize <= 0) return;
+
+      if (state.boundary === 'open') {
+        const vp = getOpenViewport();
+        updateOpenWorldBuffer(vp);
+        const t = tiles[0];
+        mainCtx.drawImage(openCanvas, t.x, t.y, t.size, t.size);
+        const pixelScale = tileSize / vp.size;
+
+        if (state.engine === 'langton' || state.engine === 'turmite') {
+          for (const ant of state.ants) {
+            const ax = t.x + (ant.x - vp.x0) * pixelScale;
+            const ay = t.y + (ant.y - vp.y0) * pixelScale;
+            mainCtx.fillStyle = '#ffffff';
+            mainCtx.fillRect(ax, ay, Math.max(2, pixelScale), Math.max(2, pixelScale));
+            mainCtx.strokeStyle = '#f43f5e';
+            mainCtx.lineWidth = 1.5;
+            mainCtx.strokeRect(ax - 0.5, ay - 0.5, Math.max(2, pixelScale) + 1, Math.max(2, pixelScale) + 1);
+          }
+        } else if (state.engine === 'dragon') {
+          for (const d of state.dragons) {
+            mainCtx.fillStyle = '#ffffff';
+            mainCtx.fillRect(t.x + (d.x - vp.x0) * pixelScale, t.y + (d.y - vp.y0) * pixelScale, Math.max(2, pixelScale), Math.max(2, pixelScale));
+          }
+        }
+
+        mainCtx.strokeStyle = 'rgba(34, 211, 238, 0.25)';
+        mainCtx.setLineDash([4, 4]);
+        mainCtx.lineWidth = 1;
+        mainCtx.strokeRect(t.x - 0.5, t.y - 0.5, t.size + 1, t.size + 1);
+        mainCtx.setLineDash([]);
+        return;
+      }
+
+      const pixelScale = tileSize / state.gridSize;
+      if (state.boundary !== 'cubenet') updateOffscreenBuffer(-1);
+
+      for (const t of tiles) {
+        if (state.boundary === 'cubenet') updateOffscreenBuffer(t.face);
+        mainCtx.drawImage(offscreenCanvas, t.x, t.y, t.size, t.size);
+
+        if (state.engine === 'langton' || state.engine === 'turmite') {
+          for (const ant of state.ants) {
+            if (state.boundary === 'cubenet' && ant.face !== t.face) continue;
+            const ax = t.x + ant.x * pixelScale;
+            const ay = t.y + ant.y * pixelScale;
+            mainCtx.fillStyle = '#ffffff';
+            mainCtx.fillRect(ax, ay, Math.max(2, pixelScale), Math.max(2, pixelScale));
+            mainCtx.strokeStyle = '#f43f5e';
+            mainCtx.lineWidth = 1.5;
+            mainCtx.strokeRect(ax - 0.5, ay - 0.5, Math.max(2, pixelScale) + 1, Math.max(2, pixelScale) + 1);
+          }
+        } else if (state.engine === 'dragon') {
+          for (const d of state.dragons) {
+            if (state.boundary === 'cubenet' && d.face !== t.face) continue;
+            mainCtx.fillStyle = '#ffffff';
+            mainCtx.fillRect(t.x + d.x * pixelScale, t.y + d.y * pixelScale, Math.max(2, pixelScale), Math.max(2, pixelScale));
+          }
+        }
+      }
+
+      if (state.boundary === 'terrarium' && centerRect) {
+        mainCtx.strokeStyle = '#253044';
+        mainCtx.lineWidth = 1;
+        mainCtx.strokeRect(centerRect.x - 0.5, centerRect.y - 0.5, centerRect.size + 1, centerRect.size + 1);
+      } else if (state.boundary === 'infinite3x3' && state.showSeams && centerRect) {
+        mainCtx.save();
+        mainCtx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+        mainCtx.lineWidth = 1;
+        mainCtx.setLineDash([4, 4]);
+        mainCtx.strokeRect(centerRect.x + 0.5, centerRect.y + 0.5, centerRect.size - 1, centerRect.size - 1);
+        mainCtx.restore();
+      } else if (state.boundary === 'cubenet' && state.showSeams) {
+        mainCtx.save();
+        mainCtx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+        mainCtx.lineWidth = 1;
+        mainCtx.setLineDash([3, 3]);
+        for (const t of tiles) mainCtx.strokeRect(t.x + 0.5, t.y + 0.5, t.size - 1, t.size - 1);
+        mainCtx.restore();
+      }
+    }
+
+    function handleResize() {
+      const container = document.getElementById('viewport-container');
+      const rect = container.getBoundingClientRect();
+      mainCanvas.width = Math.max(100, Math.floor(rect.width));
+      mainCanvas.height = Math.max(100, Math.floor(rect.height));
+      computeTileLayout();
+      renderSimulation();
+    }
+
+    let isPointerDown = false;
+    let lastPaintedCell = '';
+
+    function applyCanvasPointer(clientX, clientY, isInitialClick) {
+      const rect = mainCanvas.getBoundingClientRect();
+      const px = clientX - rect.left;
+      const py = clientY - rect.top;
+      const { tileSize, tiles } = tileLayout;
+      if (tileSize <= 0) return;
+
+      let hitTile = null;
+      for (const t of tiles) {
+        if (px >= t.x && px < t.x + t.size && py >= t.y && py < t.y + t.size) {
+          hitTile = t;
+          break;
+        }
+      }
+      if (!hitTile) return;
+
+      const W = state.gridSize;
+      const H = state.gridSize;
+      const isOpenWorld = state.boundary === 'open';
+      const isCube = state.boundary === 'cubenet';
+      const face = hitTile.face !== undefined ? hitTile.face : 2;
+
+      let gx, gy;
+      if (isOpenWorld) {
+        const vp = getOpenViewport();
+        gx = vp.x0 + Math.floor(((px - hitTile.x) / hitTile.size) * vp.size);
+        gy = vp.y0 + Math.floor(((py - hitTile.y) / hitTile.size) * vp.size);
+      } else {
+        gx = Math.floor(((px - hitTile.x) / hitTile.size) * W) % W;
+        gy = Math.floor(((py - hitTile.y) / hitTile.size) * H) % H;
+      }
+      const cellKey = isOpenWorld ? `${gx},${gy}` : `${face}:${gy * W + gx}`;
+      if (!isInitialClick && cellKey === lastPaintedCell) return;
+      lastPaintedCell = cellKey;
+
+      if (state.engine === 'langton') {
+        if (isOpenWorld) {
+          setOpenCell(state.openChunks, gx, gy, getOpenCell(state.openChunks, gx, gy) === 0 ? 1 : 0);
+        } else {
+          const grid = isCube ? state.cubeGrids[face] : state.grid;
+          const idx = gy * W + gx;
+          grid[idx] = grid[idx] === 0 ? 1 : 0;
+        }
+      } else if (state.engine === 'turmite') {
+        if (isOpenWorld) {
+          const cur = getOpenCell(state.openChunks, gx, gy);
+          setOpenCell(state.openChunks, gx, gy, (cur + 1) % state.turmiteRule.length);
+        } else {
+          const grid = isCube ? state.cubeGrids[face] : state.grid;
+          const idx = gy * W + gx;
+          grid[idx] = (grid[idx] + 1) % state.turmiteRule.length;
+        }
+      } else if (state.engine === 'life') {
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            if (Math.abs(dx) + Math.abs(dy) <= 1 || isInitialClick) {
+              if (isOpenWorld) {
+                setOpenCell(state.openChunks, gx + dx, gy + dy, 1);
+              } else if (isCube) {
+                const target = CubeNet.mapCell(face, gx + dx, gy + dy, W, false);
+                if (target) state.cubeGrids[target.face][target.y * W + target.x] = 1;
+              } else {
+                state.grid[((gy + dy + H) % H) * W + ((gx + dx + W) % W)] = 1;
+              }
+            }
+          }
+        }
+      } else if (state.engine === 'dragon' && isInitialClick) {
+        state.dragons.push({ x: gx, y: gy, dir: state.dragons.length % 4, step: 1, parity: state.dragons.length % 2 === 0 ? 1 : -1, face });
+        updateMetrics();
+      }
+      renderSimulation();
+    }
+
+    mainCanvas.addEventListener('pointerdown', (e) => {
+      isPointerDown = true;
+      lastPaintedCell = '';
+      mainCanvas.setPointerCapture(e.pointerId);
+      applyCanvasPointer(e.clientX, e.clientY, true);
+    });
+    mainCanvas.addEventListener('pointermove', (e) => {
+      if (isPointerDown) applyCanvasPointer(e.clientX, e.clientY, false);
+    });
+    mainCanvas.addEventListener('pointerup', (e) => {
+      isPointerDown = false;
+      lastPaintedCell = '';
+      if (mainCanvas.hasPointerCapture(e.pointerId)) mainCanvas.releasePointerCapture(e.pointerId);
+    });
+
+    function renderSwatches() {
+      const container = document.getElementById('swatches-turmite');
+      container.innerHTML = '';
+      for (let i = 0; i < state.turmiteRule.length; i++) {
+        const badge = document.createElement('div');
+        badge.className = 'flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#0b0e14] border border-[#242e40] text-[10px] font-mono-code';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-xs inline-block" style="background:${STATE_PALETTE_HEX[i % 12]}"></span><span class="text-slate-300">${i}:${state.turmiteRule[i]}</span>`;
+        container.appendChild(badge);
+      }
+    }
+
+    function updateMetrics() {
+      document.getElementById('tick-counter').textContent = state.ticks.toLocaleString();
+      if (state.boundary === 'open') {
+        const vp = getOpenViewport();
+        document.getElementById('badge-res').textContent = `∞ (${vp.size}x${vp.size})`;
+      } else if (state.boundary === 'cubenet') {
+        document.getElementById('badge-res').textContent = `6×${state.gridSize}`;
+      } else {
+        document.getElementById('badge-res').textContent = `${state.gridSize}x${state.gridSize}`;
+      }
+
+      let agentCount = 0;
+      if (state.engine === 'langton' || state.engine === 'turmite') agentCount = state.ants.length;
+      else if (state.engine === 'dragon') agentCount = state.dragons.length;
+      else if (state.engine === 'life') {
+        if (state.boundary === 'open') {
+          for (const chunk of state.openChunks.values()) for (let i = 0; i < chunk.length; i++) if (chunk[i] > 0) agentCount++;
+        } else if (state.boundary === 'cubenet') {
+          for (let f = 0; f < 6; f++) for (let i = 0; i < state.cubeGrids[f].length; i++) if (state.cubeGrids[f][i] > 0) agentCount++;
+        } else {
+          for (let i = 0; i < state.grid.length; i++) if (state.grid[i] > 0) agentCount++;
+        }
+      }
+      document.getElementById('badge-agents').textContent = agentCount.toLocaleString();
+    }
+
+    function updateHintText() {
+      const hints = {
+        langton: 'Click or drag on any tile to flip cell states',
+        turmite: 'Click or drag on any tile to cycle state commands',
+        life: 'Click or drag on any tile to paint live cells',
+        dragon: 'Click on any tile to spawn a new dragon walker'
+      };
+      document.getElementById('hint-text').textContent = hints[state.engine];
+    }
+
+    function setEngine(newEngine) {
+      state.engine = newEngine;
+      document.querySelectorAll('.engine-btn').forEach(btn => {
+        const active = btn.dataset.engine === newEngine;
+        btn.className = active
+          ? 'engine-btn py-1.5 px-2 rounded text-left text-[11px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200'
+          : 'engine-btn py-1.5 px-2 rounded text-left text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500';
+      });
+      ['langton', 'turmite', 'life', 'dragon'].forEach(id => {
+        document.getElementById(`params-${id}`).classList.toggle('hidden', id !== newEngine);
+      });
+      const shouldBlank = newEngine === 'life' ? false : state.lastModeWasBlank;
+      updateHintText();
+      initSimulation(shouldBlank);
+    }
+
+    function setBoundary(newBoundary) {
+      const prev = state.boundary;
+      state.boundary = newBoundary;
+      document.querySelectorAll('.boundary-btn').forEach(btn => {
+        const active = btn.dataset.boundary === newBoundary;
+        btn.className = active
+          ? 'boundary-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200'
+          : 'boundary-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500';
+      });
+      if (prev !== newBoundary && (prev === 'cubenet' || newBoundary === 'cubenet' || prev === 'open' || newBoundary === 'open')) {
+        computeTileLayout();
+        initSimulation(state.lastModeWasBlank);
+      } else {
+        computeTileLayout();
+        renderSimulation();
+      }
+    }
+
+    function parseLifeRule(ruleStr) {
+      const parts = ruleStr.split('/');
+      state.lifeBirth = (parts[0] || '').replace('B', '').split('').map(Number);
+      state.lifeSurvive = (parts[1] || '').replace('S', '').split('').map(Number);
+    }
+
+    function setRunning(val, silent = false) {
+      state.running = val;
+      if (!silent) {
+        const playIcon = document.getElementById('play-icon');
+        const playLabel = document.getElementById('play-label');
+        const statusBadge = document.getElementById('status-badge');
+        playIcon.innerHTML = val ? '&#10074;&#10074;' : '&#9654;';
+        playLabel.textContent = val ? 'Pause' : 'Play';
+        statusBadge.textContent = val ? 'Running' : 'Paused';
+        statusBadge.className = val
+          ? 'px-2 py-0.5 text-[10px] font-mono-code uppercase tracking-wider rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+          : 'px-2 py-0.5 text-[10px] font-mono-code uppercase tracking-wider rounded bg-amber-500/15 text-amber-300 border border-amber-500/30';
+      }
+    }
+
+    const safety = createSafetyController({
+      maxStepMs: 10.5,
+      getRunning: () => state.running,
+      setRunning: (val) => setRunning(val, false)
+    });
+
+    function bindEvents() {
+      document.getElementById('btn-play').addEventListener('click', () => setRunning(!state.running));
+      document.getElementById('btn-step').addEventListener('click', () => {
+        if (state.running) setRunning(false);
+        advanceTick();
+        updateMetrics();
+        renderSimulation();
+      });
+      document.getElementById('slider-speed').addEventListener('input', (e) => {
+        state.stepsPerFrame = parseInt(e.target.value, 10);
+        document.getElementById('val-speed').textContent = `${state.stepsPerFrame}x`;
+      });
+
+      document.querySelectorAll('.engine-btn').forEach(btn => btn.addEventListener('click', () => setEngine(btn.dataset.engine)));
+
+      document.getElementById('slider-ant-count').addEventListener('input', (e) => {
+        state.langtonAnts = parseInt(e.target.value, 10);
+        document.getElementById('val-ant-count').textContent = state.langtonAnts;
+        initSimulation(state.lastModeWasBlank);
+      });
+
+      const selectTurmitePreset = document.getElementById('select-turmite-preset');
+      const inputTurmiteRule = document.getElementById('input-turmite-rule');
+      const sliderTurmiteStates = document.getElementById('slider-turmite-states');
+      function applyTurmiteRuleString(raw) {
+        const cleaned = raw.toUpperCase().replace(/[^RLFU]/g, '');
+        const valid = cleaned.length >= 2 ? cleaned.slice(0, 12) : 'RL';
+        state.turmiteRule = valid;
+        inputTurmiteRule.value = valid;
+        sliderTurmiteStates.value = valid.length;
+        document.getElementById('val-turmite-states').textContent = valid.length;
+        renderSwatches();
+        initSimulation(state.lastModeWasBlank);
+      }
+      selectTurmitePreset.addEventListener('change', (e) => applyTurmiteRuleString(e.target.value));
+      inputTurmiteRule.addEventListener('change', (e) => applyTurmiteRuleString(e.target.value));
+      sliderTurmiteStates.addEventListener('input', (e) => {
+        const targetLen = parseInt(e.target.value, 10);
+        const alphabet = ['R', 'L', 'F', 'U'];
+        let cur = state.turmiteRule;
+        while (cur.length < targetLen) cur += alphabet[Math.floor(Math.random() * alphabet.length)];
+        applyTurmiteRuleString(cur.slice(0, targetLen));
+      });
+      document.getElementById('btn-turmite-random').addEventListener('click', () => {
+        const len = parseInt(sliderTurmiteStates.value, 10);
+        const alphabet = ['R', 'L', 'F', 'U'];
+        let rnd = '';
+        for (let i = 0; i < len; i++) rnd += alphabet[Math.floor(Math.random() * alphabet.length)];
+        applyTurmiteRuleString(rnd);
+      });
+      document.getElementById('slider-turmite-ants').addEventListener('input', (e) => {
+        state.turmiteAnts = parseInt(e.target.value, 10);
+        document.getElementById('val-turmite-ants').textContent = state.turmiteAnts;
+        initSimulation(state.lastModeWasBlank);
+      });
+
+      document.getElementById('select-life-preset').addEventListener('change', (e) => parseLifeRule(e.target.value));
+      document.getElementById('select-dragon-variant').addEventListener('change', (e) => {
+        state.dragonVariant = e.target.value;
+        initSimulation(state.lastModeWasBlank);
+      });
+
+      document.getElementById('select-grid-size').addEventListener('change', (e) => {
+        state.gridSize = parseInt(e.target.value, 10);
+        allocateBuffers();
+        computeTileLayout();
+        initSimulation(state.lastModeWasBlank);
+      });
+      document.querySelectorAll('.boundary-btn').forEach(btn => btn.addEventListener('click', () => setBoundary(btn.dataset.boundary)));
+      document.getElementById('check-seams').addEventListener('change', (e) => {
+        state.showSeams = e.target.checked;
+        renderSimulation();
+      });
+
+      const inputSeed = document.getElementById('input-seed');
+      inputSeed.addEventListener('input', (e) => { state.seed = e.target.value; });
+      document.getElementById('slider-density').addEventListener('input', (e) => {
+        const pct = parseInt(e.target.value, 10);
+        state.density = pct / 100;
+        document.getElementById('val-density').textContent = `${pct}%`;
+      });
+      document.getElementById('btn-apply-seed').addEventListener('click', () => {
+        state.seed = inputSeed.value || 'OBSIDIAN-01';
+        initSimulation(false);
+      });
+      document.getElementById('btn-randomize').addEventListener('click', () => {
+        const fresh = generateRandomAlphaSeed();
+        inputSeed.value = fresh;
+        state.seed = fresh;
+        initSimulation(false);
+      });
+      document.getElementById('btn-blank').addEventListener('click', () => initSimulation(true));
+      window.addEventListener('resize', handleResize);
+    }
+
+    let frameCounter = 0;
+    let lastFpsTime = performance.now();
+    function animationLoop(now) {
+      frameCounter++;
+      if (now - lastFpsTime >= 500) {
+        const fps = Math.round((frameCounter * 1000) / (now - lastFpsTime));
+        document.getElementById('badge-fps').textContent = fps;
+        frameCounter = 0;
+        lastFpsTime = now;
+      }
+
+      if (state.running) {
+        const t0 = performance.now();
+        let requested = state.stepsPerFrame;
+        if (state.engine === 'life' && (state.gridSize >= 384 || state.boundary === 'cubenet')) {
+          requested = Math.min(requested, state.gridSize >= 384 ? 3 : 6);
+        } else if (state.engine === 'life') {
+          requested = Math.min(requested, 16);
+        }
+        const steps = safety.allowedSteps(requested);
+        for (let s = 0; s < steps; s++) advanceTick();
+        updateMetrics();
+        renderSimulation();
+        safety.recordFrameCost(performance.now() - t0);
+      }
+
+      requestAnimationFrame(animationLoop);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      allocateBuffers();
+      renderSwatches();
+      bindEvents();
+      handleResize();
+      initSimulation(true);
+      requestAnimationFrame(animationLoop);
+    });
+  </script>
+</body>
+</html>

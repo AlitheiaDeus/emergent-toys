@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Percolation &amp; Forest Fire // Emergent Toys</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./shared/theme.css" />
+  <script src="./shared/runtime.js"></script>
+</head>
+<body class="flex flex-col md:flex-row h-screen w-screen bg-[#07080b] text-slate-200 overflow-hidden">
+
+  <!-- Sidebar -->
+  <aside class="w-full md:w-[320px] md:min-w-[320px] md:max-w-[320px] h-[44vh] md:h-full bg-[#0d1017] border-b md:border-b-0 md:border-r border-[#1f2735] flex flex-col z-20 shrink-0">
+    <div class="px-3.5 py-2.5 border-b border-[#1f2735] flex items-center justify-between bg-[#0a0d13]">
+      <div class="flex items-center gap-2">
+        <a href="./index.html" class="px-2 py-1 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#263042] text-[10px] font-mono-code text-slate-300 transition">&larr; Hub</a>
+        <div class="w-2 h-2 rounded-sm bg-rose-400 shadow-[0_0_8px_rgba(244,63,94,0.8)]"></div>
+        <span class="text-xs font-bold tracking-wider uppercase text-slate-100">Percolation Lab</span>
+      </div>
+      <span id="status-badge" class="px-2 py-0.5 text-[10px] font-mono-code uppercase tracking-wider rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Active</span>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-3.5 space-y-3.5">
+      <!-- Mode Selector -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Simulation Mode</span>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button data-mode="site" class="mode-btn py-1.5 px-2 rounded text-[11px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200">
+            Site Percolation
+          </button>
+          <button data-mode="fire" class="mode-btn py-1.5 px-2 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">
+            Forest Fire
+          </button>
+        </div>
+      </section>
+
+      <!-- Site Percolation Controls -->
+      <section id="panel-site" class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Critical Threshold</span>
+          <button id="btn-jump-pc" class="text-[11px] font-mono-code text-amber-300 hover:text-amber-200">Jump pc (0.5927)</button>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-prob" class="text-slate-400">Site Occupancy (p)</label>
+            <span id="val-prob" class="font-mono-code text-cyan-300">0.593</span>
+          </div>
+          <input id="slider-prob" type="range" min="0" max="1000" value="593" class="w-full" />
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="btn-regen-site" class="py-1.5 px-2 rounded bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 text-xs font-medium transition">Resample</button>
+          <button id="btn-flood-site" class="py-1.5 px-2 rounded bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 text-xs font-medium transition">Fire Test</button>
+        </div>
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          Near <code class="font-mono-code text-amber-300">pc &approx; 0.5927</code>, isolated clusters suddenly merge into a bright <span class="text-cyan-300 font-medium">spanning cluster</span> crossing top-to-bottom or left-to-right.
+        </p>
+      </section>
+
+      <!-- Forest Fire Controls -->
+      <section id="panel-fire" class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-3 hidden">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Drossel-Schwabl</span>
+          <span id="tick-counter" class="text-[11px] font-mono-code text-rose-300">0</span>
+        </div>
+        <div class="flex gap-2">
+          <button id="btn-play" class="flex-1 py-1.5 px-3 rounded bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 text-xs font-medium transition">Pause</button>
+          <button id="btn-reset-fire" class="py-1.5 px-3 rounded bg-[#1a202c] hover:bg-[#242c3d] border border-[#2d3748] text-slate-200 text-xs font-medium transition">Reset</button>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]"><label for="slider-growth" class="text-slate-400">Tree Growth (p)</label><span id="val-growth" class="font-mono-code text-emerald-300">0.015</span></div>
+          <input id="slider-growth" type="range" min="1" max="60" value="15" class="w-full" />
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]"><label for="slider-lightning" class="text-slate-400">Lightning Rate (f)</label><span id="val-lightning" class="font-mono-code text-amber-300">0.0004</span></div>
+          <input id="slider-lightning" type="range" min="0" max="50" value="4" class="w-full" />
+        </div>
+      </section>
+
+      <!-- Topology -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Topology</span>
+        <div class="space-y-1">
+          <label for="select-grid-size" class="block text-[11px] text-slate-400">Grid Size</label>
+          <select id="select-grid-size" class="w-full bg-[#0b0e14] border border-[#263042] rounded px-2 py-1.5 text-xs font-mono-code text-slate-200 focus:outline-none focus:border-cyan-400">
+            <option value="64">64 x 64</option>
+            <option value="96">96 x 96</option>
+            <option value="128" selected>128 x 128</option>
+            <option value="192">192 x 192</option>
+            <option value="256">256 x 256</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button data-boundary="terrarium" class="boundary-btn py-1.5 px-1 rounded text-[11px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200">Terrarium</button>
+          <button data-boundary="infinite3x3" class="boundary-btn py-1.5 px-1 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">3x3 Wrap</button>
+          <button data-boundary="cubenet" class="boundary-btn py-1.5 px-1 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Cube Net</button>
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <!-- Main Viewport -->
+  <main id="viewport-container" class="flex-1 h-[56vh] md:h-full relative bg-[#07080b] flex items-center justify-center overflow-hidden">
+    <canvas id="sim-canvas" class="block pixel-canvas"></canvas>
+
+    <div class="absolute top-3 right-3 flex flex-wrap items-center gap-2 pointer-events-none">
+      <div class="px-2.5 py-1 rounded bg-[#0d1017]/90 border border-[#1f2735] backdrop-blur-sm flex items-center gap-1.5">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400">Status</span>
+        <span id="badge-span" class="text-xs font-mono-code text-cyan-300">SUBCRITICAL</span>
+      </div>
+      <div class="px-2.5 py-1 rounded bg-[#0d1017]/90 border border-[#1f2735] backdrop-blur-sm flex items-center gap-1.5">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400">Clusters / Trees</span>
+        <span id="badge-metric" class="text-xs font-mono-code text-emerald-300">0</span>
+      </div>
+    </div>
+
+    <div class="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-[#0d1017]/85 border border-[#1f2735] text-[11px] text-slate-400 pointer-events-none backdrop-blur-sm whitespace-nowrap">
+      <span id="hint-text">Click any cell to toggle site or ignite cluster</span>
+    </div>
+  </main>
+
+  <script>
+    const { cyrb128, mulberry32, packRGBA, hslToRgb, CubeNet, createSafetyController } = window.ToysRuntime;
+
+    const CLUSTER_COLORS = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      const [r, g, b] = hslToRgb((i * 137.5) % 360, 62, 46);
+      CLUSTER_COLORS[i] = packRGBA(r, g, b, 255);
+    }
+
+    const state = {
+      mode: 'site', // 'site' | 'fire'
+      boundary: 'terrarium', // 'terrarium' | 'infinite3x3' | 'cubenet'
+      gridSize: 128,
+      pSite: 0.593,
+      pGrowth: 0.015,
+      fLightning: 0.0004,
+      running: true,
+      ticks: 0,
+
+      // Site mode: grid 0=blocked, 1=open, 2=burning (fire test); Fire mode: 0=empty, 1=tree, 2=fire
+      faces: null,
+      facesNext: null,
+      labels: null,
+      spanningRoots: new Set(),
+      clusterCount: 0,
+      seedNonce: 1
+    };
+
+    const offscreenCanvas = document.createElement('canvas');
+    const offscreenCtx = offscreenCanvas.getContext('2d');
+    let imgData = null, pixelBuffer32 = null;
+    const mainCanvas = document.getElementById('sim-canvas');
+    const mainCtx = mainCanvas.getContext('2d');
+    let tileLayout = { tileSize: 0, tiles: [] };
+
+    function allocateBuffers() {
+      const W = state.gridSize, N = W * W;
+      state.faces = Array.from({ length: 6 }, () => new Uint8Array(N));
+      state.facesNext = Array.from({ length: 6 }, () => new Uint8Array(N));
+      state.labels = Array.from({ length: 6 }, () => new Int32Array(N));
+      offscreenCanvas.width = W;
+      offscreenCanvas.height = W;
+      imgData = offscreenCtx.createImageData(W, W);
+      pixelBuffer32 = new Uint32Array(imgData.data.buffer);
+    }
+
+    function generateSiteGrid() {
+      const W = state.gridSize, N = W * W;
+      const rng = mulberry32(cyrb128(`PERC-${state.seedNonce}`)[0]);
+      const faceCount = state.boundary === 'cubenet' ? 6 : 1;
+      for (let f = 0; f < faceCount; f++) {
+        const g = state.faces[f];
+        for (let i = 0; i < N; i++) g[i] = rng() < state.pSite ? 1 : 0;
+      }
+      labelSiteClusters();
+      renderSimulation();
+    }
+
+    function labelSiteClusters() {
+      const W = state.gridSize, N = W * W;
+      const faceCount = state.boundary === 'cubenet' ? 6 : 1;
+      const totalSites = faceCount * N;
+      const parent = new Int32Array(totalSites);
+      for (let i = 0; i < totalSites; i++) parent[i] = i;
+
+      function find(x) {
+        while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; }
+        return x;
+      }
+      function union(a, b) {
+        const ra = find(a), rb = find(b);
+        if (ra !== rb) parent[rb] = ra;
+      }
+
+      const isCube = state.boundary === 'cubenet';
+      const isWrap = state.boundary === 'infinite3x3';
+
+      for (let f = 0; f < faceCount; f++) {
+        const g = state.faces[f];
+        const base = f * N;
+        for (let y = 0; y < W; y++) {
+          for (let x = 0; x < W; x++) {
+            const idx = y * W + x;
+            if (g[idx] === 0) continue;
+            const idA = base + idx;
+            // Right neighbor
+            if (x + 1 < W && g[idx + 1] > 0) union(idA, base + idx + 1);
+            else if (x + 1 === W && isWrap && g[y * W] > 0) union(idA, base + y * W);
+            else if (x + 1 === W && isCube) {
+              const t = CubeNet.mapCell(f, x + 1, y, W, false);
+              if (t && state.faces[t.face][t.y * W + t.x] > 0) union(idA, t.face * N + t.y * W + t.x);
+            }
+            // Down neighbor
+            if (y + 1 < W && g[idx + W] > 0) union(idA, base + idx + W);
+            else if (y + 1 === W && isWrap && g[x] > 0) union(idA, base + x);
+            else if (y + 1 === W && isCube) {
+              const t = CubeNet.mapCell(f, x, y + 1, W, false);
+              if (t && state.faces[t.face][t.y * W + t.x] > 0) union(idA, t.face * N + t.y * W + t.x);
+            }
+          }
+        }
+      }
+
+      // Check spanning clusters on face 0 (Top->Bot or Left->Right)
+      const topSet = new Set(), leftSet = new Set();
+      const spanning = new Set();
+      const g0 = state.faces[0];
+      for (let i = 0; i < W; i++) {
+        if (g0[i] > 0) topSet.add(find(i));
+        if (g0[i * W] > 0) leftSet.add(find(i * W));
+      }
+      for (let i = 0; i < W; i++) {
+        if (g0[(W - 1) * W + i] > 0) { const r = find((W - 1) * W + i); if (topSet.has(r)) spanning.add(r); }
+        if (g0[i * W + (W - 1)] > 0) { const r = find(i * W + (W - 1)); if (leftSet.has(r)) spanning.add(r); }
+      }
+
+      const uniqueClusters = new Set();
+      for (let f = 0; f < faceCount; f++) {
+        const g = state.faces[f];
+        const lbl = state.labels[f];
+        const base = f * N;
+        for (let i = 0; i < N; i++) {
+          if (g[i] === 0) lbl[i] = -1;
+          else {
+            const root = find(base + i);
+            lbl[i] = root;
+            uniqueClusters.add(root);
+          }
+        }
+      }
+
+      state.spanningRoots = spanning;
+      state.clusterCount = uniqueClusters.size;
+      const badgeSpan = document.getElementById('badge-span');
+      if (spanning.size > 0) {
+        badgeSpan.textContent = 'PERCOLATING';
+        badgeSpan.className = 'text-xs font-mono-code text-cyan-300';
+      } else {
+        badgeSpan.textContent = 'SUBCRITICAL';
+        badgeSpan.className = 'text-xs font-mono-code text-slate-400';
+      }
+      document.getElementById('badge-metric').textContent = state.clusterCount.toLocaleString();
+    }
+
+    function initForestFire() {
+      state.ticks = 0;
+      const W = state.gridSize, N = W * W;
+      const faceCount = state.boundary === 'cubenet' ? 6 : 1;
+      for (let f = 0; f < faceCount; f++) {
+        const g = state.faces[f];
+        for (let i = 0; i < N; i++) g[i] = Math.random() < 0.35 ? 1 : 0;
+      }
+      updateFireMetrics();
+      renderSimulation();
+    }
+
+    function stepFireOrFlood() {
+      const W = state.gridSize, N = W * W;
+      const faceCount = state.boundary === 'cubenet' ? 6 : 1;
+      const isCube = state.boundary === 'cubenet';
+      const isWrap = state.boundary === 'infinite3x3';
+      const isFireMode = state.mode === 'fire';
+      if (isFireMode) state.ticks++;
+
+      for (let f = 0; f < faceCount; f++) {
+        const cur = state.faces[f];
+        const nxt = state.facesNext[f];
+        for (let y = 0; y < W; y++) {
+          for (let x = 0; x < W; x++) {
+            const idx = y * W + x;
+            const c = cur[idx];
+            if (c === 2) {
+              nxt[idx] = 0; // Burning burns out
+            } else if (c === 1) {
+              let burningNeighbor = false;
+              const dirs = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+              for (const [dx, dy] of dirs) {
+                const nx = x + dx, ny = y + dy;
+                if (nx >= 0 && nx < W && ny >= 0 && ny < W) {
+                  if (cur[ny * W + nx] === 2) { burningNeighbor = true; break; }
+                } else if (isWrap) {
+                  if (cur[((ny + W) % W) * W + ((nx + W) % W)] === 2) { burningNeighbor = true; break; }
+                } else if (isCube) {
+                  const t = CubeNet.mapCell(f, nx, ny, W, false);
+                  if (t && state.faces[t.face][t.y * W + t.x] === 2) { burningNeighbor = true; break; }
+                }
+              }
+              if (burningNeighbor || (isFireMode && Math.random() < state.fLightning)) nxt[idx] = 2;
+              else nxt[idx] = 1;
+            } else {
+              nxt[idx] = (isFireMode && Math.random() < state.pGrowth) ? 1 : 0;
+            }
+          }
+        }
+      }
+      const tmp = state.faces;
+      state.faces = state.facesNext;
+      state.facesNext = tmp;
+      if (isFireMode) updateFireMetrics();
+    }
+
+    function updateFireMetrics() {
+      const W = state.gridSize, N = W * W;
+      const faceCount = state.boundary === 'cubenet' ? 6 : 1;
+      let trees = 0, fires = 0;
+      for (let f = 0; f < faceCount; f++) {
+        const g = state.faces[f];
+        for (let i = 0; i < N; i++) {
+          if (g[i] === 1) trees++; else if (g[i] === 2) fires++;
+        }
+      }
+      document.getElementById('tick-counter').textContent = state.ticks.toLocaleString();
+      document.getElementById('badge-metric').textContent = trees.toLocaleString();
+      const bs = document.getElementById('badge-span');
+      bs.textContent = fires > 0 ? `BURNING (${fires})` : 'GROWING';
+      bs.className = fires > 0 ? 'text-xs font-mono-code text-rose-400' : 'text-xs font-mono-code text-emerald-400';
+    }
+
+    function renderFaceToBuffer(f) {
+      const W = state.gridSize, N = W * W;
+      const g = state.faces[f], lbl = state.labels[f];
+      const bg = packRGBA(9, 11, 16, 255);
+      const fireCol = packRGBA(244, 63, 94, 255);
+      const spanCol = packRGBA(34, 211, 238, 255);
+      const treeCol = packRGBA(16, 185, 129, 255);
+
+      for (let i = 0; i < N; i++) {
+        const v = g[i];
+        if (v === 0) pixelBuffer32[i] = bg;
+        else if (v === 2) pixelBuffer32[i] = fireCol;
+        else if (state.mode === 'fire') pixelBuffer32[i] = treeCol;
+        else {
+          const r = lbl[i];
+          pixelBuffer32[i] = state.spanningRoots.has(r) ? spanCol : CLUSTER_COLORS[r & 255];
+        }
+      }
+      offscreenCtx.putImageData(imgData, 0, 0);
+    }
+
+    function computeTileLayout() {
+      const cw = mainCanvas.width, ch = mainCanvas.height, pad = 24;
+      const availW = Math.max(64, cw - pad * 2), availH = Math.max(64, ch - pad * 2);
+      const tiles = [];
+      let tileSize = 0;
+
+      if (state.boundary === 'terrarium') {
+        tileSize = Math.floor(Math.min(availW, availH));
+        tiles.push({ x: Math.floor((cw - tileSize) / 2), y: Math.floor((ch - tileSize) / 2), size: tileSize, face: 0 });
+      } else if (state.boundary === 'cubenet') {
+        tileSize = Math.floor(Math.min(availW / 4, availH / 3));
+        const sx = Math.floor((cw - tileSize * 4) / 2), sy = Math.floor((ch - tileSize * 3) / 2);
+        for (const c of CubeNet.CELLS) {
+          tiles.push({ x: sx + c.gx * tileSize, y: sy + c.gy * tileSize, size: tileSize, face: c.face });
+        }
+      } else {
+        tileSize = Math.floor(Math.min(availW, availH) / 3);
+        const sx = Math.floor((cw - tileSize * 3) / 2), sy = Math.floor((ch - tileSize * 3) / 2);
+        for (let gy = 0; gy < 3; gy++) for (let gx = 0; gx < 3; gx++) {
+          tiles.push({ x: sx + gx * tileSize, y: sy + gy * tileSize, size: tileSize, face: 0 });
+        }
+      }
+      tileLayout = { tileSize, tiles };
+    }
+
+    function renderSimulation() {
+      mainCtx.fillStyle = '#07080b';
+      mainCtx.fillRect(0, 0, mainCanvas.width, mainCanvas.height);
+      mainCtx.imageSmoothingEnabled = false;
+      const { tiles } = tileLayout;
+      if (state.boundary !== 'cubenet') renderFaceToBuffer(0);
+      for (const t of tiles) {
+        if (state.boundary === 'cubenet') renderFaceToBuffer(t.face);
+        mainCtx.drawImage(offscreenCanvas, t.x, t.y, t.size, t.size);
+        mainCtx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+        mainCtx.strokeRect(t.x + 0.5, t.y + 0.5, t.size - 1, t.size - 1);
+      }
+    }
+
+    function handleResize() {
+      const rect = document.getElementById('viewport-container').getBoundingClientRect();
+      mainCanvas.width = Math.max(100, Math.floor(rect.width));
+      mainCanvas.height = Math.max(100, Math.floor(rect.height));
+      computeTileLayout();
+      renderSimulation();
+    }
+
+    mainCanvas.addEventListener('pointerdown', (e) => {
+      const rect = mainCanvas.getBoundingClientRect();
+      const px = e.clientX - rect.left, py = e.clientY - rect.top;
+      for (const t of tileLayout.tiles) {
+        if (px >= t.x && px < t.x + t.size && py >= t.y && py < t.y + t.size) {
+          const W = state.gridSize;
+          const gx = Math.floor(((px - t.x) / t.size) * W) % W;
+          const gy = Math.floor(((py - t.y) / t.size) * W) % W;
+          const g = state.faces[t.face];
+          const idx = gy * W + gx;
+          if (state.mode === 'site') {
+            if (g[idx] === 0) g[idx] = 1;
+            else g[idx] = 2; // Ignite open cluster for visual fire test!
+            labelSiteClusters();
+          } else {
+            g[idx] = 2;
+          }
+          renderSimulation();
+          break;
+        }
+      }
+    });
+
+    const safety = createSafetyController({
+      maxStepMs: 12,
+      getRunning: () => state.running,
+      setRunning: (val) => { state.running = val; }
+    });
+
+    function bindEvents() {
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.mode = btn.dataset.mode;
+          document.querySelectorAll('.mode-btn').forEach(b => {
+            const active = b.dataset.mode === state.mode;
+            b.className = active
+              ? 'mode-btn py-1.5 px-2 rounded text-[11px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200'
+              : 'mode-btn py-1.5 px-2 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500';
+          });
+          document.getElementById('panel-site').classList.toggle('hidden', state.mode !== 'site');
+          document.getElementById('panel-fire').classList.toggle('hidden', state.mode !== 'fire');
+          if (state.mode === 'site') generateSiteGrid(); else initForestFire();
+        });
+      });
+
+      document.getElementById('slider-prob').addEventListener('input', (e) => {
+        state.pSite = parseInt(e.target.value, 10) / 1000;
+        document.getElementById('val-prob').textContent = state.pSite.toFixed(3);
+        generateSiteGrid();
+      });
+      document.getElementById('btn-jump-pc').addEventListener('click', () => {
+        state.pSite = 0.5927;
+        document.getElementById('slider-prob').value = '593';
+        document.getElementById('val-prob').textContent = '0.593';
+        generateSiteGrid();
+      });
+      document.getElementById('btn-regen-site').addEventListener('click', () => { state.seedNonce++; generateSiteGrid(); });
+      document.getElementById('btn-flood-site').addEventListener('click', () => {
+        const W = state.gridSize;
+        const g = state.faces[0];
+        for (let x = 0; x < W; x++) if (g[x] === 1) g[x] = 2;
+        renderSimulation();
+      });
+
+      document.getElementById('btn-play').addEventListener('click', () => {
+        state.running = !state.running;
+        document.getElementById('btn-play').textContent = state.running ? 'Pause' : 'Play';
+      });
+      document.getElementById('btn-reset-fire').addEventListener('click', initForestFire);
+      document.getElementById('slider-growth').addEventListener('input', (e) => {
+        state.pGrowth = parseInt(e.target.value, 10) / 1000;
+        document.getElementById('val-growth').textContent = state.pGrowth.toFixed(3);
+      });
+      document.getElementById('slider-lightning').addEventListener('input', (e) => {
+        state.fLightning = parseInt(e.target.value, 10) / 10000;
+        document.getElementById('val-lightning').textContent = state.fLightning.toFixed(4);
+      });
+
+      document.getElementById('select-grid-size').addEventListener('change', (e) => {
+        state.gridSize = parseInt(e.target.value, 10);
+        allocateBuffers();
+        computeTileLayout();
+        if (state.mode === 'site') generateSiteGrid(); else initForestFire();
+      });
+      document.querySelectorAll('.boundary-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.boundary = btn.dataset.boundary;
+          document.querySelectorAll('.boundary-btn').forEach(b => {
+            const active = b.dataset.boundary === state.boundary;
+            b.className = active
+              ? 'boundary-btn py-1.5 px-1 rounded text-[11px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200'
+              : 'boundary-btn py-1.5 px-1 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500';
+          });
+          computeTileLayout();
+          if (state.mode === 'site') generateSiteGrid(); else initForestFire();
+        });
+      });
+      window.addEventListener('resize', handleResize);
+    }
+
+    function loop() {
+      if (state.running) {
+        const t0 = performance.now();
+        if (state.mode === 'fire') {
+          stepFireOrFlood();
+          renderSimulation();
+        } else {
+          // Advance any burning fire-test pixels in Site mode
+          let hasFire = false;
+          const faceCount = state.boundary === 'cubenet' ? 6 : 1;
+          for (let f = 0; f < faceCount; f++) if (state.faces[f].includes(2)) { hasFire = true; break; }
+          if (hasFire) { stepFireOrFlood(); renderSimulation(); }
+        }
+        safety.recordFrameCost(performance.now() - t0);
+      }
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      allocateBuffers();
+      bindEvents();
+      handleResize();
+      generateSiteGrid();
+      requestAnimationFrame(loop);
+    });
+  </script>
+</body>
+</html>
