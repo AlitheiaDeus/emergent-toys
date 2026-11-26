@@ -30,12 +30,15 @@
       <!-- Mode Selector -->
       <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
         <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Simulation Mode</span>
-        <div class="grid grid-cols-2 gap-1.5">
-          <button data-mode="site" class="mode-btn py-1.5 px-2 rounded text-[11px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200">
-            Site Percolation
+        <div class="grid grid-cols-3 gap-1.5">
+          <button data-mode="site" class="mode-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200">
+            Site Cluster
           </button>
-          <button data-mode="fire" class="mode-btn py-1.5 px-2 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">
+          <button data-mode="fire" class="mode-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">
             Forest Fire
+          </button>
+          <button data-mode="density" class="mode-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">
+            Density Lab
           </button>
         </div>
       </section>
@@ -82,6 +85,27 @@
         </div>
       </section>
 
+      <!-- Density Phase-Transition Lab -->
+      <section id="panel-density" class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5 hidden">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Density Phase Lab</span>
+          <span id="val-burnt-pct" class="text-[11px] font-mono-code text-rose-300">0.0% burnt</span>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-density-exp" class="text-slate-400">Tree Density (d)</label>
+            <span id="val-density-exp" class="font-mono-code text-emerald-300">0.593</span>
+          </div>
+          <input id="slider-density-exp" type="range" min="100" max="900" value="593" class="w-full" />
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="btn-ignite-top" class="py-1.5 px-2 rounded bg-rose-500/20 border border-rose-500/40 text-rose-200 text-[11px] font-medium">Ignite Top</button>
+          <button id="btn-ignite-center" class="py-1.5 px-2 rounded bg-amber-500/20 border border-amber-500/40 text-amber-200 text-[11px] font-medium">Ignite Center</button>
+        </div>
+        <button id="btn-phase-sweep" class="w-full py-1.5 px-2 rounded bg-cyan-500/20 border border-cyan-500/40 text-cyan-200 text-[11px] font-medium">Run Phase Sweep (0.1 &rarr; 0.9)</button>
+        <canvas id="sweep-chart" width="268" height="76" class="w-full bg-[#0b0e14] border border-[#263042] rounded"></canvas>
+      </section>
+
       <!-- Topology -->
       <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
         <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Topology</span>
@@ -100,6 +124,10 @@
           <button data-boundary="infinite3x3" class="boundary-btn py-1.5 px-1 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">3x3 Wrap</button>
           <button data-boundary="cubenet" class="boundary-btn py-1.5 px-1 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Cube Net</button>
         </div>
+        <label id="row-cube-3d" class="hidden flex items-center justify-between pt-1 cursor-pointer">
+          <span class="text-[11px] text-cyan-300">3D Orbit Cube</span>
+          <input id="check-cube-3d" type="checkbox" class="w-4 h-4 rounded accent-cyan-400 bg-[#0b0e14] border-[#263042]" />
+        </label>
       </section>
     </div>
   </aside>
@@ -125,7 +153,7 @@
   </main>
 
   <script>
-    const { cyrb128, mulberry32, packRGBA, hslToRgb, CubeNet, createCamera, createSafetyController } = window.ToysRuntime;
+    const { cyrb128, mulberry32, packRGBA, hslToRgb, CubeNet, Theme, createCamera, createCube3DViewer, createSafetyController } = window.ToysRuntime;
 
     const CLUSTER_COLORS = new Uint32Array(256);
     for (let i = 0; i < 256; i++) {
@@ -134,16 +162,19 @@
     }
 
     const state = {
-      mode: 'site', // 'site' | 'fire'
+      mode: 'site', // 'site' | 'fire' | 'density'
       boundary: 'terrarium', // 'terrarium' | 'infinite3x3' | 'cubenet'
       gridSize: 128,
       pSite: 0.593,
+      pDensityExp: 0.593,
       pGrowth: 0.015,
       fLightning: 0.0004,
       running: true,
       ticks: 0,
+      initialTrees: 0,
+      burntCount: 0,
 
-      // Site mode: grid 0=blocked, 1=open, 2=burning (fire test); Fire mode: 0=empty, 1=tree, 2=fire
+      // Site/Density/Fire: 0=empty/blocked, 1=open/tree, 2=burning, 3=ash
       faces: null,
       facesNext: null,
       labels: null,
@@ -164,6 +195,9 @@
         ? { ox: tileLayout.tiles[4].x, oy: tileLayout.tiles[4].y, w: tileLayout.tileSize, h: tileLayout.tileSize }
         : null
     );
+    const cube3d = createCube3DViewer(document.getElementById('viewport-container'), { pixelated: true });
+    let useCube3D = false;
+    const cubeFaceCanvases = Array.from({ length: 6 }, () => document.createElement('canvas'));
     let tileLayout = { tileSize: 0, tiles: [] };
 
     function allocateBuffers() {
@@ -175,6 +209,7 @@
       offscreenCanvas.height = W;
       imgData = offscreenCtx.createImageData(W, W);
       pixelBuffer32 = new Uint32Array(imgData.data.buffer);
+      for (const c of cubeFaceCanvases) { c.width = W; c.height = W; }
     }
 
     function generateSiteGrid() {
@@ -287,12 +322,93 @@
       renderSimulation();
     }
 
+    function initDensityExperiment(igniteMode = 'center') {
+      const W = state.gridSize, N = W * W;
+      const faceCount = state.boundary === 'cubenet' ? 6 : 1;
+      let trees = 0;
+      for (let f = 0; f < faceCount; f++) {
+        const g = state.faces[f];
+        for (let i = 0; i < N; i++) {
+          const isTree = Math.random() < state.pDensityExp;
+          g[i] = isTree ? 1 : 0;
+          if (isTree) trees++;
+        }
+      }
+      state.initialTrees = Math.max(1, trees);
+      state.burntCount = 0;
+      if (igniteMode === 'top') {
+        const g = state.faces[0];
+        for (let x = 0; x < W; x++) if (g[x] === 1) g[x] = 2;
+      } else {
+        const g = state.faces[state.boundary === 'cubenet' ? 2 : 0];
+        const mid = Math.floor(W / 2);
+        for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+          const idx = (mid + dy) * W + (mid + dx);
+          if (g[idx] === 1) g[idx] = 2;
+        }
+      }
+      updateDensityMetrics();
+      renderSimulation();
+    }
+
+    function updateDensityMetrics() {
+      const pct = ((state.burntCount / Math.max(1, state.initialTrees)) * 100).toFixed(1);
+      document.getElementById('val-burnt-pct').textContent = `${pct}% burnt`;
+      document.getElementById('badge-metric').textContent = `${state.burntCount}`;
+      const bs = document.getElementById('badge-span');
+      bs.textContent = `BURNT ${pct}%`;
+      bs.className = parseFloat(pct) > 30 ? 'text-xs font-mono-code text-rose-400' : 'text-xs font-mono-code text-emerald-400';
+    }
+
+    function runPhaseSweep() {
+      const chart = document.getElementById('sweep-chart');
+      const cCtx = chart.getContext('2d');
+      const tc = Theme.colors();
+      const S = 64;
+      const pts = [];
+      for (let step = 1; step <= 9; step += 0.5) {
+        const p = step / 10;
+        const g = new Uint8Array(S * S);
+        let trees = 0;
+        for (let i = 0; i < S * S; i++) if (Math.random() < p) { g[i] = 1; trees++; }
+        const q = [];
+        for (let x = 0; x < S; x++) if (g[x] === 1) { g[x] = 2; q.push(x); }
+        let burnt = 0;
+        for (let h = 0; h < q.length; h++) {
+          const idx = q[h]; burnt++;
+          const x = idx % S, y = (idx / S) | 0;
+          if (x > 0 && g[idx - 1] === 1) { g[idx - 1] = 2; q.push(idx - 1); }
+          if (x + 1 < S && g[idx + 1] === 1) { g[idx + 1] = 2; q.push(idx + 1); }
+          if (y > 0 && g[idx - S] === 1) { g[idx - S] = 2; q.push(idx - S); }
+          if (y + 1 < S && g[idx + S] === 1) { g[idx + S] = 2; q.push(idx + S); }
+        }
+        pts.push({ p, frac: trees > 0 ? burnt / trees : 0 });
+      }
+      cCtx.fillStyle = tc.bgMain;
+      cCtx.fillRect(0, 0, chart.width, chart.height);
+      const pcX = ((0.5927 - 0.1) / 0.8) * chart.width;
+      cCtx.strokeStyle = tc.warm;
+      cCtx.setLineDash([3, 3]);
+      cCtx.beginPath(); cCtx.moveTo(pcX, 0); cCtx.lineTo(pcX, chart.height); cCtx.stroke();
+      cCtx.setLineDash([]);
+      cCtx.strokeStyle = tc.accent;
+      cCtx.lineWidth = 2;
+      cCtx.beginPath();
+      pts.forEach((pt, idx) => {
+        const x = ((pt.p - 0.1) / 0.8) * (chart.width - 8) + 4;
+        const y = chart.height - 6 - pt.frac * (chart.height - 12);
+        if (idx === 0) cCtx.moveTo(x, y); else cCtx.lineTo(x, y);
+      });
+      cCtx.stroke();
+    }
+
     function stepFireOrFlood() {
       const W = state.gridSize, N = W * W;
       const faceCount = state.boundary === 'cubenet' ? 6 : 1;
       const isCube = state.boundary === 'cubenet';
       const isWrap = state.boundary === 'infinite3x3';
       const isFireMode = state.mode === 'fire';
+      const isDensityMode = state.mode === 'density';
       if (isFireMode) state.ticks++;
 
       for (let f = 0; f < faceCount; f++) {
@@ -303,7 +419,10 @@
             const idx = y * W + x;
             const c = cur[idx];
             if (c === 2) {
-              nxt[idx] = 0; // Burning burns out
+              nxt[idx] = isDensityMode ? 3 : 0; // Ash in Density Lab, empty in Forest Fire
+              if (isDensityMode) state.burntCount++;
+            } else if (c === 3) {
+              nxt[idx] = 3;
             } else if (c === 1) {
               let burningNeighbor = false;
               const dirs = [[0, -1], [1, 0], [0, 1], [-1, 0]];
@@ -330,6 +449,7 @@
       state.faces = state.facesNext;
       state.facesNext = tmp;
       if (isFireMode) updateFireMetrics();
+      if (isDensityMode) updateDensityMetrics();
     }
 
     function updateFireMetrics() {
@@ -354,6 +474,7 @@
       const g = state.faces[f], lbl = state.labels[f];
       const bg = packRGBA(9, 11, 16, 255);
       const fireCol = packRGBA(244, 63, 94, 255);
+      const ashCol = packRGBA(75, 45, 50, 255);
       const spanCol = packRGBA(34, 211, 238, 255);
       const treeCol = packRGBA(16, 185, 129, 255);
 
@@ -361,7 +482,8 @@
         const v = g[i];
         if (v === 0) pixelBuffer32[i] = bg;
         else if (v === 2) pixelBuffer32[i] = fireCol;
-        else if (state.mode === 'fire') pixelBuffer32[i] = treeCol;
+        else if (v === 3) pixelBuffer32[i] = ashCol;
+        else if (state.mode === 'fire' || state.mode === 'density') pixelBuffer32[i] = treeCol;
         else {
           const r = lbl[i];
           pixelBuffer32[i] = state.spanningRoots.has(r) ? spanCol : CLUSTER_COLORS[r & 255];
@@ -402,6 +524,15 @@
       mainCtx.fillRect(0, 0, mainCanvas.width, mainCanvas.height);
       camera.applyTransform(mainCtx);
       mainCtx.imageSmoothingEnabled = false;
+      if (state.boundary === 'cubenet' && useCube3D && cube3d.supported) {
+        for (let f = 0; f < 6; f++) {
+          renderFaceToBuffer(f);
+          cubeFaceCanvases[f].getContext('2d').drawImage(offscreenCanvas, 0, 0);
+        }
+        cube3d.render(cubeFaceCanvases);
+        mainCtx.restore();
+        return;
+      }
       const { tiles } = tileLayout;
       if (state.boundary !== 'cubenet') renderFaceToBuffer(0);
       for (const t of tiles) {
@@ -459,14 +590,26 @@
           document.querySelectorAll('.mode-btn').forEach(b => {
             const active = b.dataset.mode === state.mode;
             b.className = active
-              ? 'mode-btn py-1.5 px-2 rounded text-[11px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200'
-              : 'mode-btn py-1.5 px-2 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500';
+              ? 'mode-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200'
+              : 'mode-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500';
           });
           document.getElementById('panel-site').classList.toggle('hidden', state.mode !== 'site');
           document.getElementById('panel-fire').classList.toggle('hidden', state.mode !== 'fire');
-          if (state.mode === 'site') generateSiteGrid(); else initForestFire();
+          document.getElementById('panel-density').classList.toggle('hidden', state.mode !== 'density');
+          if (state.mode === 'site') generateSiteGrid();
+          else if (state.mode === 'fire') initForestFire();
+          else initDensityExperiment('center');
         });
       });
+
+      document.getElementById('slider-density-exp').addEventListener('input', (e) => {
+        state.pDensityExp = parseInt(e.target.value, 10) / 1000;
+        document.getElementById('val-density-exp').textContent = state.pDensityExp.toFixed(3);
+        initDensityExperiment('center');
+      });
+      document.getElementById('btn-ignite-top').addEventListener('click', () => initDensityExperiment('top'));
+      document.getElementById('btn-ignite-center').addEventListener('click', () => initDensityExperiment('center'));
+      document.getElementById('btn-phase-sweep').addEventListener('click', runPhaseSweep);
 
       document.getElementById('slider-prob').addEventListener('input', (e) => {
         state.pSite = parseInt(e.target.value, 10) / 1000;
@@ -516,9 +659,18 @@
               ? 'boundary-btn py-1.5 px-1 rounded text-[11px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200'
               : 'boundary-btn py-1.5 px-1 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500';
           });
+          document.getElementById('row-cube-3d').classList.toggle('hidden', state.boundary !== 'cubenet');
+          cube3d.setVisible(state.boundary === 'cubenet' && useCube3D);
           computeTileLayout();
-          if (state.mode === 'site') generateSiteGrid(); else initForestFire();
+          if (state.mode === 'site') generateSiteGrid();
+          else if (state.mode === 'fire') initForestFire();
+          else initDensityExperiment('center');
         });
+      });
+      document.getElementById('check-cube-3d').addEventListener('change', (e) => {
+        useCube3D = e.target.checked;
+        cube3d.setVisible(state.boundary === 'cubenet' && useCube3D);
+        renderSimulation();
       });
       window.addEventListener('keydown', (e) => { if (e.key === '0') camera.reset(mainCanvas.width * 0.5, mainCanvas.height * 0.5, 1.0); });
       window.addEventListener('resize', handleResize);
@@ -531,11 +683,12 @@
           stepFireOrFlood();
           renderSimulation();
         } else {
-          // Advance any burning fire-test pixels in Site mode
+          // Advance any burning fire-test pixels in Site or Density mode
           let hasFire = false;
           const faceCount = state.boundary === 'cubenet' ? 6 : 1;
           for (let f = 0; f < faceCount; f++) if (state.faces[f].includes(2)) { hasFire = true; break; }
           if (hasFire) { stepFireOrFlood(); renderSimulation(); }
+          else if (state.boundary === 'cubenet' && useCube3D) { cube3d.render(cubeFaceCanvases); }
         }
         safety.recordFrameCost(performance.now() - t0);
       }

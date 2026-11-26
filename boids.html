@@ -102,6 +102,10 @@
           <button data-boundary="infinite3x3" class="boundary-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200">Toroidal Wrap</button>
           <button data-boundary="cubenet" class="boundary-btn col-span-2 py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Cube Net (6 Faces)</button>
         </div>
+        <label id="row-cube-3d" class="hidden flex items-center justify-between pt-1 cursor-pointer">
+          <span class="text-[11px] text-cyan-300">3D Orbit Cube</span>
+          <input id="check-cube-3d" type="checkbox" class="w-4 h-4 rounded accent-cyan-400 bg-[#0b0e14] border-[#263042]" />
+        </label>
       </section>
     </div>
   </aside>
@@ -131,7 +135,7 @@
   </main>
 
   <script>
-    const { CubeNet, createCamera, createSafetyController } = window.ToysRuntime;
+    const { CubeNet, Theme, createCamera, createCube3DViewer, createSafetyController } = window.ToysRuntime;
 
     const MAX_BOIDS = 2000;
     const CUBE_FACE_SIZE = 320;
@@ -170,6 +174,13 @@
       () => { if (!state.running) renderBoids(); },
       () => state.boundary === 'infinite3x3' ? { ox: 0, oy: 0, w: viewW, h: viewH } : null
     );
+    const cube3d = createCube3DViewer(document.getElementById('viewport-container'), { pixelated: false });
+    let useCube3D = false;
+    const cubeFaceCanvases = Array.from({ length: 6 }, () => {
+      const c = document.createElement('canvas');
+      c.width = CUBE_FACE_SIZE; c.height = CUBE_FACE_SIZE;
+      return c;
+    });
     const pointer = { active: false, x: 0, y: 0, face: 2 };
     let viewW = 800, viewH = 600, cubeTileSize = 180, cubeStartX = 0, cubeStartY = 0;
 
@@ -431,6 +442,45 @@
       const N = state.count;
 
       if (isCube) {
+        if (useCube3D && cube3d.supported) {
+          const tc = Theme.colors();
+          for (let f = 0; f < 6; f++) {
+            const fCtx = cubeFaceCanvases[f].getContext('2d');
+            fCtx.fillStyle = tc.bgMain;
+            fCtx.fillRect(0, 0, CUBE_FACE_SIZE, CUBE_FACE_SIZE);
+            fCtx.strokeStyle = tc.border;
+            fCtx.strokeRect(0.5, 0.5, CUBE_FACE_SIZE - 1, CUBE_FACE_SIZE - 1);
+            for (const ob of state.obstacles) {
+              if (ob.face !== f) continue;
+              fCtx.fillStyle = 'rgba(245, 158, 11, 0.25)';
+              fCtx.strokeStyle = '#f59e0b';
+              fCtx.beginPath(); fCtx.arc(ob.x, ob.y, ob.r, 0, Math.PI * 2); fCtx.fill(); fCtx.stroke();
+            }
+            fCtx.fillStyle = tc.accent;
+            fCtx.beginPath();
+            for (let i = 0; i < N; i++) {
+              if (boidFace[i] !== f) continue;
+              const ang = Math.atan2(velY[i], velX[i]), cos = Math.cos(ang), sin = Math.sin(ang);
+              fCtx.moveTo(posX[i] + cos * 6.5, posY[i] + sin * 6.5);
+              fCtx.lineTo(posX[i] - cos * 3.9 - sin * 2.8, posY[i] - sin * 3.9 + cos * 2.8);
+              fCtx.lineTo(posX[i] - cos * 3.9 + sin * 2.8, posY[i] - sin * 3.9 - cos * 2.8);
+              fCtx.closePath();
+            }
+            fCtx.fill();
+            if (state.hasHawk && state.hawk.face === f) {
+              fCtx.fillStyle = tc.hot;
+              const ang = Math.atan2(state.hawk.vy, state.hawk.vx), cos = Math.cos(ang), sin = Math.sin(ang);
+              fCtx.beginPath();
+              fCtx.moveTo(state.hawk.x + cos * 9, state.hawk.y + sin * 9);
+              fCtx.lineTo(state.hawk.x - cos * 5.5 - sin * 4, state.hawk.y - sin * 5.5 + cos * 4);
+              fCtx.lineTo(state.hawk.x - cos * 5.5 + sin * 4, state.hawk.y - sin * 5.5 - cos * 4);
+              fCtx.closePath(); fCtx.fill();
+            }
+          }
+          cube3d.render(cubeFaceCanvases);
+          ctx.restore();
+          return;
+        }
         const scale = cubeTileSize / CUBE_FACE_SIZE;
         ctx.strokeStyle = 'rgba(56, 189, 248, 0.32)';
         ctx.lineWidth = 1 / camera.zoom;
@@ -644,8 +694,15 @@
           });
           state.obstacles = [];
           document.getElementById('badge-obs').textContent = '0';
+          document.getElementById('row-cube-3d').classList.toggle('hidden', state.boundary !== 'cubenet');
+          cube3d.setVisible(state.boundary === 'cubenet' && useCube3D);
           initBoids();
         });
+      });
+      document.getElementById('check-cube-3d').addEventListener('change', (e) => {
+        useCube3D = e.target.checked;
+        cube3d.setVisible(state.boundary === 'cubenet' && useCube3D);
+        renderBoids();
       });
 
       const bind = (id, valId, fmt, fn) => {

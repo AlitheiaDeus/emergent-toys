@@ -200,6 +200,10 @@
           <span class="text-[11px] text-slate-400">Tile Seams</span>
           <input id="check-seams" type="checkbox" checked class="w-4 h-4 rounded accent-cyan-400 bg-[#0b0e14] border-[#263042]" />
         </label>
+        <label id="row-cube-3d" class="hidden flex items-center justify-between pt-1 cursor-pointer">
+          <span class="text-[11px] text-cyan-300">3D Orbit Cube</span>
+          <input id="check-cube-3d" type="checkbox" class="w-4 h-4 rounded accent-cyan-400 bg-[#0b0e14] border-[#263042]" />
+        </label>
       </section>
 
       <!-- Initialization Section -->
@@ -256,7 +260,7 @@
   </main>
 
   <script>
-    const { cyrb128, mulberry32, generateRandomAlphaSeed, packRGBA, hslToRgb, CubeNet, createCamera, createSafetyController } = window.ToysRuntime;
+    const { cyrb128, mulberry32, generateRandomAlphaSeed, packRGBA, hslToRgb, CubeNet, createCamera, createCube3DViewer, createSafetyController } = window.ToysRuntime;
 
     const STATE_PALETTE_HEX = [
       '#090b10', '#22d3ee', '#f43f5e', '#f59e0b',
@@ -335,6 +339,9 @@
         ? { ox: tileLayout.centerRect.x, oy: tileLayout.centerRect.y, w: tileLayout.tileSize, h: tileLayout.tileSize }
         : null
     );
+    const cube3d = createCube3DViewer(document.getElementById('viewport-container'), { pixelated: true });
+    let useCube3D = false;
+    const cubeFaceCanvases = Array.from({ length: 6 }, () => document.createElement('canvas'));
     let tileLayout = { tileSize: 0, tiles: [], centerRect: null };
 
     const CHUNK_SIZE = 32;
@@ -385,6 +392,7 @@
       offscreenCanvas.height = state.gridSize;
       imgData = offscreenCtx.createImageData(state.gridSize, state.gridSize);
       pixelBuffer32 = new Uint32Array(imgData.data.buffer);
+      for (const c of cubeFaceCanvases) { c.width = state.gridSize; c.height = state.gridSize; }
     }
 
     function initSimulation(blank = false) {
@@ -885,6 +893,16 @@
         return;
       }
 
+      if (state.boundary === 'cubenet' && useCube3D && cube3d.supported) {
+        for (let f = 0; f < 6; f++) {
+          updateOffscreenBuffer(f);
+          cubeFaceCanvases[f].getContext('2d').drawImage(offscreenCanvas, 0, 0);
+        }
+        cube3d.render(cubeFaceCanvases);
+        mainCtx.restore();
+        return;
+      }
+
       const pixelScale = tileSize / state.gridSize;
       if (state.boundary !== 'cubenet') updateOffscreenBuffer(-1);
 
@@ -1109,6 +1127,8 @@
           ? 'boundary-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200'
           : 'boundary-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500';
       });
+      document.getElementById('row-cube-3d').classList.toggle('hidden', newBoundary !== 'cubenet');
+      cube3d.setVisible(newBoundary === 'cubenet' && useCube3D);
       if (prev !== newBoundary && (prev === 'cubenet' || newBoundary === 'cubenet' || prev === 'open' || newBoundary === 'open')) {
         computeTileLayout();
         initSimulation(state.lastModeWasBlank);
@@ -1218,6 +1238,11 @@
         state.showSeams = e.target.checked;
         renderSimulation();
       });
+      document.getElementById('check-cube-3d').addEventListener('change', (e) => {
+        useCube3D = e.target.checked;
+        cube3d.setVisible(state.boundary === 'cubenet' && useCube3D);
+        renderSimulation();
+      });
 
       const inputSeed = document.getElementById('input-seed');
       inputSeed.addEventListener('input', (e) => { state.seed = e.target.value; });
@@ -1265,6 +1290,8 @@
         updateMetrics();
         renderSimulation();
         safety.recordFrameCost(performance.now() - t0);
+      } else if (state.boundary === 'cubenet' && useCube3D) {
+        cube3d.render(cubeFaceCanvases);
       }
 
       requestAnimationFrame(animationLoop);

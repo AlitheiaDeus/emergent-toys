@@ -2,7 +2,7 @@
 
 # Emergent Toys Hub
 
-> **Wardley Anchor**: `USER` | **Total Cards**: 8
+> **Wardley Anchor**: `USER` | **Total Cards**: 11
 
 ## Columns
 
@@ -12,10 +12,13 @@
 ### Frozen (0)
 - *(empty)*
 
-### Backlog (3)
+### Backlog (6)
 - **`FUT-01`** Gray-Scott Reaction-Diffusion (WebGL2 Turing Patterns) — `Medium` | complex / performance / genesis V3
 - **`FUT-02`** Falling Sand / Cellular Powder Elements Lab — `Low` | complex / performance / genesis V3
 - **`FUT-03`** Curl-Noise Vector Field & Fluid Tracer Lab — `Medium` | complex / performance / genesis V5
+- **`FUT-04`** Langton's Loops (Self-Replicating Cellular Automata) — `Medium` | complex / performance / genesis V3
+- **`FUT-05`** Biham-Middleton-Levine Traffic Jam Phase Transition — `Low` | complex / performance / genesis V3
+- **`FUT-06`** 2D Wave Equation & Ripple Tank Interference — `Medium` | complex / performance / genesis V3
 
 ### Todo (0)
 - *(empty)*
@@ -42,3 +45,6 @@
 | `FUT-01` | backlog | Medium | complex | performance | genesis | V3 | `tasks/FUT-01.md` |
 | `FUT-02` | backlog | Low | complex | performance | genesis | V3 | `tasks/FUT-02.md` |
 | `FUT-03` | backlog | Medium | complex | performance | genesis | V5 | `tasks/FUT-03.md` |
+| `FUT-04` | backlog | Medium | complex | performance | genesis | V3 | `tasks/FUT-04.md` |
+| `FUT-05` | backlog | Low | complex | performance | genesis | V3 | `tasks/FUT-05.md` |
+| `FUT-06` | backlog | Medium | complex | performance | genesis | V3 | `tasks/FUT-06.md` |

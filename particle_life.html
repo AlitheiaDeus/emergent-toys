@@ -111,6 +111,10 @@
           <button data-topology="cross" class="topo-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300">5-Tile Cross</button>
           <button data-topology="cubenet" class="topo-btn col-span-2 py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300">Cube-Net (6 Faces)</button>
         </div>
+        <label id="row-cube-3d" class="hidden flex items-center justify-between pt-1 cursor-pointer">
+          <span class="text-[11px] text-cyan-300">3D Orbit Cube</span>
+          <input id="check-cube-3d" type="checkbox" class="w-4 h-4 rounded accent-cyan-400 bg-[#0b0e14] border-[#263042]" />
+        </label>
       </section>
 
       <!-- Matrix Presets -->
@@ -199,7 +203,7 @@
   <script>
     (function () {
       'use strict';
-      const { CubeNet, Theme, createSafetyController } = window.ToysRuntime;
+      const { CubeNet, Theme, createCube3DViewer, createSafetyController } = window.ToysRuntime;
 
       const MAX_PARTICLES = 6000;
       const MAX_SPECIES = 10;
@@ -257,6 +261,13 @@
       const container = document.getElementById('viewport-container');
       const canvas = document.getElementById('simCanvas');
       const ctx = canvas.getContext('2d', { alpha: false });
+      const cube3d = createCube3DViewer(container, { pixelated: false });
+      let useCube3D = false;
+      const cubeFaceCanvases = Array.from({ length: 6 }, () => {
+        const c = document.createElement('canvas');
+        c.width = CUBE_FACE_SIZE; c.height = CUBE_FACE_SIZE;
+        return c;
+      });
 
       let viewW = 800, viewH = 600, worldW = 800, worldH = 600, dpr = 1, worldInitialized = false;
       const camera = { x: 400, y: 300, zoom: 1.0 };
@@ -729,6 +740,29 @@
         const minVisY = camera.y - halfViewH, maxVisY = camera.y + halfViewH;
 
         if (config.topology === 'cubenet') {
+          if (useCube3D && cube3d.supported) {
+            for (let f = 0; f < 6; f++) {
+              const fCtx = cubeFaceCanvases[f].getContext('2d');
+              fCtx.fillStyle = tc.bgMain;
+              fCtx.fillRect(0, 0, CUBE_FACE_SIZE, CUBE_FACE_SIZE);
+              fCtx.strokeStyle = f === 2 ? tc.accent : tc.border;
+              fCtx.strokeRect(0.5, 0.5, CUBE_FACE_SIZE - 1, CUBE_FACE_SIZE - 1);
+              for (let s = 0; s < S; s++) {
+                fCtx.fillStyle = PALETTE[s % PALETTE.length];
+                fCtx.beginPath();
+                for (let i = 0; i < N; i++) {
+                  if (cubeFace[i] === f && species[i] === s) {
+                    fCtx.moveTo(posX[i] + r, posY[i]);
+                    fCtx.arc(posX[i], posY[i], r, 0, twoPi);
+                  }
+                }
+                fCtx.fill();
+              }
+            }
+            cube3d.render(cubeFaceCanvases);
+            ctx.restore();
+            return;
+          }
           for (const c of CubeNet.CELLS) {
             const ox = (c.gx - 1) * CUBE_FACE_SIZE, oy = (c.gy - 1) * CUBE_FACE_SIZE;
             if (ox + CUBE_FACE_SIZE < minVisX || ox > maxVisX || oy + CUBE_FACE_SIZE < minVisY || oy > maxVisY) continue;
@@ -952,8 +986,15 @@
           }
           resetCamera();
         }
+        document.getElementById('row-cube-3d').classList.toggle('hidden', next !== 'cubenet');
+        cube3d.setVisible(next === 'cubenet' && useCube3D);
       }
       document.querySelectorAll('.topo-btn').forEach(b => b.addEventListener('click', () => setTopology(b.dataset.topology)));
+      document.getElementById('check-cube-3d').addEventListener('change', (e) => {
+        useCube3D = e.target.checked;
+        cube3d.setVisible(config.topology === 'cubenet' && useCube3D);
+        renderFrame();
+      });
       document.getElementById('resetCamBtn').addEventListener('click', resetCamera);
       document.querySelectorAll('.preset-btn').forEach(btn => btn.addEventListener('click', () => applyPreset(btn.dataset.preset)));
       document.querySelectorAll('.matrix-tab').forEach(tab => {

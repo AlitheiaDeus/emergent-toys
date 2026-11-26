@@ -96,6 +96,42 @@
       "title": "Curl-Noise Vector Field & Fluid Tracer Lab",
       "visibility": 5,
       "wardley": "genesis"
+    },
+    {
+      "column": "backlog",
+      "cynefin": "complex",
+      "dependencies": [],
+      "id": "FUT-04",
+      "kano": "performance",
+      "priority": "Medium",
+      "spec_file": "tasks/FUT-04.md",
+      "title": "Langton's Loops (Self-Replicating Cellular Automata)",
+      "visibility": 3,
+      "wardley": "genesis"
+    },
+    {
+      "column": "backlog",
+      "cynefin": "complex",
+      "dependencies": [],
+      "id": "FUT-05",
+      "kano": "performance",
+      "priority": "Low",
+      "spec_file": "tasks/FUT-05.md",
+      "title": "Biham-Middleton-Levine Traffic Jam Phase Transition",
+      "visibility": 3,
+      "wardley": "genesis"
+    },
+    {
+      "column": "backlog",
+      "cynefin": "complex",
+      "dependencies": [],
+      "id": "FUT-06",
+      "kano": "performance",
+      "priority": "Medium",
+      "spec_file": "tasks/FUT-06.md",
+      "title": "2D Wave Equation & Ripple Tank Interference",
+      "visibility": 3,
+      "wardley": "genesis"
     }
   ],
   "columns": [

@@ -314,12 +314,27 @@
     { id: 'ramapillar', label: 'Theme: Ramapillar' }
   ];
 
+  function updateThemeFavicon() {
+    if (typeof document === 'undefined' || !document.head) return;
+    const c = getThemeColors();
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="4" fill="${c.bgMain}"/><rect x="4" y="4" width="11" height="11" fill="${c.accent}"/><rect x="17" y="4" width="11" height="11" fill="${c.secondary}"/><rect x="4" y="17" width="11" height="11" fill="${c.warm}"/><rect x="17" y="17" width="11" height="11" fill="${c.hot}"/></svg>`;
+    const href = 'data:image/svg+xml,' + encodeURIComponent(svg);
+    let link = document.querySelector('link[rel="icon"]');
+    if (!link) {
+      link = document.createElement('link');
+      link.rel = 'icon';
+      document.head.appendChild(link);
+    }
+    link.href = href;
+  }
+
   function applyTheme(themeId) {
     const found = THEMES.find((t) => t.id === themeId) || THEMES[0];
     if (typeof document !== 'undefined' && document.documentElement) {
       document.documentElement.setAttribute('data-theme', found.id);
     }
     try { localStorage.setItem('toys_theme', found.id); } catch (_) {}
+    updateThemeFavicon();
     return found;
   }
 
@@ -384,8 +399,8 @@
       const sx = clientX - rect.left;
       const sy = clientY - rect.top;
       return {
-        x: cam.x + (sx - canvas.width * 0.5) / cam.zoom,
-        y: cam.y + (sy - canvas.height * 0.5) / cam.zoom
+        x: cam.x + (sx - rect.width * 0.5) / cam.zoom,
+        y: cam.y + (sy - rect.height * 0.5) / cam.zoom
       };
     }
 
@@ -448,6 +463,202 @@
     return cam;
   }
 
+  /**
+   * Lightweight WebGL 3D Rotatable Cube Viewer for 6-Face Cube Net Mode
+   */
+  function createCube3DViewer(containerEl, options) {
+    const pixelated = !options || options.pixelated !== false;
+    const glCanvas = document.createElement('canvas');
+    glCanvas.className = 'absolute inset-0 w-full h-full hidden';
+    glCanvas.style.touchAction = 'none';
+    glCanvas.style.cursor = 'grab';
+    containerEl.appendChild(glCanvas);
+
+    const gl = glCanvas.getContext('webgl', { antialias: !pixelated, alpha: false });
+    if (!gl) {
+      return {
+        supported: false,
+        setVisible: () => {},
+        render: () => {},
+        resetView: () => {}
+      };
+    }
+
+    const vsSrc = `
+      attribute vec3 aPos;
+      attribute vec2 aUv;
+      uniform mat4 uMvp;
+      varying vec2 vUv;
+      void main() {
+        vUv = aUv;
+        gl_Position = uMvp * vec4(aPos, 1.0);
+      }
+    `;
+    const fsSrc = `
+      precision mediump float;
+      varying vec2 vUv;
+      uniform sampler2D uTex;
+      uniform float uShade;
+      void main() {
+        vec4 col = texture2D(uTex, vUv);
+        gl_FragColor = vec4(col.rgb * uShade, 1.0);
+      }
+    `;
+
+    function compile(type, src) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      return s;
+    }
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+
+    const aPos = gl.getAttribLocation(prog, 'aPos');
+    const aUv = gl.getAttribLocation(prog, 'aUv');
+    const uMvp = gl.getUniformLocation(prog, 'uMvp');
+    const uTex = gl.getUniformLocation(prog, 'uTex');
+    const uShade = gl.getUniformLocation(prog, 'uShade');
+
+    // Exact UV-matched 6 faces matching CUBE_ADJ: 0=Top, 1=Left, 2=Front, 3=Right, 4=Back, 5=Bottom
+    const FACES = [
+      // 0: Top (+Y)
+      [-1, 1, -1, 0, 0,  1, 1, -1, 1, 0,  1, 1, 1, 1, 1,  -1, 1, 1, 0, 1],
+      // 1: Left (-X)
+      [-1, 1, -1, 0, 0, -1, 1, 1, 1, 0, -1, -1, 1, 1, 1, -1, -1, -1, 0, 1],
+      // 2: Front (+Z)
+      [-1, 1, 1, 0, 0,   1, 1, 1, 1, 0,  1, -1, 1, 1, 1,  -1, -1, 1, 0, 1],
+      // 3: Right (+X)
+      [1, 1, 1, 0, 0,    1, 1, -1, 1, 0, 1, -1, -1, 1, 1,  1, -1, 1, 0, 1],
+      // 4: Back (-Z)
+      [1, 1, -1, 0, 0,  -1, 1, -1, 1, 0, -1, -1, -1, 1, 1,  1, -1, -1, 0, 1],
+      // 5: Bottom (-Y)
+      [-1, -1, 1, 0, 0,  1, -1, 1, 1, 0, 1, -1, -1, 1, 1, -1, -1, -1, 0, 1]
+    ];
+    const FACE_NORMALS = [
+      [0, 1, 0], [-1, 0, 0], [0, 0, 1], [1, 0, 0], [0, 0, -1], [0, -1, 0]
+    ];
+
+    const vbo = gl.createBuffer();
+    const ibo = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array([0, 1, 2, 0, 2, 3]), gl.STATIC_DRAW);
+
+    const filter = pixelated ? gl.NEAREST : gl.LINEAR;
+    const textures = FACES.map(() => {
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      return tex;
+    });
+
+    let yaw = 0.52, pitch = 0.42, dist = 3.8, dragging = false, lx = 0, ly = 0, visible = false;
+
+    glCanvas.addEventListener('pointerdown', (e) => {
+      dragging = true; lx = e.clientX; ly = e.clientY;
+      glCanvas.style.cursor = 'grabbing';
+      glCanvas.setPointerCapture(e.pointerId);
+    });
+    glCanvas.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      yaw += (e.clientX - lx) * 0.008;
+      pitch = Math.max(-1.45, Math.min(1.45, pitch + (e.clientY - ly) * 0.008));
+      lx = e.clientX; ly = e.clientY;
+    });
+    function endDrag(e) {
+      dragging = false; glCanvas.style.cursor = 'grab';
+      if (glCanvas.hasPointerCapture(e.pointerId)) glCanvas.releasePointerCapture(e.pointerId);
+    }
+    glCanvas.addEventListener('pointerup', endDrag);
+    glCanvas.addEventListener('pointercancel', endDrag);
+    glCanvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      dist = Math.max(2.1, Math.min(8.0, dist * (e.deltaY > 0 ? 1.08 : 0.92)));
+    }, { passive: false });
+
+    function mulMat4(a, b) {
+      const out = new Float32Array(16);
+      for (let c = 0; c < 4; c++) {
+        for (let r = 0; r < 4; r++) {
+          out[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
+        }
+      }
+      return out;
+    }
+
+    function setVisible(v) {
+      visible = v;
+      glCanvas.classList.toggle('hidden', !v);
+    }
+
+    function resetView() {
+      yaw = 0.52; pitch = 0.42; dist = 3.8;
+    }
+
+    function render(faceCanvases) {
+      if (!visible) return;
+      const rect = containerEl.getBoundingClientRect();
+      const w = Math.max(100, Math.floor(rect.width));
+      const h = Math.max(100, Math.floor(rect.height));
+      if (glCanvas.width !== w || glCanvas.height !== h) {
+        glCanvas.width = w; glCanvas.height = h;
+      }
+      gl.viewport(0, 0, w, h);
+
+      const tc = getThemeColors();
+      const bg = tc.bgMain.replace('#', '');
+      const br = parseInt(bg.slice(0, 2), 16) / 255 || 0.06;
+      const bgc = parseInt(bg.slice(2, 4), 16) / 255 || 0.08;
+      const bb = parseInt(bg.slice(4, 6), 16) / 255 || 0.07;
+      gl.clearColor(br, bgc, bb, 1.0);
+      gl.enable(gl.DEPTH_TEST);
+      gl.enable(gl.CULL_FACE);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+      const aspect = w / h, fov = 0.78, near = 0.1, far = 30.0;
+      const f = 1.0 / Math.tan(fov * 0.5);
+      const nf = 1.0 / (near - far);
+      const proj = new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) * nf, -1, 0, 0, 2 * far * near * nf, 0]);
+      const cy = Math.cos(yaw), sy = Math.sin(yaw);
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const rotY = new Float32Array([cy, 0, -sy, 0, 0, 1, 0, 0, sy, 0, cy, 0, 0, 0, 0, 1]);
+      const rotX = new Float32Array([1, 0, 0, 0, 0, cp, sp, 0, 0, -sp, cp, 0, 0, 0, 0, 1]);
+      const trans = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -dist, 1]);
+      const model = mulMat4(rotX, rotY);
+      const mvp = mulMat4(proj, mulMat4(trans, model));
+      gl.uniformMatrix4fv(uMvp, false, mvp);
+      gl.uniform1i(uTex, 0);
+
+      for (let i = 0; i < 6; i++) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(FACES[i]), gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(aPos);
+        gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 20, 0);
+        gl.enableVertexAttribArray(aUv);
+        gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 20, 12);
+
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, textures[i]);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, faceCanvases[i]);
+
+        // Subtle directional shading so cube edges read clearly
+        const n = FACE_NORMALS[i];
+        const nz = n[0] * (sy * cp) + n[1] * (-sp) + n[2] * (cy * cp);
+        const shade = 0.72 + 0.28 * Math.max(0, nz);
+        gl.uniform1f(uShade, shade);
+        gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+      }
+    }
+
+    return { supported: true, setVisible, render, resetView };
+  }
+
   global.ToysRuntime = {
     cyrb128,
     mulberry32,
@@ -468,6 +679,7 @@
       initButton: initThemeButton
     },
     createCamera,
+    createCube3DViewer,
     createSafetyController
   };
 })(window);
