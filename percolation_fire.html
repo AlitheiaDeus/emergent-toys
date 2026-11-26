@@ -121,6 +121,10 @@
           <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Continuum Disks</span>
           <span id="val-cont-burnt" class="text-[11px] font-mono-code text-rose-300">0 burnt</span>
         </div>
+        <div class="flex items-center justify-between text-[11px]">
+          <span class="text-slate-400">Normalized Glow</span>
+          <span id="val-cont-layers" class="font-mono-code text-amber-300">Layers: 0</span>
+        </div>
         <div class="space-y-1">
           <div class="flex justify-between text-[11px]"><label for="slider-cont-count" class="text-slate-400">Point Count</label><span id="val-cont-count" class="font-mono-code text-emerald-300">900</span></div>
           <input id="slider-cont-count" type="range" min="200" max="2400" step="100" value="900" class="w-full" />
@@ -132,6 +136,10 @@
         <label class="flex items-center justify-between cursor-pointer">
           <span class="text-[11px] text-slate-400">Gradient Strip (L &rarr; R)</span>
           <input id="check-cont-grad" type="checkbox" checked class="w-4 h-4 rounded accent-cyan-400 bg-[#0b0e14] border-[#263042]" />
+        </label>
+        <label class="flex items-center justify-between cursor-pointer">
+          <span class="text-[11px] text-slate-400">Auto-Layer Waves</span>
+          <input id="check-cont-auto-layer" type="checkbox" checked class="w-4 h-4 rounded accent-amber-400 bg-[#0b0e14] border-[#263042]" />
         </label>
         <div class="grid grid-cols-2 gap-1.5">
           <button data-cont-edge="left" class="cont-edge-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200">Edge: Left</button>
@@ -225,6 +233,8 @@
       contRadius: 22,
       contGrad: true,
       contIgniteEdge: 'left', // 'left' | 'top'
+      contLayerCount: 0,
+      contAutoLayer: true,
       contPoints: [], // { x, y, st: 0=tree, 1=burning, 2=ash }
       contBurnt: 0,
 
@@ -242,6 +252,12 @@
     const contTrailCanvas = document.createElement('canvas');
     contTrailCanvas.width = CONT_W; contTrailCanvas.height = CONT_H;
     const contTrailCtx = contTrailCanvas.getContext('2d');
+    const contImgData = contTrailCtx.createImageData(CONT_W, CONT_H);
+    const contBuf32 = new Uint32Array(contImgData.data.buffer);
+    const contAccum = new Float32Array(CONT_W * CONT_H);
+    const contWaveCanvas = document.createElement('canvas');
+    contWaveCanvas.width = CONT_W; contWaveCanvas.height = CONT_H;
+    const contWaveCtx = contWaveCanvas.getContext('2d', { willReadFrequently: true });
 
     const offscreenCanvas = document.createElement('canvas');
     const offscreenCtx = offscreenCanvas.getContext('2d');
@@ -518,8 +534,43 @@
       cCtx.stroke();
     }
 
+    function renderContHeatmap() {
+      if (state.contLayerCount === 0) {
+        contTrailCtx.clearRect(0, 0, CONT_W, CONT_H);
+        return;
+      }
+      const denom = Math.max(1, state.contLayerCount);
+      for (let i = 0; i < contAccum.length; i++) {
+        const acc = contAccum[i];
+        if (acc === 0) {
+          contBuf32[i] = 0;
+        } else {
+          const heat = Math.min(1, acc / denom);
+          const r = (18 + heat * 235) | 0;
+          const g = (16 + heat * 145) | 0;
+          const b = (22 + heat * 55) | 0;
+          const a = Math.min(255, (40 + heat * 215) | 0);
+          contBuf32[i] = (a << 24) | (b << 16) | (g << 8) | r;
+        }
+      }
+      contTrailCtx.putImageData(contImgData, 0, 0);
+    }
+
+    function commitContWaveToAccum() {
+      const data = contWaveCtx.getImageData(0, 0, CONT_W, CONT_H).data;
+      for (let i = 0; i < contAccum.length; i++) {
+        if (data[i * 4 + 3] > 128) contAccum[i] += 1;
+      }
+      state.contLayerCount++;
+      contWaveCtx.clearRect(0, 0, CONT_W, CONT_H);
+      renderContHeatmap();
+    }
+
     function initContinuum(clearGlow = false) {
+      contWaveCtx.clearRect(0, 0, CONT_W, CONT_H);
       if (clearGlow) {
+        contAccum.fill(0);
+        state.contLayerCount = 0;
         contTrailCtx.clearRect(0, 0, CONT_W, CONT_H);
       }
       state.contPoints = [];
@@ -551,10 +602,10 @@
       const nextBurn = [];
       for (const bi of burning) {
         const bp = pts[bi];
-        contTrailCtx.fillStyle = 'rgba(245, 158, 11, 0.09)';
-        contTrailCtx.beginPath();
-        contTrailCtx.arc(bp.x, bp.y, state.contRadius, 0, Math.PI * 2);
-        contTrailCtx.fill();
+        contWaveCtx.fillStyle = '#ffffff';
+        contWaveCtx.beginPath();
+        contWaveCtx.arc(bp.x, bp.y, state.contRadius, 0, Math.PI * 2);
+        contWaveCtx.fill();
 
         for (let j = 0; j < pts.length; j++) {
           if (pts[j].st !== 0) continue;
@@ -567,12 +618,16 @@
         bp.st = 2;
         state.contBurnt++;
       }
+      if (nextBurn.length === 0) {
+        commitContWaveToAccum();
+      }
       updateContinuumMetrics();
       return nextBurn.length > 0 || burning.length > 0;
     }
 
     function updateContinuumMetrics() {
       document.getElementById('val-cont-burnt').textContent = `${state.contBurnt} burnt`;
+      document.getElementById('val-cont-layers').textContent = `Layers: ${state.contLayerCount}`;
       document.getElementById('badge-metric').textContent = `${state.contBurnt}/${state.contPoints.length}`;
       const bs = document.getElementById('badge-span');
       const active = state.contPoints.some(p => p.st === 1);
@@ -758,6 +813,10 @@
         const ox = Math.floor((mainCanvas.width - dw) / 2), oy = Math.floor((mainCanvas.height - dh) / 2);
         const sx = dw / CONT_W, sy = dh / CONT_H;
         mainCtx.drawImage(contTrailCanvas, ox, oy, dw, dh);
+        mainCtx.save();
+        mainCtx.globalAlpha = 0.22;
+        mainCtx.drawImage(contWaveCanvas, ox, oy, dw, dh);
+        mainCtx.restore();
         for (const p of state.contPoints) {
           mainCtx.fillStyle = p.st === 1 ? tc.hot : p.st === 2 ? '#4b2d32' : tc.secondary;
           mainCtx.beginPath();
@@ -945,6 +1004,9 @@
         state.contGrad = e.target.checked;
         initContinuum(true);
       });
+      document.getElementById('check-cont-auto-layer').addEventListener('change', (e) => {
+        state.contAutoLayer = e.target.checked;
+      });
       document.getElementById('btn-cont-ignite').addEventListener('click', () => initContinuum(false));
       document.getElementById('btn-cont-clear').addEventListener('click', () => initContinuum(true));
 
@@ -1052,6 +1114,7 @@
           renderSimulation();
         } else if (state.mode === 'continuum') {
           if (stepContinuum()) renderSimulation();
+          else if (state.contAutoLayer) initContinuum(false);
         } else {
           // Advance any burning fire-test pixels in Site or Density mode
           let hasFire = false;
