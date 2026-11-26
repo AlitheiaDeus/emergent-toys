@@ -99,7 +99,7 @@
         <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Topology</span>
         <div class="grid grid-cols-2 gap-1.5">
           <button data-boundary="terrarium" class="boundary-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Terrarium</button>
-          <button data-boundary="infinite3x3" class="boundary-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200">Toroidal Wrap</button>
+          <button data-boundary="infinite3x3" class="boundary-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200">3x3 Infinite</button>
           <button data-boundary="cubenet" class="boundary-btn col-span-2 py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Cube Net (6 Faces)</button>
         </div>
       </section>
@@ -167,18 +167,24 @@
     const ctx = canvas.getContext('2d');
     const pointer = { active: false, x: 0, y: 0, face: 2 };
     let viewW = 800, viewH = 600, cubeTileSize = 180, cubeStartX = 0, cubeStartY = 0;
+    let torusTileSize = 180, torusStartX = 0, torusStartY = 0;
 
     function computeCubeRenderLayout() {
       const pad = 24;
       cubeTileSize = Math.floor(Math.min((viewW - pad * 2) / 4, (viewH - pad * 2) / 3));
       cubeStartX = Math.floor((viewW - cubeTileSize * 4) / 2);
       cubeStartY = Math.floor((viewH - cubeTileSize * 3) / 2);
+
+      torusTileSize = Math.floor(Math.min(viewW - pad * 2, viewH - pad * 2) / 3);
+      torusStartX = Math.floor((viewW - torusTileSize * 3) / 2);
+      torusStartY = Math.floor((viewH - torusTileSize * 3) / 2);
     }
 
     function initBoids() {
       const isCube = state.boundary === 'cubenet';
-      const W = isCube ? CUBE_FACE_SIZE : viewW;
-      const H = isCube ? CUBE_FACE_SIZE : viewH;
+      const isTorus = state.boundary === 'infinite3x3';
+      const W = (isCube || isTorus) ? CUBE_FACE_SIZE : viewW;
+      const H = (isCube || isTorus) ? CUBE_FACE_SIZE : viewH;
       for (let i = 0; i < MAX_BOIDS; i++) {
         posX[i] = Math.random() * W;
         posY[i] = Math.random() * H;
@@ -194,17 +200,18 @@
     function stepBoids() {
       const N = state.count;
       const isCube = state.boundary === 'cubenet';
+      const isTorus = state.boundary === 'infinite3x3';
       const isTerrarium = state.boundary === 'terrarium';
-      const W = isCube ? CUBE_FACE_SIZE : viewW;
-      const H = isCube ? CUBE_FACE_SIZE : viewH;
+      const W = (isCube || isTorus) ? CUBE_FACE_SIZE : viewW;
+      const H = (isCube || isTorus) ? CUBE_FACE_SIZE : viewH;
       const R = state.radius;
       const R2 = R * R;
       const sepR2 = (R * 0.45) * (R * 0.45);
       const maxS = state.maxSpeed;
       const maxF = state.maxForce;
 
-      const cols = isCube ? 8 : Math.min(HASH_COLS, Math.max(4, Math.floor(W / Math.max(20, R))));
-      const rows = isCube ? 8 : Math.min(HASH_COLS, Math.max(4, Math.floor(H / Math.max(20, R))));
+      const cols = (isCube || isTorus) ? 8 : Math.min(HASH_COLS, Math.max(4, Math.floor(W / Math.max(20, R))));
+      const rows = (isCube || isTorus) ? 8 : Math.min(HASH_COLS, Math.max(4, Math.floor(H / Math.max(20, R))));
       const cellW = W / cols;
       const cellH = H / rows;
       const stride = cols * rows;
@@ -419,9 +426,50 @@
       }
 
       const isCube = state.boundary === 'cubenet';
+      const isTorus = state.boundary === 'infinite3x3';
       const N = state.count;
 
-      if (isCube) {
+      if (isTorus) {
+        const scale = torusTileSize / CUBE_FACE_SIZE;
+        for (let gy = 0; gy < 3; gy++) {
+          for (let gx = 0; gx < 3; gx++) {
+            const ox = torusStartX + gx * torusTileSize;
+            const oy = torusStartY + gy * torusTileSize;
+            const isCenter = gx === 1 && gy === 1;
+            ctx.globalAlpha = isCenter ? 1.0 : 0.62;
+
+            for (const ob of state.obstacles) {
+              ctx.fillStyle = 'rgba(245, 158, 11, 0.2)';
+              ctx.strokeStyle = '#f59e0b';
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.arc(ox + ob.x * scale, oy + ob.y * scale, ob.r * scale, 0, Math.PI * 2);
+              ctx.fill(); ctx.stroke();
+            }
+
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            for (let i = 0; i < N; i++) {
+              drawBoidTriangle(ox + posX[i] * scale, oy + posY[i] * scale, velX[i], velY[i], Math.max(0.65, scale * 1.1));
+            }
+            ctx.fill();
+
+            if (state.hasHawk) {
+              ctx.fillStyle = '#f43f5e';
+              ctx.beginPath();
+              drawBoidTriangle(ox + state.hawk.x * scale, oy + state.hawk.y * scale, state.hawk.vx, state.hawk.vy, 1.4);
+              ctx.fill();
+            }
+
+            ctx.globalAlpha = 1.0;
+            ctx.strokeStyle = isCenter ? 'rgba(56, 189, 248, 0.55)' : 'rgba(56, 189, 248, 0.18)';
+            ctx.lineWidth = 1;
+            if (isCenter) ctx.setLineDash([4, 4]);
+            ctx.strokeRect(ox + 0.5, oy + 0.5, torusTileSize - 1, torusTileSize - 1);
+            ctx.setLineDash([]);
+          }
+        }
+      } else if (isCube) {
         const scale = cubeTileSize / CUBE_FACE_SIZE;
         ctx.strokeStyle = 'rgba(56, 189, 248, 0.32)';
         ctx.lineWidth = 1;
@@ -505,6 +553,18 @@
           const oy = cubeStartY + c.gy * cubeTileSize;
           if (px >= ox && px < ox + cubeTileSize && py >= oy && py < oy + cubeTileSize) {
             return { x: ((px - ox) / cubeTileSize) * CUBE_FACE_SIZE, y: ((py - oy) / cubeTileSize) * CUBE_FACE_SIZE, face: c.face };
+          }
+        }
+        return null;
+      }
+      if (state.boundary === 'infinite3x3') {
+        for (let gy = 0; gy < 3; gy++) {
+          for (let gx = 0; gx < 3; gx++) {
+            const ox = torusStartX + gx * torusTileSize;
+            const oy = torusStartY + gy * torusTileSize;
+            if (px >= ox && px < ox + torusTileSize && py >= oy && py < oy + torusTileSize) {
+              return { x: ((px - ox) / torusTileSize) * CUBE_FACE_SIZE, y: ((py - oy) / torusTileSize) * CUBE_FACE_SIZE, face: 2 };
+            }
           }
         }
         return null;
