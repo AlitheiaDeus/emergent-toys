@@ -647,11 +647,11 @@
 
     function stepFireOrFlood() {
       const { W, H } = getDims();
-      const faceCount = state.boundary === 'cubenet' ? 6 : 1;
-      const isCube = state.boundary === 'cubenet';
-      const isWrap = state.boundary === 'infinite3x3';
       const isFireMode = state.mode === 'fire';
       const isDensityMode = state.mode === 'density';
+      const faceCount = (!isDensityMode && state.boundary === 'cubenet') ? 6 : 1;
+      const isCube = !isDensityMode && state.boundary === 'cubenet';
+      const isWrap = !isDensityMode && state.boundary === 'infinite3x3';
       const dirs = state.neighborMode === '8way'
         ? [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]]
         : [[0, -1], [1, 0], [0, 1], [-1, 0]];
