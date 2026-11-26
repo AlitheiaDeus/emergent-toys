@@ -44,6 +44,16 @@
             Disk Continuum
           </button>
         </div>
+        <div class="flex items-center gap-2 pt-2 border-t border-[#1f2735]">
+          <button id="btn-play" class="px-3 py-1.5 rounded bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 text-xs font-medium transition shrink-0">Pause</button>
+          <div class="flex-1 space-y-0.5">
+            <div class="flex justify-between text-[10px]">
+              <label for="slider-speed" class="text-slate-400">Speed</label>
+              <span id="val-speed" class="font-mono-code text-cyan-300">1x</span>
+            </div>
+            <input id="slider-speed" type="range" min="-3" max="4" step="1" value="0" class="w-full" />
+          </div>
+        </div>
       </section>
 
       <!-- Site Percolation Controls -->
@@ -75,8 +85,7 @@
           <span id="tick-counter" class="text-[11px] font-mono-code text-rose-300">0</span>
         </div>
         <div class="flex gap-2">
-          <button id="btn-play" class="flex-1 py-1.5 px-3 rounded bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 text-xs font-medium transition">Pause</button>
-          <button id="btn-reset-fire" class="py-1.5 px-3 rounded bg-[#1a202c] hover:bg-[#242c3d] border border-[#2d3748] text-slate-200 text-xs font-medium transition">Reset</button>
+          <button id="btn-reset-fire" class="w-full py-1.5 px-3 rounded bg-[#1a202c] hover:bg-[#242c3d] border border-[#2d3748] text-slate-200 text-xs font-medium transition">Reset Forest</button>
         </div>
         <div class="space-y-1">
           <div class="flex justify-between text-[11px]"><label for="slider-growth" class="text-slate-400">Tree Growth (p)</label><span id="val-growth" class="font-mono-code text-emerald-300">0.015</span></div>
@@ -224,6 +233,7 @@
       pGrowth: 0.015,
       fLightning: 0.0004,
       running: true,
+      speedExp: 0,
       ticks: 0,
       initialTrees: 0,
       burntCount: 0,
@@ -1061,7 +1071,16 @@
 
       document.getElementById('btn-play').addEventListener('click', () => {
         state.running = !state.running;
-        document.getElementById('btn-play').textContent = state.running ? 'Pause' : 'Play';
+        const btn = document.getElementById('btn-play');
+        btn.textContent = state.running ? 'Pause' : 'Play';
+        btn.className = state.running
+          ? 'px-3 py-1.5 rounded bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 text-xs font-medium transition shrink-0'
+          : 'px-3 py-1.5 rounded bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-200 text-xs font-medium transition shrink-0';
+      });
+      document.getElementById('slider-speed').addEventListener('input', (e) => {
+        state.speedExp = parseInt(e.target.value, 10);
+        const label = state.speedExp < 0 ? `1/${1 << (-state.speedExp)}x` : `${1 << state.speedExp}x`;
+        document.getElementById('val-speed').textContent = label;
       });
       document.getElementById('btn-reset-fire').addEventListener('click', initForestFire);
       document.getElementById('slider-growth').addEventListener('input', (e) => {
@@ -1102,32 +1121,65 @@
         cube3d.setVisible(state.boundary === 'cubenet' && useCube3D);
         renderSimulation();
       });
-      window.addEventListener('keydown', (e) => { if (e.key === '0') camera.reset(mainCanvas.width * 0.5, mainCanvas.height * 0.5, 1.0); });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === '0') camera.reset(mainCanvas.width * 0.5, mainCanvas.height * 0.5, 1.0);
+        else if (e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'SELECT') {
+          e.preventDefault();
+          document.getElementById('btn-play').click();
+        }
+      });
       window.addEventListener('resize', handleResize);
     }
 
+    let frameTick = 0;
+    function stepSimulationOnce() {
+      if (state.mode === 'fire') {
+        stepFireOrFlood();
+        return true;
+      }
+      if (state.mode === 'continuum') {
+        if (stepContinuum()) return true;
+        if (state.contAutoLayer) {
+          initContinuum(false);
+          return true;
+        }
+        return false;
+      }
+      let hasFire = false;
+      const faceCount = state.boundary === 'cubenet' ? 6 : 1;
+      for (let f = 0; f < faceCount; f++) if (state.faces[f].includes(2)) { hasFire = true; break; }
+      if (hasFire) {
+        stepFireOrFlood();
+        return true;
+      }
+      if (state.mode === 'density' && state.densityMode === 'gradient' && state.autoLayer) {
+        state.layerCount++;
+        initGradientStrip(false);
+        return true;
+      }
+      return false;
+    }
+
     function loop() {
+      frameTick++;
       if (state.running) {
         const t0 = performance.now();
-        if (state.mode === 'fire') {
-          stepFireOrFlood();
-          renderSimulation();
-        } else if (state.mode === 'continuum') {
-          if (stepContinuum()) renderSimulation();
-          else if (state.contAutoLayer) initContinuum(false);
+        let didChange = false;
+        if (state.speedExp < 0) {
+          const skip = 1 << (-state.speedExp);
+          if (frameTick % skip === 0) didChange = stepSimulationOnce();
         } else {
-          // Advance any burning fire-test pixels in Site or Density mode
-          let hasFire = false;
-          const faceCount = state.boundary === 'cubenet' ? 6 : 1;
-          for (let f = 0; f < faceCount; f++) if (state.faces[f].includes(2)) { hasFire = true; break; }
-          if (hasFire) { stepFireOrFlood(); renderSimulation(); }
-          else if (state.mode === 'density' && state.densityMode === 'gradient' && state.autoLayer) {
-            state.layerCount++;
-            initGradientStrip(false);
+          const steps = 1 << state.speedExp;
+          for (let s = 0; s < steps; s++) {
+            if (stepSimulationOnce()) didChange = true;
+            else break;
           }
-          else if (state.boundary === 'cubenet' && useCube3D) { cube3d.render(cubeFaceCanvases); }
         }
+        if (didChange) renderSimulation();
+        else if (state.boundary === 'cubenet' && useCube3D) { cube3d.render(cubeFaceCanvases); }
         safety.recordFrameCost(performance.now() - t0);
+      } else if (state.boundary === 'cubenet' && useCube3D) {
+        cube3d.render(cubeFaceCanvases);
       }
       requestAnimationFrame(loop);
     }
