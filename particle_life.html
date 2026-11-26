@@ -471,10 +471,6 @@
           camera.zoom = Math.max(0.22, Math.min(availW / (CUBE_FACE_SIZE * 4.25), availH / (CUBE_FACE_SIZE * 3.25)));
           camera.x = CUBE_FACE_SIZE + (rackOpen ? (rackReserve * 0.5) / camera.zoom : 0);
           camera.y = CUBE_FACE_SIZE * 0.5;
-        } else if (config.topology === 'torus' || config.topology === 'cross') {
-          camera.zoom = Math.max(0.2, Math.min(availW / (worldW * 3.1), availH / (worldH * 3.1)));
-          camera.x = worldW * 0.5 + (rackOpen ? (rackReserve * 0.5) / camera.zoom : 0);
-          camera.y = worldH * 0.5;
         } else {
           camera.x = worldW * 0.5;
           camera.y = worldH * 0.5;
