@@ -364,6 +364,80 @@
     applyTheme(initial);
   }
 
+  /**
+   * 2D Orthographic Pan & Zoom Camera (wheel zoom + right/middle/Alt-drag pan)
+   */
+  function createCamera(canvas, onChange) {
+    const cam = { x: 0, y: 0, zoom: 1.0, isPanning: false };
+    let panStartX = 0, panStartY = 0, camStartX = 0, camStartY = 0;
+
+    function screenToWorld(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const sx = clientX - rect.left;
+      const sy = clientY - rect.top;
+      return {
+        x: cam.x + (sx - canvas.width * 0.5) / cam.zoom,
+        y: cam.y + (sy - canvas.height * 0.5) / cam.zoom
+      };
+    }
+
+    function reset(cx = 0, cy = 0, zoom = 1.0) {
+      cam.x = cx;
+      cam.y = cy;
+      cam.zoom = zoom;
+      if (onChange) onChange();
+    }
+
+    function applyTransform(ctx) {
+      ctx.translate(canvas.width * 0.5, canvas.height * 0.5);
+      ctx.scale(cam.zoom, cam.zoom);
+      ctx.translate(-cam.x, -cam.y);
+    }
+
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const before = screenToWorld(e.clientX, e.clientY);
+      const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+      cam.zoom = Math.max(0.2, Math.min(8.0, cam.zoom * factor));
+      const after = screenToWorld(e.clientX, e.clientY);
+      cam.x += before.x - after.x;
+      cam.y += before.y - after.y;
+      if (onChange) onChange();
+    }, { passive: false });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.button === 1 || e.button === 2 || e.altKey) {
+        cam.isPanning = true;
+        panStartX = e.clientX;
+        panStartY = e.clientY;
+        camStartX = cam.x;
+        camStartY = cam.y;
+        canvas.setPointerCapture(e.pointerId);
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!cam.isPanning) return;
+      cam.x = camStartX - (e.clientX - panStartX) / cam.zoom;
+      cam.y = camStartY - (e.clientY - panStartY) / cam.zoom;
+      if (onChange) onChange();
+    });
+
+    function endPan(e) {
+      if (!cam.isPanning) return;
+      cam.isPanning = false;
+      if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
+    }
+    canvas.addEventListener('pointerup', endPan);
+    canvas.addEventListener('pointercancel', endPan);
+
+    cam.screenToWorld = screenToWorld;
+    cam.reset = reset;
+    cam.applyTransform = applyTransform;
+    return cam;
+  }
+
   global.ToysRuntime = {
     cyrb128,
     mulberry32,
@@ -383,6 +457,7 @@
       colors: getThemeColors,
       initButton: initThemeButton
     },
+    createCamera,
     createSafetyController
   };
 })(window);

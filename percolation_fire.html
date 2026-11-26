@@ -125,7 +125,7 @@
   </main>
 
   <script>
-    const { cyrb128, mulberry32, packRGBA, hslToRgb, CubeNet, createSafetyController } = window.ToysRuntime;
+    const { cyrb128, mulberry32, packRGBA, hslToRgb, CubeNet, createCamera, createSafetyController } = window.ToysRuntime;
 
     const CLUSTER_COLORS = new Uint32Array(256);
     for (let i = 0; i < 256; i++) {
@@ -157,6 +157,7 @@
     let imgData = null, pixelBuffer32 = null;
     const mainCanvas = document.getElementById('sim-canvas');
     const mainCtx = mainCanvas.getContext('2d');
+    const camera = createCamera(mainCanvas, () => renderSimulation());
     let tileLayout = { tileSize: 0, tiles: [] };
 
     function allocateBuffers() {
@@ -379,8 +380,8 @@
           tiles.push({ x: sx + c.gx * tileSize, y: sy + c.gy * tileSize, size: tileSize, face: c.face });
         }
       } else {
-        tileSize = Math.floor(Math.min(availW, availH) / 3);
-        const sx = Math.floor((cw - tileSize * 3) / 2), sy = Math.floor((ch - tileSize * 3) / 2);
+        tileSize = Math.floor(Math.min(availW, availH));
+        const sx = Math.floor((cw - tileSize) / 2) - tileSize, sy = Math.floor((ch - tileSize) / 2) - tileSize;
         for (let gy = 0; gy < 3; gy++) for (let gx = 0; gx < 3; gx++) {
           tiles.push({ x: sx + gx * tileSize, y: sy + gy * tileSize, size: tileSize, face: 0 });
         }
@@ -389,8 +390,11 @@
     }
 
     function renderSimulation() {
+      mainCtx.save();
+      mainCtx.setTransform(1, 0, 0, 1, 0, 0);
       mainCtx.fillStyle = '#07080b';
       mainCtx.fillRect(0, 0, mainCanvas.width, mainCanvas.height);
+      camera.applyTransform(mainCtx);
       mainCtx.imageSmoothingEnabled = false;
       const { tiles } = tileLayout;
       if (state.boundary !== 'cubenet') renderFaceToBuffer(0);
@@ -400,19 +404,22 @@
         mainCtx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
         mainCtx.strokeRect(t.x + 0.5, t.y + 0.5, t.size - 1, t.size - 1);
       }
+      mainCtx.restore();
     }
 
     function handleResize() {
       const rect = document.getElementById('viewport-container').getBoundingClientRect();
       mainCanvas.width = Math.max(100, Math.floor(rect.width));
       mainCanvas.height = Math.max(100, Math.floor(rect.height));
+      if (camera.x === 0 && camera.y === 0) camera.reset(mainCanvas.width * 0.5, mainCanvas.height * 0.5, 1.0);
       computeTileLayout();
       renderSimulation();
     }
 
     mainCanvas.addEventListener('pointerdown', (e) => {
-      const rect = mainCanvas.getBoundingClientRect();
-      const px = e.clientX - rect.left, py = e.clientY - rect.top;
+      if (e.button === 1 || e.button === 2 || e.altKey) return;
+      const wPos = camera.screenToWorld(e.clientX, e.clientY);
+      const px = wPos.x, py = wPos.y;
       for (const t of tileLayout.tiles) {
         if (px >= t.x && px < t.x + t.size && py >= t.y && py < t.y + t.size) {
           const W = state.gridSize;
@@ -507,6 +514,7 @@
           if (state.mode === 'site') generateSiteGrid(); else initForestFire();
         });
       });
+      window.addEventListener('keydown', (e) => { if (e.key === '0') camera.reset(mainCanvas.width * 0.5, mainCanvas.height * 0.5, 1.0); });
       window.addEventListener('resize', handleResize);
     }
 

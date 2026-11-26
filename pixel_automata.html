@@ -256,7 +256,7 @@
   </main>
 
   <script>
-    const { cyrb128, mulberry32, generateRandomAlphaSeed, packRGBA, hslToRgb, CubeNet, createSafetyController } = window.ToysRuntime;
+    const { cyrb128, mulberry32, generateRandomAlphaSeed, packRGBA, hslToRgb, CubeNet, createCamera, createSafetyController } = window.ToysRuntime;
 
     const STATE_PALETTE_HEX = [
       '#090b10', '#22d3ee', '#f43f5e', '#f59e0b',
@@ -328,6 +328,7 @@
 
     const mainCanvas = document.getElementById('sim-canvas');
     const mainCtx = mainCanvas.getContext('2d');
+    const camera = createCamera(mainCanvas, () => renderSimulation());
     let tileLayout = { tileSize: 0, tiles: [], centerRect: null };
 
     const CHUNK_SIZE = 32;
@@ -814,10 +815,11 @@
           if (c.face === 2) centerRect = rect;
         }
       } else {
-        tileSize = Math.floor(Math.min(availW, availH) / 3);
-        const totalSize = tileSize * 3;
-        const startX = Math.floor((cw - totalSize) / 2);
-        const startY = Math.floor((ch - totalSize) / 2);
+        tileSize = Math.floor(Math.min(availW, availH));
+        const cx = Math.floor((cw - tileSize) / 2);
+        const cy = Math.floor((ch - tileSize) / 2);
+        const startX = cx - tileSize;
+        const startY = cy - tileSize;
         for (let gy = 0; gy < 3; gy++) {
           for (let gx = 0; gx < 3; gx++) {
             const isCenter = gx === 1 && gy === 1;
@@ -834,12 +836,15 @@
     function renderSimulation() {
       const cw = mainCanvas.width;
       const ch = mainCanvas.height;
+      mainCtx.save();
+      mainCtx.setTransform(1, 0, 0, 1, 0, 0);
       mainCtx.fillStyle = '#07080b';
       mainCtx.fillRect(0, 0, cw, ch);
+      camera.applyTransform(mainCtx);
       mainCtx.imageSmoothingEnabled = false;
 
       const { tileSize, tiles, centerRect } = tileLayout;
-      if (tileSize <= 0) return;
+      if (tileSize <= 0) { mainCtx.restore(); return; }
 
       if (state.boundary === 'open') {
         const vp = getOpenViewport();
@@ -870,6 +875,7 @@
         mainCtx.lineWidth = 1;
         mainCtx.strokeRect(t.x - 0.5, t.y - 0.5, t.size + 1, t.size + 1);
         mainCtx.setLineDash([]);
+        mainCtx.restore();
         return;
       }
 
@@ -919,6 +925,7 @@
         for (const t of tiles) mainCtx.strokeRect(t.x + 0.5, t.y + 0.5, t.size - 1, t.size - 1);
         mainCtx.restore();
       }
+      mainCtx.restore();
     }
 
     function handleResize() {
@@ -926,6 +933,7 @@
       const rect = container.getBoundingClientRect();
       mainCanvas.width = Math.max(100, Math.floor(rect.width));
       mainCanvas.height = Math.max(100, Math.floor(rect.height));
+      if (camera.x === 0 && camera.y === 0) camera.reset(mainCanvas.width * 0.5, mainCanvas.height * 0.5, 1.0);
       computeTileLayout();
       renderSimulation();
     }
@@ -934,9 +942,9 @@
     let lastPaintedCell = '';
 
     function applyCanvasPointer(clientX, clientY, isInitialClick) {
-      const rect = mainCanvas.getBoundingClientRect();
-      const px = clientX - rect.left;
-      const py = clientY - rect.top;
+      const wPos = camera.screenToWorld(clientX, clientY);
+      const px = wPos.x;
+      const py = wPos.y;
       const { tileSize, tiles } = tileLayout;
       if (tileSize <= 0) return;
 
@@ -1008,6 +1016,7 @@
     }
 
     mainCanvas.addEventListener('pointerdown', (e) => {
+      if (e.button === 1 || e.button === 2 || e.altKey) return;
       isPointerDown = true;
       lastPaintedCell = '';
       mainCanvas.setPointerCapture(e.pointerId);
@@ -1222,6 +1231,7 @@
         initSimulation(false);
       });
       document.getElementById('btn-blank').addEventListener('click', () => initSimulation(true));
+      window.addEventListener('keydown', (e) => { if (e.key === '0') camera.reset(mainCanvas.width * 0.5, mainCanvas.height * 0.5, 1.0); });
       window.addEventListener('resize', handleResize);
     }
 

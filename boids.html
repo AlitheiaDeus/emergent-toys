@@ -126,12 +126,12 @@
     </div>
 
     <div class="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-[#0d1017]/85 border border-[#1f2735] text-[11px] text-slate-400 pointer-events-none backdrop-blur-sm whitespace-nowrap">
-      Hold pointer on canvas to Attract / Repel / Place Obstacles / Spawn Boids
+      Left-drag to interact &bull; Scroll to zoom out (full 3x3) &bull; Right-drag to pan &bull; [0] Reset view
     </div>
   </main>
 
   <script>
-    const { CubeNet, createSafetyController } = window.ToysRuntime;
+    const { CubeNet, createCamera, createSafetyController } = window.ToysRuntime;
 
     const MAX_BOIDS = 2000;
     const CUBE_FACE_SIZE = 320;
@@ -165,6 +165,7 @@
 
     const canvas = document.getElementById('sim-canvas');
     const ctx = canvas.getContext('2d');
+    const camera = createCamera(canvas, () => { if (!state.running) renderBoids(); });
     const pointer = { active: false, x: 0, y: 0, face: 2 };
     let viewW = 800, viewH = 600, cubeTileSize = 180, cubeStartX = 0, cubeStartY = 0;
 
@@ -410,6 +411,8 @@
     }
 
     function renderBoids() {
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
       if (state.trailFade > 0.01) {
         ctx.fillStyle = `rgba(7, 8, 11, ${(1 - state.trailFade).toFixed(2)})`;
         ctx.fillRect(0, 0, viewW, viewH);
@@ -418,13 +421,15 @@
         ctx.fillRect(0, 0, viewW, viewH);
       }
 
+      camera.applyTransform(ctx);
       const isCube = state.boundary === 'cubenet';
+      const isTorus = state.boundary === 'infinite3x3';
       const N = state.count;
 
       if (isCube) {
         const scale = cubeTileSize / CUBE_FACE_SIZE;
         ctx.strokeStyle = 'rgba(56, 189, 248, 0.32)';
-        ctx.lineWidth = 1;
+        ctx.lineWidth = 1 / camera.zoom;
         for (const c of CubeNet.CELLS) {
           const ox = cubeStartX + c.gx * cubeTileSize;
           const oy = cubeStartY + c.gy * cubeTileSize;
@@ -459,11 +464,48 @@
           drawBoidTriangle(cubeStartX + c.gx * cubeTileSize + state.hawk.x * scale, cubeStartY + c.gy * cubeTileSize + state.hawk.y * scale, state.hawk.vx, state.hawk.vy, 1.5);
           ctx.fill();
         }
+      } else if (isTorus) {
+        for (let ty = -1; ty <= 1; ty++) {
+          for (let tx = -1; tx <= 1; tx++) {
+            const ox = tx * viewW;
+            const oy = ty * viewH;
+            const isPrimary = tx === 0 && ty === 0;
+            ctx.globalAlpha = isPrimary ? 1.0 : 0.6;
+
+            for (const ob of state.obstacles) {
+              ctx.fillStyle = 'rgba(245, 158, 11, 0.2)';
+              ctx.strokeStyle = '#f59e0b';
+              ctx.lineWidth = 1.5 / camera.zoom;
+              ctx.beginPath();
+              ctx.arc(ox + ob.x, oy + ob.y, ob.r, 0, Math.PI * 2);
+              ctx.fill(); ctx.stroke();
+            }
+
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            for (let i = 0; i < N; i++) {
+              drawBoidTriangle(ox + posX[i], oy + posY[i], velX[i], velY[i], 1.0);
+            }
+            ctx.fill();
+
+            if (state.hasHawk) {
+              ctx.fillStyle = '#f43f5e';
+              ctx.beginPath();
+              drawBoidTriangle(ox + state.hawk.x, oy + state.hawk.y, state.hawk.vx, state.hawk.vy, 1.8);
+              ctx.fill();
+            }
+
+            ctx.globalAlpha = 1.0;
+            ctx.strokeStyle = isPrimary ? 'rgba(56, 189, 248, 0.55)' : 'rgba(56, 189, 248, 0.2)';
+            ctx.lineWidth = 1 / camera.zoom;
+            ctx.strokeRect(ox, oy, viewW, viewH);
+          }
+        }
       } else {
         for (const ob of state.obstacles) {
           ctx.fillStyle = 'rgba(245, 158, 11, 0.2)';
           ctx.strokeStyle = '#f59e0b';
-          ctx.lineWidth = 1.5;
+          ctx.lineWidth = 1.5 / camera.zoom;
           ctx.beginPath();
           ctx.arc(ob.x, ob.y, ob.r, 0, Math.PI * 2);
           ctx.fill(); ctx.stroke();
@@ -482,7 +524,11 @@
           drawBoidTriangle(state.hawk.x, state.hawk.y, state.hawk.vx, state.hawk.vy, 1.8);
           ctx.fill();
         }
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.3)';
+        ctx.lineWidth = 1 / camera.zoom;
+        ctx.strokeRect(0, 0, viewW, viewH);
       }
+      ctx.restore();
     }
 
     function handleResize() {
@@ -493,12 +539,13 @@
       canvas.width = viewW;
       canvas.height = viewH;
       computeCubeRenderLayout();
+      if (camera.x === 0 && camera.y === 0) camera.reset(viewW * 0.5, viewH * 0.5, 1.0);
     }
 
     function mapScreenToSim(clientX, clientY) {
-      const rect = canvas.getBoundingClientRect();
-      const px = clientX - rect.left;
-      const py = clientY - rect.top;
+      const wPos = camera.screenToWorld(clientX, clientY);
+      const px = wPos.x;
+      const py = wPos.y;
       if (state.boundary === 'cubenet') {
         for (const c of CubeNet.CELLS) {
           const ox = cubeStartX + c.gx * cubeTileSize;
@@ -509,10 +556,14 @@
         }
         return null;
       }
+      if (state.boundary === 'infinite3x3') {
+        return { x: ((px % viewW) + viewW) % viewW, y: ((py % viewH) + viewH) % viewH, face: 2 };
+      }
       return { x: px, y: py, face: 2 };
     }
 
     canvas.addEventListener('pointerdown', (e) => {
+      if (e.button === 1 || e.button === 2 || e.altKey) return;
       canvas.setPointerCapture(e.pointerId);
       const hit = mapScreenToSim(e.clientX, e.clientY);
       if (!hit) return;
@@ -607,6 +658,7 @@
       bind('slider-coh', 'val-coh', v => v.toFixed(2), v => { state.cohesion = v; });
       bind('slider-speed', 'val-speed', v => v.toFixed(1), v => { state.maxSpeed = v; });
       bind('slider-trails', 'val-trails', v => v.toFixed(2), v => { state.trailFade = v; });
+      window.addEventListener('keydown', (e) => { if (e.key === '0') camera.reset(viewW * 0.5, viewH * 0.5, 1.0); });
       window.addEventListener('resize', handleResize);
     }
 
