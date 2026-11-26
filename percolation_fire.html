@@ -218,17 +218,33 @@
     const cubeFaceCanvases = Array.from({ length: 6 }, () => document.createElement('canvas'));
     let tileLayout = { tileSize: 0, tiles: [] };
 
+    function getDims() {
+      const isLongGrad = state.mode === 'density' && state.densityMode === 'gradient' && state.boundary !== 'cubenet';
+      const W = isLongGrad ? Math.min(384, Math.round(state.gridSize * 2.5)) : state.gridSize;
+      const H = state.gridSize;
+      return { W, H, N: W * H, isLongGrad };
+    }
+
+    function syncOffscreenSize() {
+      const { W, H } = getDims();
+      if (offscreenCanvas.width !== W || offscreenCanvas.height !== H) {
+        offscreenCanvas.width = W;
+        offscreenCanvas.height = H;
+        imgData = offscreenCtx.createImageData(W, H);
+        pixelBuffer32 = new Uint32Array(imgData.data.buffer);
+      }
+    }
+
     function allocateBuffers() {
-      const W = state.gridSize, N = W * W;
-      state.faces = Array.from({ length: 6 }, () => new Uint8Array(N));
-      state.facesNext = Array.from({ length: 6 }, () => new Uint8Array(N));
-      state.labels = Array.from({ length: 6 }, () => new Int32Array(N));
-      state.burnAccum = Array.from({ length: 6 }, () => new Float32Array(N));
-      offscreenCanvas.width = W;
-      offscreenCanvas.height = W;
-      imgData = offscreenCtx.createImageData(W, W);
-      pixelBuffer32 = new Uint32Array(imgData.data.buffer);
-      for (const c of cubeFaceCanvases) { c.width = W; c.height = W; }
+      const H = state.gridSize;
+      const maxW = Math.min(384, Math.round(H * 2.5));
+      const maxN = maxW * H;
+      state.faces = Array.from({ length: 6 }, () => new Uint8Array(maxN));
+      state.facesNext = Array.from({ length: 6 }, () => new Uint8Array(maxN));
+      state.labels = Array.from({ length: 6 }, () => new Int32Array(maxN));
+      state.burnAccum = Array.from({ length: 6 }, () => new Float32Array(maxN));
+      syncOffscreenSize();
+      for (const c of cubeFaceCanvases) { c.width = H; c.height = H; }
     }
 
     function generateSiteGrid() {
@@ -373,7 +389,9 @@
 
     function initGradientStrip(clearLayers = false) {
       state.densityMode = 'gradient';
-      const W = state.gridSize;
+      syncOffscreenSize();
+      computeTileLayout();
+      const { W, H } = getDims();
       const faceCount = state.boundary === 'cubenet' ? 6 : 1;
       if (clearLayers) {
         state.layerCount = 0;
@@ -382,7 +400,7 @@
       let trees = 0;
       for (let f = 0; f < faceCount; f++) {
         const g = state.faces[f];
-        for (let y = 0; y < W; y++) {
+        for (let y = 0; y < H; y++) {
           for (let x = 0; x < W; x++) {
             const p = 0.92 - 0.72 * (x / (W - 1));
             const isTree = Math.random() < p;
@@ -396,7 +414,7 @@
       // Ignite left dense edge
       const startFace = state.boundary === 'cubenet' ? 1 : 0;
       const g0 = state.faces[startFace];
-      for (let y = 0; y < W; y++) if (g0[y * W] === 1) g0[y * W] = 2;
+      for (let y = 0; y < H; y++) if (g0[y * W] === 1) g0[y * W] = 2;
       document.getElementById('val-layers').textContent = `Layers: ${state.layerCount}`;
       updateDensityMetrics();
       renderSimulation();
@@ -454,7 +472,7 @@
     }
 
     function stepFireOrFlood() {
-      const W = state.gridSize, N = W * W;
+      const { W, H } = getDims();
       const faceCount = state.boundary === 'cubenet' ? 6 : 1;
       const isCube = state.boundary === 'cubenet';
       const isWrap = state.boundary === 'infinite3x3';
@@ -465,12 +483,12 @@
       for (let f = 0; f < faceCount; f++) {
         const cur = state.faces[f];
         const nxt = state.facesNext[f];
-        for (let y = 0; y < W; y++) {
+        for (let y = 0; y < H; y++) {
           for (let x = 0; x < W; x++) {
             const idx = y * W + x;
             const c = cur[idx];
             if (c === 2) {
-              nxt[idx] = isDensityMode ? 3 : 0; // Ash in Density Lab, empty in Forest Fire
+              nxt[idx] = isDensityMode ? 3 : 0;
               if (isDensityMode) {
                 state.burntCount++;
                 if (state.densityMode === 'gradient') state.burnAccum[f][idx] += 1;
@@ -482,10 +500,10 @@
               const dirs = [[0, -1], [1, 0], [0, 1], [-1, 0]];
               for (const [dx, dy] of dirs) {
                 const nx = x + dx, ny = y + dy;
-                if (nx >= 0 && nx < W && ny >= 0 && ny < W) {
+                if (nx >= 0 && nx < W && ny >= 0 && ny < H) {
                   if (cur[ny * W + nx] === 2) { burningNeighbor = true; break; }
                 } else if (isWrap) {
-                  if (cur[((ny + W) % W) * W + ((nx + W) % W)] === 2) { burningNeighbor = true; break; }
+                  if (cur[((ny + H) % H) * W + ((nx + W) % W)] === 2) { burningNeighbor = true; break; }
                 } else if (isCube) {
                   const t = CubeNet.mapCell(f, nx, ny, W, false);
                   if (t && state.faces[t.face][t.y * W + t.x] === 2) { burningNeighbor = true; break; }
@@ -524,7 +542,8 @@
     }
 
     function renderFaceToBuffer(f) {
-      const W = state.gridSize, N = W * W;
+      syncOffscreenSize();
+      const { W, N } = getDims();
       const g = state.faces[f], lbl = state.labels[f];
       const bg = packRGBA(9, 11, 16, 255);
       const fireCol = packRGBA(244, 63, 94, 255);
@@ -570,34 +589,42 @@
     }
 
     function computeTileLayout() {
-      const cw = mainCanvas.width, ch = mainCanvas.height, pad = 24;
-      const availW = Math.max(64, cw - pad * 2), availH = Math.max(64, ch - pad * 2);
+      const cw = mainCanvas.width, ch = mainCanvas.height, pad = 28;
+      const availW = Math.max(64, cw - pad * 2), availH = Math.max(64, ch - pad * 2 - 28);
       const tiles = [];
       let tileSize = 0;
+      const { W, H, isLongGrad } = getDims();
 
-      if (state.boundary === 'terrarium') {
+      if (isLongGrad) {
+        const aspect = W / H;
+        let tw = availW, th = Math.floor(tw / aspect);
+        if (th > availH) { th = availH; tw = Math.floor(th * aspect); }
+        tileSize = tw;
+        tiles.push({ x: Math.floor((cw - tw) / 2), y: Math.floor((ch - th) / 2), w: tw, h: th, size: tw, face: 0 });
+      } else if (state.boundary === 'terrarium') {
         tileSize = Math.floor(Math.min(availW, availH));
-        tiles.push({ x: Math.floor((cw - tileSize) / 2), y: Math.floor((ch - tileSize) / 2), size: tileSize, face: 0 });
+        tiles.push({ x: Math.floor((cw - tileSize) / 2), y: Math.floor((ch - tileSize) / 2), w: tileSize, h: tileSize, size: tileSize, face: 0 });
       } else if (state.boundary === 'cubenet') {
         tileSize = Math.floor(Math.min(availW / 4, availH / 3));
         const sx = Math.floor((cw - tileSize * 4) / 2), sy = Math.floor((ch - tileSize * 3) / 2);
         for (const c of CubeNet.CELLS) {
-          tiles.push({ x: sx + c.gx * tileSize, y: sy + c.gy * tileSize, size: tileSize, face: c.face });
+          tiles.push({ x: sx + c.gx * tileSize, y: sy + c.gy * tileSize, w: tileSize, h: tileSize, size: tileSize, face: c.face });
         }
       } else {
         tileSize = Math.floor(Math.min(availW, availH));
         const sx = Math.floor((cw - tileSize) / 2) - tileSize, sy = Math.floor((ch - tileSize) / 2) - tileSize;
         for (let gy = 0; gy < 3; gy++) for (let gx = 0; gx < 3; gx++) {
-          tiles.push({ x: sx + gx * tileSize, y: sy + gy * tileSize, size: tileSize, face: 0 });
+          tiles.push({ x: sx + gx * tileSize, y: sy + gy * tileSize, w: tileSize, h: tileSize, size: tileSize, face: 0 });
         }
       }
       tileLayout = { tileSize, tiles };
     }
 
     function renderSimulation() {
+      const tc = Theme.colors();
       mainCtx.save();
       mainCtx.setTransform(1, 0, 0, 1, 0, 0);
-      mainCtx.fillStyle = '#07080b';
+      mainCtx.fillStyle = tc.bgMain;
       mainCtx.fillRect(0, 0, mainCanvas.width, mainCanvas.height);
       camera.applyTransform(mainCtx);
       mainCtx.imageSmoothingEnabled = false;
@@ -614,9 +641,33 @@
       if (state.boundary !== 'cubenet') renderFaceToBuffer(0);
       for (const t of tiles) {
         if (state.boundary === 'cubenet') renderFaceToBuffer(t.face);
-        mainCtx.drawImage(offscreenCanvas, t.x, t.y, t.size, t.size);
-        mainCtx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
-        mainCtx.strokeRect(t.x + 0.5, t.y + 0.5, t.size - 1, t.size - 1);
+        const tw = t.w || t.size, th = t.h || t.size;
+        mainCtx.drawImage(offscreenCanvas, t.x, t.y, tw, th);
+        mainCtx.strokeStyle = tc.border;
+        mainCtx.strokeRect(t.x + 0.5, t.y + 0.5, tw - 1, th - 1);
+      }
+
+      // Draw expected density increment labels along top and bottom of Gradient Strip
+      if (state.mode === 'density' && state.densityMode === 'gradient' && tiles.length > 0 && state.boundary !== 'cubenet') {
+        const t = tiles[0];
+        const tw = t.w || t.size, th = t.h || t.size;
+        const marks = [0.9, 0.8, 0.7, 0.5927, 0.5, 0.4, 0.3, 0.2];
+        mainCtx.font = '10px Consolas, "Cascadia Code", monospace';
+        mainCtx.textAlign = 'center';
+        for (const p of marks) {
+          const frac = (0.92 - p) / 0.72;
+          const mx = t.x + frac * tw;
+          const isPc = Math.abs(p - 0.5927) < 0.001;
+          mainCtx.strokeStyle = isPc ? tc.accent : tc.border;
+          mainCtx.fillStyle = isPc ? tc.accent : tc.textMuted || '#96A8A0';
+          const label = isPc ? 'pc 0.59' : p.toFixed(1);
+          mainCtx.beginPath();
+          mainCtx.moveTo(mx, t.y - 4); mainCtx.lineTo(mx, t.y);
+          mainCtx.moveTo(mx, t.y + th); mainCtx.lineTo(mx, t.y + th + 4);
+          mainCtx.stroke();
+          mainCtx.fillText(label, mx, t.y - 7);
+          mainCtx.fillText(label, mx, t.y + th + 14);
+        }
       }
       mainCtx.restore();
     }
@@ -635,10 +686,11 @@
       const wPos = camera.screenToWorld(e.clientX, e.clientY);
       const px = wPos.x, py = wPos.y;
       for (const t of tileLayout.tiles) {
-        if (px >= t.x && px < t.x + t.size && py >= t.y && py < t.y + t.size) {
-          const W = state.gridSize;
-          const gx = Math.floor(((px - t.x) / t.size) * W) % W;
-          const gy = Math.floor(((py - t.y) / t.size) * W) % W;
+        const tw = t.w || t.size, th = t.h || t.size;
+        if (px >= t.x && px < t.x + tw && py >= t.y && py < t.y + th) {
+          const { W, H } = getDims();
+          const gx = Math.floor(((px - t.x) / tw) * W) % W;
+          const gy = Math.floor(((py - t.y) / th) * H) % H;
           const g = state.faces[t.face];
           const idx = gy * W + gx;
           if (state.mode === 'site') {
@@ -673,6 +725,8 @@
           document.getElementById('panel-site').classList.toggle('hidden', state.mode !== 'site');
           document.getElementById('panel-fire').classList.toggle('hidden', state.mode !== 'fire');
           document.getElementById('panel-density').classList.toggle('hidden', state.mode !== 'density');
+          syncOffscreenSize();
+          computeTileLayout();
           if (state.mode === 'site') generateSiteGrid();
           else if (state.mode === 'fire') initForestFire();
           else initDensityExperiment('center');
@@ -741,6 +795,7 @@
           });
           document.getElementById('row-cube-3d').classList.toggle('hidden', state.boundary !== 'cubenet');
           cube3d.setVisible(state.boundary === 'cubenet' && useCube3D);
+          syncOffscreenSize();
           computeTileLayout();
           if (state.mode === 'site') generateSiteGrid();
           else if (state.mode === 'fire') initForestFire();
