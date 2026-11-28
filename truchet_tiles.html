@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smith–Truchet Tiles // Emergent Toys</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./shared/theme.css" />
+  <script src="./shared/runtime.js"></script>
+</head>
+<body class="flex flex-col md:flex-row h-screen w-screen bg-[#07080b] text-slate-200 overflow-hidden">
+
+  <!-- Sidebar -->
+  <aside class="w-full md:w-[320px] md:min-w-[320px] md:max-w-[320px] h-[44vh] md:h-full bg-[#0d1017] border-b md:border-b-0 md:border-r border-[#1f2735] flex flex-col z-20 shrink-0">
+    <div class="px-3.5 py-2.5 border-b border-[#1f2735] flex items-center justify-between bg-[#0a0d13]">
+      <div class="flex items-center gap-2">
+        <a href="./index.html" class="px-2 py-1 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#263042] text-[10px] font-mono-code text-slate-300 transition">&larr; Hub</a>
+        <span class="text-xs font-bold tracking-wider uppercase text-slate-100">Truchet Lab</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="btn-theme" class="theme-btn">Theme: Chalk</button>
+        <span id="status-badge" class="px-2 py-0.5 text-[10px] font-mono-code uppercase tracking-wider rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/50">Static</span>
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-3.5 space-y-3.5">
+      <!-- Generator Controls -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Tiling Generator</span>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="btn-random" class="py-1.5 px-2 rounded bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 text-xs font-medium transition">Randomize</button>
+          <button id="btn-animate" class="py-1.5 px-2 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-slate-200 text-xs font-medium transition">Auto-Flip: Off</button>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-bias" class="text-slate-400">Orientation Bias (p)</label>
+            <span id="val-bias" class="font-mono-code text-cyan-300">50%</span>
+          </div>
+          <input id="slider-bias" type="range" min="0" max="100" step="1" value="50" class="w-full" />
+        </div>
+        <div class="space-y-1">
+          <label for="select-grid" class="block text-[11px] text-slate-400">Grid Size</label>
+          <select id="select-grid" class="w-full bg-[#0b0e14] border border-[#263042] rounded px-2 py-1.5 text-xs font-mono-code text-slate-200 focus:outline-none focus:border-cyan-400">
+            <option value="8">8 &times; 8</option>
+            <option value="12">12 &times; 12</option>
+            <option value="16">16 &times; 16</option>
+            <option value="20" selected>20 &times; 20</option>
+            <option value="28">28 &times; 28</option>
+            <option value="36">36 &times; 36</option>
+            <option value="48">48 &times; 48</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Visual Layers -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Zones &amp; Loops</span>
+        <label class="flex items-center justify-between cursor-pointer">
+          <span class="text-[11px] text-slate-300">2-Color Alternating Zones</span>
+          <input id="check-zones" type="checkbox" checked class="w-4 h-4 rounded accent-cyan-400 bg-[#0b0e14] border-[#263042]" />
+        </label>
+        <label class="flex items-center justify-between cursor-pointer">
+          <span class="text-[11px] text-slate-300">Trace Internal vs. External Loops</span>
+          <input id="check-loops" type="checkbox" checked class="w-4 h-4 rounded accent-amber-400 bg-[#0b0e14] border-[#263042]" />
+        </label>
+        <label class="flex items-center justify-between cursor-pointer">
+          <span class="text-[11px] text-slate-400">Highlight Longest Internal Loop</span>
+          <input id="check-longest" type="checkbox" checked class="w-4 h-4 rounded accent-emerald-400 bg-[#0b0e14] border-[#263042]" />
+        </label>
+        <label class="flex items-center justify-between cursor-pointer">
+          <span class="text-[11px] text-slate-400">Show Tile Grid</span>
+          <input id="check-grid" type="checkbox" class="w-4 h-4 rounded accent-cyan-400 bg-[#0b0e14] border-[#263042]" />
+        </label>
+
+        <div class="pt-1 border-t border-[#1f2735] space-y-1.5">
+          <span class="block text-[10px] uppercase tracking-wider text-slate-400">Loop Coloring</span>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button data-palette="binary" class="pal-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200">Internal vs Ext</button>
+            <button data-palette="unique" class="pal-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Unique Loops</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pattern Presets -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-1.5">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Patterns</span>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button data-pat="rng50" class="pat-btn py-1.5 px-2 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-[11px] text-slate-200 transition">RNG 50/50</button>
+          <button data-pat="bias75" class="pat-btn py-1.5 px-2 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-[11px] text-slate-200 transition">Rivers (75%)</button>
+          <button data-pat="all0" class="pat-btn py-1.5 px-2 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-[11px] text-slate-200 transition">All / Arcs</button>
+          <button data-pat="checker" class="pat-btn py-1.5 px-2 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-[11px] text-slate-200 transition">Circles Grid</button>
+        </div>
+      </section>
+
+      <!-- Legend & Math Note -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2 text-[11px] text-slate-400 leading-relaxed">
+        <div class="flex items-center justify-between font-mono-code text-[10px]">
+          <span class="text-cyan-300">&#9644; Internal Loop</span>
+          <span class="text-rose-300">&#9644; External Strand</span>
+          <span class="text-amber-300">&#9644; Longest</span>
+        </div>
+        <p>
+          Every tile splits into two corner wedges and a central band. Setting corner parity to <code class="font-mono-code text-cyan-300">(r + c + t) mod 2</code> guarantees global 2-colorability: zones never mix across any arc.
+        </p>
+      </section>
+    </div>
+  </aside>
+
+  <!-- Main Viewport -->
+  <main id="viewport-container" class="flex-1 h-[56vh] md:h-full relative bg-[#07080b] flex items-center justify-center overflow-hidden">
+    <canvas id="sim-canvas" class="block w-full h-full smooth-canvas"></canvas>
+
+    <div class="absolute top-3 right-3 flex flex-wrap items-center gap-2 pointer-events-none">
+      <div class="px-2.5 py-1 rounded bg-[#0d1017]/90 border border-[#1f2735] flex items-center gap-1.5">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400">Internal Loops</span>
+        <span id="badge-internal" class="text-xs font-mono-code text-cyan-300">0</span>
+      </div>
+      <div class="px-2.5 py-1 rounded bg-[#0d1017]/90 border border-[#1f2735] flex items-center gap-1.5">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400">External Strands</span>
+        <span id="badge-external" class="text-xs font-mono-code text-rose-300">0</span>
+      </div>
+      <div class="px-2.5 py-1 rounded bg-[#0d1017]/90 border border-[#1f2735] flex items-center gap-1.5">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400">Longest Loop</span>
+        <span id="badge-longest" class="text-xs font-mono-code text-amber-300">0 arcs</span>
+      </div>
+    </div>
+
+    <div class="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-[#0d1017]/85 border border-[#1f2735] text-[11px] text-slate-400 pointer-events-none whitespace-nowrap">
+      <span id="hint-text">Click any tile to rotate &bull; Hover to inspect a loop &bull; Scroll to zoom &bull; Right-drag to pan</span>
+    </div>
+  </main>
+
+  <script>
+    const { cyrb128, mulberry32, Theme, createCamera, createSafetyController } = window.ToysRuntime;
+
+    const state = {
+      gridSize: 20,
+      bias: 0.5,
+      tiles: null,
+      segToComp: null,
+      components: [],
+      internalCount: 0,
+      externalCount: 0,
+      longestLoopId: -1,
+      longestLoopLen: 0,
+      hoveredCompId: -1,
+      showZones: true,
+      showLoops: true,
+      highlightLongest: true,
+      showGrid: false,
+      loopPalette: 'binary', // 'binary' | 'unique'
+      running: false,
+      seedNonce: 1
+    };
+
+    const viewport = document.getElementById('viewport-container');
+    const canvas = document.getElementById('sim-canvas');
+    const ctx = canvas.getContext('2d');
+    const camera = createCamera(canvas, () => render());
+    let boardRect = { x: 0, y: 0, size: 100 };
+
+    // Sides: 0=N, 1=E, 2=S, 3=W
+    const DR = [-1, 0, 1, 0];
+    const DC = [0, 1, 0, -1];
+
+    function getOutSide(t, inSide) {
+      // t=0: N(0)<->W(3), E(1)<->S(2)  => 3 - inSide
+      // t=1: N(0)<->E(1), S(2)<->W(3)  => inSide ^ 1
+      return t === 0 ? (3 - inSide) : (inSide ^ 1);
+    }
+
+    function getSegLocalIndex(t, side) {
+      // t=0: seg 0 = (N,W), seg 1 = (S,E)
+      // t=1: seg 0 = (N,E), seg 1 = (S,W)
+      if (t === 0) return (side === 0 || side === 3) ? 0 : 1;
+      return (side === 0 || side === 1) ? 0 : 1;
+    }
+
+    function analyzeLoops() {
+      const W = state.gridSize;
+      const totalSegs = W * W * 2;
+      const segToComp = new Int32Array(totalSegs).fill(-1);
+      const components = [];
+      let internalCount = 0;
+      let externalCount = 0;
+      let longestLoopId = -1;
+      let longestLoopLen = 0;
+
+      function traceFrom(startR, startC, startInSide, closedExpected) {
+        const compId = components.length;
+        let r = startR, c = startC, inSide = startInSide;
+        let length = 0;
+        let closed = false;
+
+        while (true) {
+          const idx = r * W + c;
+          const t = state.tiles[idx];
+          const s = getSegLocalIndex(t, inSide);
+          const segId = idx * 2 + s;
+
+          if (segToComp[segId] !== -1) {
+            if (segToComp[segId] === compId) closed = true;
+            break;
+          }
+
+          segToComp[segId] = compId;
+          length++;
+
+          const outSide = getOutSide(t, inSide);
+          const nr = r + DR[outSide];
+          const nc = c + DC[outSide];
+          if (nr < 0 || nr >= W || nc < 0 || nc >= W) {
+            closed = false;
+            break;
+          }
+          r = nr;
+          c = nc;
+          inSide = (outSide + 2) & 3;
+        }
+
+        const hue = (compId * 137.508) % 360;
+        components.push({ id: compId, closed, length, hue });
+        if (closed) {
+          internalCount++;
+          if (length > longestLoopLen) {
+            longestLoopLen = length;
+            longestLoopId = compId;
+          }
+        } else {
+          externalCount++;
+        }
+      }
+
+      // 1. Trace all External Strands starting from every outer boundary edge
+      for (let i = 0; i < W; i++) {
+        // Top edge (r=0, inSide=0=N)
+        if (segToComp[(0 * W + i) * 2 + getSegLocalIndex(state.tiles[i], 0)] === -1) {
+          traceFrom(0, i, 0, false);
+        }
+        // Bottom edge (r=W-1, inSide=2=S)
+        const bIdx = (W - 1) * W + i;
+        if (segToComp[bIdx * 2 + getSegLocalIndex(state.tiles[bIdx], 2)] === -1) {
+          traceFrom(W - 1, i, 2, false);
+        }
+        // Left edge (c=0, inSide=3=W)
+        const lIdx = i * W;
+        if (segToComp[lIdx * 2 + getSegLocalIndex(state.tiles[lIdx], 3)] === -1) {
+          traceFrom(i, 0, 3, false);
+        }
+        // Right edge (c=W-1, inSide=1=E)
+        const rIdx = i * W + (W - 1);
+        if (segToComp[rIdx * 2 + getSegLocalIndex(state.tiles[rIdx], 1)] === -1) {
+          traceFrom(i, W - 1, 1, false);
+        }
+      }
+
+      // 2. Every remaining unvisited arc belongs to an Internal Closed Loop
+      for (let segId = 0; segId < totalSegs; segId++) {
+        if (segToComp[segId] !== -1) continue;
+        const idx = segId >> 1;
+        const s = segId & 1;
+        const r = (idx / W) | 0;
+        const c = idx % W;
+        const t = state.tiles[idx];
+        const inSide = t === 0 ? (s === 0 ? 0 : 2) : (s === 0 ? 0 : 2);
+        traceFrom(r, c, inSide, true);
+      }
+
+      state.segToComp = segToComp;
+      state.components = components;
+      state.internalCount = internalCount;
+      state.externalCount = externalCount;
+      state.longestLoopId = longestLoopId;
+      state.longestLoopLen = longestLoopLen;
+
+      document.getElementById('badge-internal').textContent = `${internalCount}`;
+      document.getElementById('badge-external').textContent = `${externalCount}`;
+      document.getElementById('badge-longest').textContent = longestLoopLen > 0 ? `${longestLoopLen} arcs` : 'None';
+    }
+
+    function generateGrid(pattern = 'rng') {
+      const W = state.gridSize;
+      state.tiles = new Uint8Array(W * W);
+      state.seedNonce++;
+      const rng = mulberry32(cyrb128(`TRUCHET-${state.seedNonce}-${W}`)[0]);
+
+      for (let r = 0; r < W; r++) {
+        for (let c = 0; c < W; c++) {
+          const idx = r * W + c;
+          if (pattern === 'all0') state.tiles[idx] = 0;
+          else if (pattern === 'checker') state.tiles[idx] = (r + c) & 1;
+          else state.tiles[idx] = rng() < state.bias ? 1 : 0;
+        }
+      }
+      state.hoveredCompId = -1;
+      analyzeLoops();
+      render();
+    }
+
+    function drawQuarterArc(x, y, s, corner) {
+      // corner: 'TL', 'BR', 'TR', 'BL'
+      const r = s * 0.5;
+      ctx.beginPath();
+      if (corner === 'TL') ctx.arc(x, y, r, 0, Math.PI * 0.5);
+      else if (corner === 'BR') ctx.arc(x + s, y + s, r, Math.PI, Math.PI * 1.5);
+      else if (corner === 'TR') ctx.arc(x + s, y, r, Math.PI * 0.5, Math.PI);
+      else ctx.arc(x, y + s, r, Math.PI * 1.5, Math.PI * 2);
+    }
+
+    function drawCornerWedge(x, y, s, corner) {
+      const r = s * 0.5;
+      ctx.beginPath();
+      if (corner === 'TL') {
+        ctx.moveTo(x, y);
+        ctx.arc(x, y, r, 0, Math.PI * 0.5);
+      } else if (corner === 'BR') {
+        ctx.moveTo(x + s, y + s);
+        ctx.arc(x + s, y + s, r, Math.PI, Math.PI * 1.5);
+      } else if (corner === 'TR') {
+        ctx.moveTo(x + s, y);
+        ctx.arc(x + s, y, r, Math.PI * 0.5, Math.PI);
+      } else {
+        ctx.moveTo(x, y + s);
+        ctx.arc(x, y + s, r, Math.PI * 1.5, Math.PI * 2);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function render() {
+      const rect = viewport.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const vw = Math.max(200, Math.floor(rect.width));
+      const vh = Math.max(200, Math.floor(rect.height));
+      if (canvas.width !== Math.floor(vw * dpr) || canvas.height !== Math.floor(vh * dpr)) {
+        canvas.width = Math.floor(vw * dpr);
+        canvas.height = Math.floor(vh * dpr);
+      }
+
+      const tc = Theme.colors();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.fillStyle = tc.bgMain;
+      ctx.fillRect(0, 0, vw, vh);
+
+      const pad = 34;
+      const size = Math.max(100, Math.min(vw - pad * 2, vh - pad * 2));
+      boardRect = { x: -size * 0.5, y: -size * 0.5, size };
+
+      // Apply camera in CSS-pixel coordinates
+      ctx.translate(vw * 0.5, vh * 0.5);
+      ctx.scale(camera.zoom, camera.zoom);
+      ctx.translate(-camera.x, -camera.y);
+
+      const W = state.gridSize;
+      const s = size / W;
+      const x0 = boardRect.x;
+      const y0 = boardRect.y;
+
+      // Zone colors (high contrast yet easy on the eyes under loop strokes)
+      const zoneColorA = tc.bgPanel;
+      const zoneColorB = tc.border;
+
+      // 1. Draw 2-Color Alternating Zones
+      if (state.showZones) {
+        for (let r = 0; r < W; r++) {
+          const ty = y0 + r * s;
+          for (let c = 0; c < W; c++) {
+            const tx = x0 + c * s;
+            const t = state.tiles[r * W + c];
+            const cornerParity = (r + c + t) & 1;
+            const cornerCol = cornerParity === 0 ? zoneColorA : zoneColorB;
+            const bandCol = cornerParity === 0 ? zoneColorB : zoneColorA;
+
+            // Fill tile with central band color (tiny +0.4px bleed removes subpixel seams)
+            ctx.fillStyle = bandCol;
+            ctx.fillRect(tx - 0.2, ty - 0.2, s + 0.4, s + 0.4);
+
+            // Overdraw the two opposite corner wedges with corner color
+            ctx.fillStyle = cornerCol;
+            if (t === 0) {
+              drawCornerWedge(tx, ty, s, 'TL');
+              drawCornerWedge(tx, ty, s, 'BR');
+            } else {
+              drawCornerWedge(tx, ty, s, 'TR');
+              drawCornerWedge(tx, ty, s, 'BL');
+            }
+          }
+        }
+      } else {
+        ctx.fillStyle = tc.bgPanel;
+        ctx.fillRect(x0, y0, size, size);
+      }
+
+      // 2. Optional Tile Grid Lines
+      if (state.showGrid) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+        ctx.lineWidth = Math.max(0.5, 0.8 / camera.zoom);
+        ctx.beginPath();
+        for (let i = 1; i < W; i++) {
+          ctx.moveTo(x0 + i * s, y0);
+          ctx.lineTo(x0 + i * s, y0 + size);
+          ctx.moveTo(x0, y0 + i * s);
+          ctx.lineTo(x0 + size, y0 + i * s);
+        }
+        ctx.stroke();
+      }
+
+      // 3. Draw Quarter-Circle Arcs (classified as Internal Loop vs External Strand)
+      const baseLw = Math.max(1.4, Math.min(5.5, s * 0.14));
+      ctx.lineCap = 'round';
+
+      for (let r = 0; r < W; r++) {
+        const ty = y0 + r * s;
+        for (let c = 0; c < W; c++) {
+          const tx = x0 + c * s;
+          const idx = r * W + c;
+          const t = state.tiles[idx];
+          const corners = t === 0 ? ['TL', 'BR'] : ['TR', 'BL'];
+
+          for (let seg = 0; seg < 2; seg++) {
+            const compId = state.segToComp[idx * 2 + seg];
+            const comp = state.components[compId];
+            const isHovered = compId === state.hoveredCompId;
+            const isLongest = state.highlightLongest && compId === state.longestLoopId;
+
+            if (!state.showLoops && !isHovered) {
+              // Subtle boundary stroke separating 2-color zones
+              ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+              ctx.lineWidth = Math.max(0.8, baseLw * 0.45);
+            } else if (isHovered) {
+              ctx.strokeStyle = '#FFFFFF';
+              ctx.lineWidth = baseLw * 1.9;
+            } else if (isLongest) {
+              ctx.strokeStyle = tc.warm;
+              ctx.lineWidth = baseLw * 1.55;
+            } else if (comp.closed) {
+              ctx.strokeStyle = state.loopPalette === 'unique'
+                ? `hsl(${comp.hue.toFixed(0)}, 82%, 62%)`
+                : tc.accent;
+              ctx.lineWidth = baseLw * 1.15;
+            } else {
+              ctx.strokeStyle = state.loopPalette === 'unique'
+                ? 'rgba(148, 163, 184, 0.55)'
+                : tc.hot;
+              ctx.lineWidth = baseLw * 0.85;
+            }
+
+            drawQuarterArc(tx, ty, s, corners[seg]);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Outer border
+      ctx.strokeStyle = tc.border;
+      ctx.lineWidth = 1.6 / camera.zoom;
+      ctx.strokeRect(x0, y0, size, size);
+
+      ctx.restore();
+    }
+
+    function pickTileAndSeg(clientX, clientY) {
+      const world = camera.screenToWorld(clientX, clientY);
+      const u = ((world.x - boardRect.x) / boardRect.size) * state.gridSize;
+      const v = ((world.y - boardRect.y) / boardRect.size) * state.gridSize;
+      const c = Math.floor(u);
+      const r = Math.floor(v);
+      if (r < 0 || r >= state.gridSize || c < 0 || c >= state.gridSize) return null;
+
+      const lx = u - c;
+      const ly = v - r;
+      const idx = r * state.gridSize + c;
+      const t = state.tiles[idx];
+
+      // Determine closer quarter-circle arc inside tile
+      let d0, d1;
+      if (t === 0) {
+        d0 = Math.abs(Math.hypot(lx, ly) - 0.5);
+        d1 = Math.abs(Math.hypot(1 - lx, 1 - ly) - 0.5);
+      } else {
+        d0 = Math.abs(Math.hypot(1 - lx, ly) - 0.5);
+        d1 = Math.abs(Math.hypot(lx, 1 - ly) - 0.5);
+      }
+      const seg = d0 <= d1 ? 0 : 1;
+      return { r, c, idx, seg, compId: state.segToComp[idx * 2 + seg] };
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || e.altKey) return;
+      const hit = pickTileAndSeg(e.clientX, e.clientY);
+      if (!hit) return;
+      state.tiles[hit.idx] ^= 1;
+      analyzeLoops();
+      const updated = pickTileAndSeg(e.clientX, e.clientY);
+      state.hoveredCompId = updated ? updated.compId : -1;
+      updateHoverHint();
+      render();
+    });
+
+    function updateHoverHint() {
+      const hint = document.getElementById('hint-text');
+      if (state.hoveredCompId === -1 || !state.components[state.hoveredCompId]) {
+        hint.textContent = 'Click any tile to rotate • Hover to inspect a loop • Scroll to zoom • Right-drag to pan';
+        return;
+      }
+      const comp = state.components[state.hoveredCompId];
+      const kind = comp.closed ? 'Internal Closed Loop' : 'External Open Strand';
+      const longestTag = comp.id === state.longestLoopId ? ' (Longest!)' : '';
+      hint.textContent = `${kind} — ${comp.length} arcs${longestTag} • Click tile to splice/split`;
+    }
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (camera.isPanning) return;
+      const hit = pickTileAndSeg(e.clientX, e.clientY);
+      const nextComp = hit ? hit.compId : -1;
+      if (nextComp !== state.hoveredCompId) {
+        state.hoveredCompId = nextComp;
+        updateHoverHint();
+        render();
+      }
+    });
+
+    canvas.addEventListener('pointerleave', () => {
+      if (state.hoveredCompId !== -1) {
+        state.hoveredCompId = -1;
+        updateHoverHint();
+        render();
+      }
+    });
+
+    // Wire UI
+    const btnTheme = document.getElementById('btn-theme');
+    Theme.initButton(btnTheme);
+    btnTheme.addEventListener('click', render);
+
+    document.getElementById('btn-random').addEventListener('click', () => generateGrid('rng'));
+
+    function syncAnimUI() {
+      const btn = document.getElementById('btn-animate');
+      const badge = document.getElementById('status-badge');
+      btn.textContent = state.running ? 'Auto-Flip: On' : 'Auto-Flip: Off';
+      btn.className = state.running
+        ? 'py-1.5 px-2 rounded bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-xs font-medium transition'
+        : 'py-1.5 px-2 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-slate-200 text-xs font-medium transition';
+      badge.textContent = state.running ? 'Active' : 'Static';
+    }
+
+    document.getElementById('btn-animate').addEventListener('click', () => {
+      state.running = !state.running;
+      syncAnimUI();
+    });
+
+    document.getElementById('slider-bias').addEventListener('input', (e) => {
+      const pct = parseInt(e.target.value, 10);
+      state.bias = pct / 100;
+      document.getElementById('val-bias').textContent = `${pct}%`;
+      generateGrid('rng');
+    });
+
+    document.getElementById('select-grid').addEventListener('change', (e) => {
+      state.gridSize = parseInt(e.target.value, 10);
+      generateGrid('rng');
+      camera.reset(0, 0, 1);
+    });
+
+    document.getElementById('check-zones').addEventListener('change', (e) => { state.showZones = e.target.checked; render(); });
+    document.getElementById('check-loops').addEventListener('change', (e) => { state.showLoops = e.target.checked; render(); });
+    document.getElementById('check-longest').addEventListener('change', (e) => { state.highlightLongest = e.target.checked; render(); });
+    document.getElementById('check-grid').addEventListener('change', (e) => { state.showGrid = e.target.checked; render(); });
+
+    document.querySelectorAll('.pal-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.loopPalette = btn.dataset.palette;
+        document.querySelectorAll('.pal-btn').forEach((b) => {
+          const on = b.dataset.palette === state.loopPalette;
+          b.className = on
+            ? 'pal-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200'
+            : 'pal-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500';
+        });
+        render();
+      });
+    });
+
+    document.querySelectorAll('.pat-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = btn.dataset.pat;
+        if (p === 'rng50') {
+          state.bias = 0.5;
+          document.getElementById('slider-bias').value = 50;
+          document.getElementById('val-bias').textContent = '50%';
+          generateGrid('rng');
+        } else if (p === 'bias75') {
+          state.bias = 0.75;
+          document.getElementById('slider-bias').value = 75;
+          document.getElementById('val-bias').textContent = '75%';
+          generateGrid('rng');
+        } else {
+          generateGrid(p);
+        }
+      });
+    });
+
+    const safety = createSafetyController({
+      maxStepMs: 10.5,
+      getRunning: () => state.running,
+      setRunning: (v) => { state.running = v; syncAnimUI(); }
+    });
+
+    window.addEventListener('resize', render);
+
+    let lastTime = performance.now();
+    let accum = 0;
+
+    function loop(now) {
+      const dt = Math.min(0.1, (now - lastTime) / 1000);
+      lastTime = now;
+      if (state.running) {
+        accum += dt * 4;
+        if (accum >= 1) {
+          accum -= 1;
+          const t0 = performance.now();
+          const idx = Math.floor(Math.random() * state.gridSize * state.gridSize);
+          state.tiles[idx] ^= 1;
+          analyzeLoops();
+          render();
+          safety.recordFrameCost(performance.now() - t0);
+        }
+      }
+      requestAnimationFrame(loop);
+    }
+
+    generateGrid('rng');
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

@@ -41,6 +41,7 @@
         <button data-cat="discrete" class="filter-btn px-3 py-1.5 rounded-md text-xs font-medium border bg-[#121620] border-[#1f2735] text-slate-300 hover:border-slate-500 transition">Discrete / Grid</button>
         <button data-cat="continuous" class="filter-btn px-3 py-1.5 rounded-md text-xs font-medium border bg-[#121620] border-[#1f2735] text-slate-300 hover:border-slate-500 transition">Continuous Fields</button>
         <button data-cat="particle" class="filter-btn px-3 py-1.5 rounded-md text-xs font-medium border bg-[#121620] border-[#1f2735] text-slate-300 hover:border-slate-500 transition">Particles &amp; Swarms</button>
+        <button data-cat="stochastic" class="filter-btn px-3 py-1.5 rounded-md text-xs font-medium border bg-[#121620] border-[#1f2735] text-slate-300 hover:border-slate-500 transition">Probability &amp; Stats</button>
       </div>
       <input id="search-input" type="text" placeholder="Filter toys..." class="w-full sm:w-60 bg-[#0d1017] border border-[#263042] rounded-md px-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
     </section>
@@ -111,6 +112,46 @@
           category: 'discrete',
           accent: 'rose',
           badges: ['Union-Find', 'pc = 0.5927', 'Forest Fire', 'Cube Net']
+        },
+        {
+          id: 'schelling-segregation',
+          title: 'Schelling Segregation',
+          subtitle: 'Emergent Neighborhood Sorting',
+          description: 'Colored communities and scattered gaps where agents with fewer than n/8 matching neighbors relocate until the board settles into segregated clusters.',
+          path: './schelling.html',
+          category: 'discrete',
+          accent: 'amber',
+          badges: ['n/8 Tolerance', '2–4 Groups', 'Settling Curve', 'Paint Brush']
+        },
+        {
+          id: 'polya-urn',
+          title: "Pólya's Urn",
+          subtitle: 'Rich-Get-Richer Coin Flips',
+          description: 'Self-reinforcing Green/White urn where winning flips grow the pile—watch individual ratios lock in as step weight decays while many trials reveal Uniform & Beta distributions.',
+          path: './polya_urn.html',
+          category: 'stochastic',
+          accent: 'emerald',
+          badges: ['Uniform(0,1)', 'Beta PDF', 'Step-Weight Δ', '+1,000 Burst']
+        },
+        {
+          id: 'truchet-tiles',
+          title: 'Smith–Truchet Tiles',
+          subtitle: 'Loops & 2-Color Zones',
+          description: 'Randomized quarter-circle arc tilings with exact internal closed loop vs. external strand tracing and non-mixing 2-color alternating zone fills.',
+          path: './truchet_tiles.html',
+          category: 'discrete',
+          accent: 'violet',
+          badges: ['2-Color Zones', 'Loop Tracer', 'Click to Flip', 'Longest Loop']
+        },
+        {
+          id: 'branching-coins',
+          title: 'Branching Coins',
+          subtitle: 'Galton–Watson Parallel Growth',
+          description: 'Every coin flips independently each round and duplicates on Heads—watch early luck lock in exponentially across 2–5 colors and a 3-color Ternary Triangle.',
+          path: './branching_coins.html',
+          category: 'stochastic',
+          accent: 'sky',
+          badges: ['2–5 Colors', 'Ternary Triangle', 'Yule Limit', 'Var(M)']
         }
       ]
     };
@@ -120,7 +161,8 @@
       emerald: 'bg-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.8)]',
       amber: 'bg-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.8)]',
       sky: 'bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.8)]',
-      rose: 'bg-rose-400 shadow-[0_0_8px_rgba(244,63,94,0.8)]'
+      rose: 'bg-rose-400 shadow-[0_0_8px_rgba(244,63,94,0.8)]',
+      violet: 'bg-violet-400 shadow-[0_0_8px_rgba(167,139,250,0.8)]'
     };
 
     let toys = [];

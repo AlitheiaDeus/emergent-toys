@@ -51,6 +51,46 @@
       "category": "discrete",
       "accent": "rose",
       "badges": ["Union-Find", "pc = 0.5927", "Forest Fire", "Cube Net"]
+    },
+    {
+      "id": "schelling-segregation",
+      "title": "Schelling Segregation",
+      "subtitle": "Emergent Neighborhood Sorting",
+      "description": "Colored communities and scattered gaps where agents with fewer than n/8 matching neighbors relocate until the board settles into segregated clusters.",
+      "path": "./schelling.html",
+      "category": "discrete",
+      "accent": "amber",
+      "badges": ["n/8 Tolerance", "2–4 Groups", "Settling Curve", "Paint Brush"]
+    },
+    {
+      "id": "polya-urn",
+      "title": "Pólya's Urn",
+      "subtitle": "Rich-Get-Richer Coin Flips",
+      "description": "Self-reinforcing Green/White urn where winning flips grow the pile—watch individual ratios lock in as step weight decays while many trials reveal Uniform & Beta distributions.",
+      "path": "./polya_urn.html",
+      "category": "stochastic",
+      "accent": "emerald",
+      "badges": ["Uniform(0,1)", "Beta PDF", "Step-Weight Δ", "+1,000 Burst"]
+    },
+    {
+      "id": "truchet-tiles",
+      "title": "Smith–Truchet Tiles",
+      "subtitle": "Loops & 2-Color Zones",
+      "description": "Randomized quarter-circle arc tilings with exact internal closed loop vs. external strand tracing and non-mixing 2-color alternating zone fills.",
+      "path": "./truchet_tiles.html",
+      "category": "discrete",
+      "accent": "violet",
+      "badges": ["2-Color Zones", "Loop Tracer", "Click to Flip", "Longest Loop"]
+    },
+    {
+      "id": "branching-coins",
+      "title": "Branching Coins",
+      "subtitle": "Galton–Watson Parallel Growth",
+      "description": "Every coin flips independently each round and duplicates on Heads—watch early luck lock in exponentially across 2–5 colors and a 3-color Ternary Triangle.",
+      "path": "./branching_coins.html",
+      "category": "stochastic",
+      "accent": "sky",
+      "badges": ["2–5 Colors", "Ternary Triangle", "Yule Limit", "Var(M)"]
     }
   ]
 }

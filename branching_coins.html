@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Branching Coins // Emergent Toys</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./shared/theme.css" />
+  <script src="./shared/runtime.js"></script>
+</head>
+<body class="flex flex-col md:flex-row h-screen w-screen bg-[#07080b] text-slate-200 overflow-hidden">
+
+  <!-- Sidebar -->
+  <aside class="w-full md:w-[320px] md:min-w-[320px] md:max-w-[320px] h-[44vh] md:h-full bg-[#0d1017] border-b md:border-b-0 md:border-r border-[#1f2735] flex flex-col z-20 shrink-0">
+    <div class="px-3.5 py-2.5 border-b border-[#1f2735] flex items-center justify-between bg-[#0a0d13]">
+      <div class="flex items-center gap-2">
+        <a href="./index.html" class="px-2 py-1 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#263042] text-[10px] font-mono-code text-slate-300 transition">&larr; Hub</a>
+        <span class="text-xs font-bold tracking-wider uppercase text-slate-100">Branching Coins</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="btn-theme" class="theme-btn">Theme: Chalk</button>
+        <span id="status-badge" class="px-2 py-0.5 text-[10px] font-mono-code uppercase tracking-wider rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Active</span>
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-3.5 space-y-3.5">
+      <!-- Playback Controls -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Run Controls</span>
+          <span id="trial-counter" class="text-[11px] font-mono-code text-cyan-300">0 trials</span>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="btn-play" class="py-1.5 px-2 rounded bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 text-xs font-medium transition">Pause</button>
+          <button id="btn-step" class="py-1.5 px-2 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-slate-200 text-xs font-medium transition">Step Round</button>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button id="btn-trial1" class="py-1.5 px-1 rounded bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 text-[11px] font-medium transition">+1 Trial</button>
+          <button id="btn-trial100" class="py-1.5 px-1 rounded bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 text-[11px] font-medium transition">+100</button>
+          <button id="btn-trial1000" class="py-1.5 px-1 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-[11px] font-medium transition">+1,000</button>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-speed" class="text-slate-400">Live Speed</label>
+            <span id="val-speed" class="font-mono-code text-cyan-300">8 rounds/s</span>
+          </div>
+          <input id="slider-speed" type="range" min="1" max="8" step="1" value="3" class="w-full" />
+        </div>
+        <button id="btn-reset" class="w-full py-1.5 px-2 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-slate-300 text-xs font-medium transition">Reset All Trials</button>
+      </section>
+
+      <!-- Process Parameters -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-3">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Branching Rules</span>
+        <div class="space-y-1">
+          <span class="block text-[10px] text-slate-400">Number of Colors</span>
+          <div class="grid grid-cols-4 gap-1">
+            <button data-colors="2" class="col-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200">2 Col</button>
+            <button data-colors="3" class="col-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">3 (Tri)</button>
+            <button data-colors="4" class="col-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">4 Col</button>
+            <button data-colors="5" class="col-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">5 Col</button>
+          </div>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-prob" class="text-slate-400">Heads Probability (p)</label>
+            <span id="val-prob" class="font-mono-code text-amber-300">50%</span>
+          </div>
+          <input id="slider-prob" type="range" min="5" max="95" step="5" value="50" class="w-full" />
+        </div>
+        <label class="flex items-center justify-between cursor-pointer pt-1 border-t border-[#1f2735]">
+          <span class="text-[11px] text-slate-300">Auto-Stop on Convergence</span>
+          <input id="check-autostop" type="checkbox" checked class="w-4 h-4 rounded accent-emerald-400 bg-[#0b0e14] border-[#263042]" />
+        </label>
+        <div id="row-tol" class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-tol" class="text-slate-400">Tolerance (&epsilon;)</label>
+            <span id="val-tol" class="font-mono-code text-emerald-300">0.20%</span>
+          </div>
+          <input id="slider-tol" type="range" min="0" max="4" step="1" value="2" class="w-full" />
+        </div>
+        <div id="row-rounds" class="space-y-1 hidden">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-rounds" class="text-slate-400">Fixed Rounds / Trial</label>
+            <span id="val-rounds" class="font-mono-code text-cyan-300">40</span>
+          </div>
+          <input id="slider-rounds" type="range" min="10" max="400" step="10" value="40" class="w-full" />
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-start" class="text-slate-400">Start Coins / Color</label>
+            <span id="val-start" class="font-mono-code text-emerald-300">1</span>
+          </div>
+          <input id="slider-start" type="range" min="1" max="5" step="1" value="1" class="w-full" />
+        </div>
+        <label class="flex items-center justify-between cursor-pointer pt-1 border-t border-[#1f2735]">
+          <span class="text-[11px] text-slate-400">Single-Trial Focus</span>
+          <input id="check-focus" type="checkbox" class="w-4 h-4 rounded accent-cyan-400 bg-[#0b0e14] border-[#263042]" />
+        </label>
+      </section>
+
+      <!-- Presets -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-1.5">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Presets</span>
+        <button data-preset="fair2" class="preset-btn w-full text-left py-1.5 px-2 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-[11px] text-slate-200 transition">Fair Coin (2 Col, p=50%) &rarr; Wide Dome</button>
+        <button data-preset="yule2" class="preset-btn w-full text-left py-1.5 px-2 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-[11px] text-slate-200 transition">Yule / P&oacute;lya Limit (2 Col, p=5%) &rarr; Flat</button>
+        <button data-preset="tight2" class="preset-btn w-full text-left py-1.5 px-2 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-[11px] text-slate-200 transition">Near-Certain (2 Col, p=95%) &rarr; 50/50</button>
+        <button data-preset="tri50" class="preset-btn w-full text-left py-1.5 px-2 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-[11px] text-slate-200 transition">3-Color Triangle (p=50%) &rarr; Wide Cloud</button>
+        <button data-preset="tri5" class="preset-btn w-full text-left py-1.5 px-2 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-[11px] text-slate-200 transition">3-Color Yule (p=5%) &rarr; Full Simplex</button>
+      </section>
+    </div>
+  </aside>
+
+  <!-- Main Viewport -->
+  <main id="viewport-container" class="flex-1 h-[56vh] md:h-full relative bg-[#07080b] overflow-hidden">
+    <canvas id="sim-canvas" class="block w-full h-full smooth-canvas"></canvas>
+
+    <div class="absolute top-3 right-3 flex flex-wrap items-center gap-2 pointer-events-none">
+      <div class="px-2.5 py-1 rounded bg-[#0d1017]/90 border border-[#1f2735] flex items-center gap-1.5">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400">Var(M)</span>
+        <span id="badge-varm" class="text-xs font-mono-code text-amber-300">0.333</span>
+      </div>
+      <div class="px-2.5 py-1 rounded bg-[#0d1017]/90 border border-[#1f2735] flex items-center gap-1.5">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400">Avg Rounds</span>
+        <span id="badge-rounds" class="text-xs font-mono-code text-emerald-300">--</span>
+      </div>
+      <div class="px-2.5 py-1 rounded bg-[#0d1017]/90 border border-[#1f2735] flex items-center gap-1.5">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400">Winner Avg</span>
+        <span id="badge-winner" class="text-xs font-mono-code text-cyan-300">--</span>
+      </div>
+    </div>
+
+    <div class="absolute bottom-3 left-1/2 -translate-x-1/2 max-w-[92%] truncate px-3 py-1 rounded-full bg-[#0d1017]/85 border border-[#1f2735] text-[11px] text-slate-400 pointer-events-none">
+      Every Heads duplicates its coin &bull; Early luck locks in exponentially &bull; Drag p toward 5% to recover P&oacute;lya's Uniform
+    </div>
+  </main>
+
+  <script>
+    const { Theme, createSafetyController } = window.ToysRuntime;
+
+    const COLORS = [
+      { name: 'Green', hex: '#10B981' },
+      { name: 'White', hex: '#E2E8F0' },
+      { name: 'Amber', hex: '#F59E0B' },
+      { name: 'Rose',  hex: '#F43F5E' },
+      { name: 'Violet', hex: '#A78BFA' }
+    ];
+
+    const SPEED_LEVELS = [
+      { label: '2 rounds/s', roundsPerSec: 2, trialsPerFrame: 0 },
+      { label: '4 rounds/s', roundsPerSec: 4, trialsPerFrame: 0 },
+      { label: '8 rounds/s', roundsPerSec: 8, trialsPerFrame: 0 },
+      { label: '20 rounds/s', roundsPerSec: 20, trialsPerFrame: 0 },
+      { label: '50 rounds/s', roundsPerSec: 50, trialsPerFrame: 0 },
+      { label: '1 trial/frame', roundsPerSec: 0, trialsPerFrame: 1 },
+      { label: '8 trials/frame', roundsPerSec: 0, trialsPerFrame: 8 },
+      { label: '35 trials/frame', roundsPerSec: 0, trialsPerFrame: 35 }
+    ];
+
+    const NUM_BINS = 25;
+    const MAX_PAST_TRACES = 90;
+    const MAX_SIMPLEX_DOTS = 2500;
+    const MAX_AUTO_ROUNDS = 600;
+    const TOL_LEVELS = [
+      { val: 0.0005, label: '0.05%' },
+      { val: 0.001,  label: '0.10%' },
+      { val: 0.002,  label: '0.20%' },
+      { val: 0.005,  label: '0.50%' },
+      { val: 0.01,   label: '1.00%' }
+    ];
+
+    const state = {
+      numColors: 2,
+      prob: 0.5,
+      rounds: 40,
+      autoStop: true,
+      tolIdx: 2, // 0.20%
+      startCoins: 1,
+      speedIdx: 2,
+      running: true,
+      singleFocus: false,
+
+      // Active spotlight trial
+      curRound: 0,
+      curDone: false,
+      curCounts: [],
+      curExpOffset: 0, // power-of-10 rescaling offset to prevent float64 overflow
+      curShares: [], // [color][round]
+
+      // Multi-trial aggregates
+      completedTrials: 0,
+      sumRounds: 0,
+      bins2: new Uint32Array(NUM_BINS), // White share for 2-color histogram
+      sumWhite2: 0,
+      sumWhite2Sq: 0,
+      sumMaxShare: 0,
+      rankSums: [0, 0, 0, 0, 0],
+      pastTraces2: [],  // Float32Array (white share trajectory)
+      simplexDots: []   // [s0, s1, s2] for 3-color triangle
+    };
+
+    const viewport = document.getElementById('viewport-container');
+    const canvas = document.getElementById('sim-canvas');
+    const ctx = canvas.getContext('2d');
+
+    function randNormal() {
+      let u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+    }
+
+    function sampleBinomial(n, p) {
+      if (n <= 0) return 0;
+      if (n <= 64) {
+        let heads = 0;
+        for (let i = 0; i < n; i++) {
+          if (Math.random() < p) heads++;
+        }
+        return heads;
+      }
+      const mean = n * p;
+      const sd = Math.sqrt(n * p * (1 - p));
+      const val = Math.round(mean + sd * randNormal());
+      return Math.max(0, Math.min(n, val));
+    }
+
+    function formatCount(n, expOffset = 0) {
+      if (expOffset > 0 || n >= 1e12) {
+        const log10 = (n > 0 ? Math.log10(n) : 0) + expOffset;
+        const exp = Math.floor(log10);
+        const mant = Math.pow(10, log10 - exp);
+        return `${mant.toFixed(1)}e${exp}`;
+      }
+      if (n >= 1e9) return (n / 1e9).toFixed(1) + 'B';
+      if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+      if (n >= 1e4) return (n / 1e3).toFixed(1) + 'k';
+      return Math.round(n).toLocaleString();
+    }
+
+    function estimateRemainingError(counts, expOffset, p) {
+      if (expOffset > 0) return 0;
+      let minC = Infinity;
+      for (let k = 0; k < counts.length; k++) {
+        if (counts[k] < minC) minC = counts[k];
+      }
+      if (minC <= 0) return 1;
+      return Math.sqrt((1 - p) / (minC * (1 + p)));
+    }
+
+    function isTrialDone(counts, expOffset, p, round) {
+      if (!state.autoStop) return round >= state.rounds;
+      if (round >= MAX_AUTO_ROUNDS) return true;
+      if (round < 6) return false;
+      return estimateRemainingError(counts, expOffset, p) < TOL_LEVELS[state.tolIdx].val;
+    }
+
+    function initSpotlightTrial() {
+      const K = state.numColors;
+      const cap = state.autoStop ? MAX_AUTO_ROUNDS : state.rounds;
+      state.curRound = 0;
+      state.curDone = false;
+      state.curCounts = new Array(K).fill(state.startCoins);
+      state.curExpOffset = 0;
+      state.curShares = Array.from({ length: K }, () => new Float32Array(cap + 1));
+      for (let k = 0; k < K; k++) {
+        state.curShares[k][0] = 1 / K;
+      }
+    }
+
+    function commitTrial(finalShares, whiteTrace, roundsTaken) {
+      const K = state.numColors;
+      state.completedTrials++;
+      state.sumRounds += roundsTaken;
+
+      // Winner / rank stats
+      const sorted = finalShares.slice().sort((a, b) => b - a);
+      state.sumMaxShare += sorted[0];
+      for (let k = 0; k < K; k++) state.rankSums[k] += sorted[k];
+
+      if (K === 2) {
+        const wShare = finalShares[1];
+        state.sumWhite2 += wShare;
+        state.sumWhite2Sq += wShare * wShare;
+        const bin = Math.min(NUM_BINS - 1, Math.max(0, Math.floor(wShare * NUM_BINS)));
+        state.bins2[bin]++;
+        if (whiteTrace) {
+          state.pastTraces2.push(whiteTrace);
+          if (state.pastTraces2.length > MAX_PAST_TRACES) state.pastTraces2.shift();
+        }
+      } else if (K === 3) {
+        if (state.simplexDots.length < MAX_SIMPLEX_DOTS) {
+          state.simplexDots.push([finalShares[0], finalShares[1], finalShares[2]]);
+        } else {
+          // Reservoir-style replacement so recent trials stay fresh
+          const idx = Math.floor(Math.random() * MAX_SIMPLEX_DOTS);
+          state.simplexDots[idx] = [finalShares[0], finalShares[1], finalShares[2]];
+        }
+      }
+    }
+
+    function advanceCounts(counts, p, expOffset) {
+      let total = 0;
+      for (let k = 0; k < counts.length; k++) {
+        if (expOffset > 0 || counts[k] > 1e12) {
+          // Above 1e12 coins, relative binomial noise < 1e-6; deterministic growth is exact
+          counts[k] *= (1 + p);
+        } else {
+          counts[k] += sampleBinomial(counts[k], p);
+        }
+        total += counts[k];
+      }
+      if (total > 1e120) {
+        for (let k = 0; k < counts.length; k++) counts[k] *= 1e-100;
+        total *= 1e-100;
+        expOffset += 100;
+      }
+      return { total, expOffset };
+    }
+
+    function stepOneRound() {
+      if (state.curDone) {
+        initSpotlightTrial();
+      }
+      const K = state.numColors;
+      const res = advanceCounts(state.curCounts, state.prob, state.curExpOffset);
+      state.curExpOffset = res.expOffset;
+      const total = res.total;
+      state.curRound++;
+      for (let k = 0; k < K; k++) {
+        state.curShares[k][state.curRound] = state.curCounts[k] / total;
+      }
+
+      if (isTrialDone(state.curCounts, state.curExpOffset, state.prob, state.curRound)) {
+        state.curDone = true;
+        const finalShares = state.curShares.map((arr) => arr[state.curRound]);
+        const trace = K === 2 ? state.curShares[1].slice(0, state.curRound + 1) : null;
+        commitTrial(finalShares, trace, state.curRound);
+      }
+    }
+
+    function runFastTrial(keepSpotlight) {
+      const K = state.numColors;
+      const maxR = state.autoStop ? MAX_AUTO_ROUNDS : state.rounds;
+      const p = state.prob;
+      const counts = new Array(K).fill(state.startCoins);
+      let expOffset = 0;
+      const shares = keepSpotlight ? Array.from({ length: K }, () => new Float32Array(maxR + 1)) : null;
+      if (shares) {
+        for (let k = 0; k < K; k++) shares[k][0] = 1 / K;
+      }
+
+      let total = K * state.startCoins;
+      let r = 0;
+      while (r < maxR) {
+        r++;
+        const res = advanceCounts(counts, p, expOffset);
+        expOffset = res.expOffset;
+        total = res.total;
+        if (shares) {
+          for (let k = 0; k < K; k++) shares[k][r] = counts[k] / total;
+        }
+        if (isTrialDone(counts, expOffset, p, r)) break;
+      }
+
+      const finalShares = counts.map((c) => c / total);
+      const trace = keepSpotlight && K === 2 ? shares[1].slice(0, r + 1) : null;
+      commitTrial(finalShares, trace, r);
+
+      if (keepSpotlight) {
+        state.curRound = r;
+        state.curDone = true;
+        state.curCounts = counts;
+        state.curExpOffset = expOffset;
+        state.curShares = shares;
+      }
+    }
+
+    function resetAll() {
+      state.completedTrials = 0;
+      state.sumRounds = 0;
+      state.bins2.fill(0);
+      state.sumWhite2 = 0;
+      state.sumWhite2Sq = 0;
+      state.sumMaxShare = 0;
+      state.rankSums = [0, 0, 0, 0, 0];
+      state.pastTraces2 = [];
+      state.simplexDots = [];
+      initSpotlightTrial();
+      syncUI();
+      render();
+    }
+
+    function syncUI() {
+      document.getElementById('trial-counter').textContent = `${state.completedTrials.toLocaleString()} trials`;
+      const varM = ((1 - state.prob) / (1 + state.prob)) / state.startCoins;
+      document.getElementById('badge-varm').textContent = varM.toFixed(3);
+
+      if (state.completedTrials > 0) {
+        const avgWin = (state.sumMaxShare / state.completedTrials) * 100;
+        const avgRd = state.sumRounds / state.completedTrials;
+        document.getElementById('badge-winner').textContent = `${avgWin.toFixed(1)}%`;
+        document.getElementById('badge-rounds').textContent = `${avgRd.toFixed(1)}`;
+      } else {
+        document.getElementById('badge-winner').textContent = '--';
+        document.getElementById('badge-rounds').textContent = '--';
+      }
+
+      const badge = document.getElementById('status-badge');
+      const playBtn = document.getElementById('btn-play');
+      badge.textContent = state.running ? 'Active' : 'Paused';
+      badge.className = state.running
+        ? 'px-2 py-0.5 text-[10px] font-mono-code uppercase tracking-wider rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+        : 'px-2 py-0.5 text-[10px] font-mono-code uppercase tracking-wider rounded bg-amber-500/15 text-amber-300 border border-amber-500/30';
+
+      playBtn.textContent = state.running ? 'Pause' : 'Play';
+      playBtn.className = state.running
+        ? 'py-1.5 px-2 rounded bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 text-xs font-medium transition'
+        : 'py-1.5 px-2 rounded bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-200 text-xs font-medium transition';
+    }
+
+    function render() {
+      const rect = viewport.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const vw = Math.max(200, Math.floor(rect.width));
+      const vh = Math.max(200, Math.floor(rect.height));
+      if (canvas.width !== Math.floor(vw * dpr) || canvas.height !== Math.floor(vh * dpr)) {
+        canvas.width = Math.floor(vw * dpr);
+        canvas.height = Math.floor(vh * dpr);
+      }
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      const tc = Theme.colors();
+      ctx.fillStyle = tc.bgMain;
+      ctx.fillRect(0, 0, vw, vh);
+
+      const pad = 18;
+      const bannerY = 46;
+      const bannerH = 74;
+      const bannerW = vw - pad * 2;
+
+      // ── 1. TOP BANNER: Live Coin Counts & Share Bar ──
+      ctx.fillStyle = tc.bgPanel;
+      ctx.strokeStyle = tc.border;
+      ctx.lineWidth = 1;
+      ctx.fillRect(pad, bannerY, bannerW, bannerH);
+      ctx.strokeRect(pad, bannerY, bannerW, bannerH);
+
+      const K = state.numColors;
+      let totalCoins = 0;
+      for (let k = 0; k < K; k++) totalCoins += state.curCounts[k];
+
+      ctx.font = '600 11px Consolas, monospace';
+      ctx.fillStyle = tc.accent;
+      ctx.textAlign = 'left';
+      const errNow = estimateRemainingError(state.curCounts, state.curExpOffset, state.prob) * 100;
+      const rdText = state.autoStop
+        ? `ROUND ${state.curRound}${state.curDone ? ' (LOCKED)' : ''}  •  TOTAL: ${formatCount(totalCoins, state.curExpOffset)}  •  ERR ≈ ±${errNow.toFixed(2)}%`
+        : `ROUND ${state.curRound}/${state.rounds}  •  TOTAL COINS: ${formatCount(totalCoins, state.curExpOffset)}`;
+      ctx.fillText(rdText, pad + 14, bannerY + 20);
+
+      ctx.fillStyle = '#94A3B8';
+      ctx.textAlign = 'right';
+      ctx.fillText(`Growth ≈ ${(1 + state.prob).toFixed(2)}x / round`, pad + bannerW - 14, bannerY + 20);
+
+      // Multi-color stacked share bar
+      const barX = pad + 14;
+      const barY = bannerY + 30;
+      const barW = bannerW - 28;
+      const barH = 18;
+      let curX = barX;
+      for (let k = 0; k < K; k++) {
+        const share = state.curCounts[k] / totalCoins;
+        const segW = k === K - 1 ? (barX + barW - curX) : Math.round(barW * share);
+        ctx.fillStyle = COLORS[k].hex;
+        ctx.fillRect(curX, barY, Math.max(0, segW), barH);
+        curX += segW;
+      }
+
+      // Per-color count labels below bar
+      ctx.font = '10px Consolas, monospace';
+      ctx.textAlign = 'left';
+      let lx = barX;
+      const colStep = barW / K;
+      for (let k = 0; k < K; k++) {
+        const share = (state.curCounts[k] / totalCoins) * 100;
+        ctx.fillStyle = COLORS[k].hex;
+        ctx.fillText(`${COLORS[k].name}: ${formatCount(state.curCounts[k], state.curExpOffset)} (${share.toFixed(1)}%)`, lx, bannerY + 64);
+        lx += colStep;
+      }
+
+      // ── 2. SPLIT PANELS ──
+      const contentTop = bannerY + bannerH + 14;
+      const contentBottom = vh - 40;
+      const contentH = Math.max(120, contentBottom - contentTop);
+      const isNarrow = vw < 720;
+
+      const leftRect = isNarrow
+        ? { x: pad, y: contentTop, w: bannerW, h: Math.floor(contentH * 0.48) }
+        : { x: pad, y: contentTop, w: Math.floor(bannerW * 0.54) - 7, h: contentH };
+      const rightRect = isNarrow
+        ? { x: pad, y: contentTop + leftRect.h + 12, w: bannerW, h: contentH - leftRect.h - 12 }
+        : { x: pad + leftRect.w + 14, y: contentTop, w: bannerW - leftRect.w - 14, h: contentH };
+
+      drawConvergencePanel(leftRect, tc);
+      if (K === 2) drawHistogram2Panel(rightRect, tc);
+      else if (K === 3) drawTernaryPanel(rightRect, tc);
+      else drawRankSharePanel(rightRect, tc);
+
+      ctx.restore();
+    }
+
+    function drawConvergencePanel(r, tc) {
+      ctx.fillStyle = tc.bgPanel;
+      ctx.strokeStyle = tc.border;
+      ctx.lineWidth = 1;
+      ctx.fillRect(r.x, r.y, r.w, r.h);
+      ctx.strokeRect(r.x, r.y, r.w, r.h);
+
+      const mL = 42, mR = 16, mT = 30, mB = 26;
+      const pw = Math.max(40, r.w - mL - mR);
+      const ph = Math.max(40, r.h - mT - mB);
+      const px0 = r.x + mL;
+      const py0 = r.y + mT;
+
+      ctx.font = '600 11px Consolas, monospace';
+      ctx.fillStyle = tc.accent;
+      ctx.textAlign = 'left';
+      ctx.fillText('SPOTLIGHT SHARE LOCK-IN BY ROUND', r.x + 12, r.y + 18);
+
+      // Horizontal grid lines
+      ctx.font = '10px Consolas, monospace';
+      ctx.textAlign = 'right';
+      for (let g = 0; g <= 4; g++) {
+        const frac = g / 4;
+        const y = py0 + ph - frac * ph;
+        ctx.strokeStyle = 'rgba(148,163,184,0.16)';
+        ctx.beginPath();
+        ctx.moveTo(px0, y);
+        ctx.lineTo(px0 + pw, y);
+        ctx.stroke();
+        ctx.fillStyle = '#94A3B8';
+        ctx.fillText(`${Math.round(frac * 100)}%`, px0 - 6, y + 3);
+      }
+
+      // Equal-share 1/K reference line
+      const eqY = py0 + ph - (1 / state.numColors) * ph;
+      ctx.strokeStyle = tc.border;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(px0, eqY);
+      ctx.lineTo(px0 + pw, eqY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // X-axis labels
+      const plotMaxR = state.autoStop
+        ? Math.max(12, state.curDone ? state.curRound : Math.max(state.curRound, Math.round(state.completedTrials > 0 ? state.sumRounds / state.completedTrials : 24)))
+        : state.rounds;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#94A3B8';
+      for (let t = 0; t <= 4; t++) {
+        const rd = Math.round((t / 4) * plotMaxR);
+        ctx.fillText(`R${rd}`, px0 + (t / 4) * pw, py0 + ph + 15);
+      }
+
+      // Background spaghetti traces for 2-color mode
+      if (state.numColors === 2 && !state.singleFocus && state.pastTraces2.length > 0) {
+        ctx.lineWidth = 1;
+        for (const tr of state.pastTraces2) {
+          const len = tr.length - 1;
+          if (len < 1) continue;
+          ctx.strokeStyle = tr[len] >= 0.5 ? 'rgba(226,232,240,0.18)' : 'rgba(16,185,129,0.22)';
+          ctx.beginPath();
+          for (let j = 0; j <= len; j++) {
+            const x = px0 + Math.min(1, j / plotMaxR) * pw;
+            const y = py0 + ph - tr[j] * ph;
+            if (j === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+      }
+
+      // Spotlight trial curves
+      const curR = state.curRound;
+      const startIdx = state.numColors === 2 ? 1 : 0; // For 2 colors, highlight White share cleanly
+      for (let k = startIdx; k < state.numColors; k++) {
+        const arr = state.curShares[k];
+        ctx.strokeStyle = state.numColors === 2 ? tc.accent : COLORS[k].hex;
+        ctx.lineWidth = 2.3;
+        ctx.beginPath();
+        for (let j = 0; j <= curR; j++) {
+          const x = px0 + Math.min(1, j / plotMaxR) * pw;
+          const y = py0 + ph - arr[j] * ph;
+          if (j === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        const tipX = px0 + Math.min(1, curR / plotMaxR) * pw;
+        const tipY = py0 + ph - arr[curR] * ph;
+        ctx.fillStyle = COLORS[k].hex;
+        ctx.beginPath();
+        ctx.arc(tipX, tipY, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawHistogram2Panel(r, tc) {
+      ctx.fillStyle = tc.bgPanel;
+      ctx.strokeStyle = tc.border;
+      ctx.lineWidth = 1;
+      ctx.fillRect(r.x, r.y, r.w, r.h);
+      ctx.strokeRect(r.x, r.y, r.w, r.h);
+
+      const mL = 34, mR = 14, mT = 30, mB = 26;
+      const pw = Math.max(40, r.w - mL - mR);
+      const ph = Math.max(40, r.h - mT - mB);
+      const px0 = r.x + mL;
+      const py0 = r.y + mT;
+
+      ctx.font = '600 11px Consolas, monospace';
+      ctx.fillStyle = tc.warm;
+      ctx.textAlign = 'left';
+      ctx.fillText('FINAL WHITE % DISTRIBUTION', r.x + 12, r.y + 18);
+
+      const total = state.completedTrials;
+      const densities = new Float32Array(NUM_BINS);
+      let maxD = 1.6;
+      if (total > 0) {
+        for (let b = 0; b < NUM_BINS; b++) {
+          densities[b] = (state.bins2[b] / total) * NUM_BINS;
+          if (densities[b] > maxD) maxD = densities[b];
+        }
+        const mean = state.sumWhite2 / total;
+        const sd = Math.sqrt(Math.max(0, state.sumWhite2Sq / total - mean * mean));
+        ctx.font = '10px Consolas, monospace';
+        ctx.fillStyle = '#94A3B8';
+        ctx.textAlign = 'right';
+        ctx.fillText(`SD: ${(sd * 100).toFixed(1)}% (Uniform=28.9%)`, r.x + r.w - 12, r.y + 18);
+      }
+      maxD *= 1.12;
+
+      // Baseline & labels
+      ctx.strokeStyle = tc.border;
+      ctx.beginPath();
+      ctx.moveTo(px0, py0 + ph);
+      ctx.lineTo(px0 + pw, py0 + ph);
+      ctx.stroke();
+
+      ctx.font = '10px Consolas, monospace';
+      ctx.fillStyle = '#94A3B8';
+      ctx.textAlign = 'center';
+      for (let t = 0; t <= 4; t++) {
+        ctx.fillText(`${t * 25}%`, px0 + (t / 4) * pw, py0 + ph + 15);
+      }
+
+      // Bars
+      const barW = pw / NUM_BINS;
+      if (total > 0) {
+        for (let b = 0; b < NUM_BINS; b++) {
+          const bh = (densities[b] / maxD) * ph;
+          const bx = px0 + b * barW + 1;
+          const by = py0 + ph - bh;
+          ctx.fillStyle = (b + 0.5) / NUM_BINS >= 0.5 ? 'rgba(226,232,240,0.78)' : 'rgba(16,185,129,0.78)';
+          ctx.fillRect(bx, by, Math.max(1, barW - 2), bh);
+        }
+      } else {
+        ctx.fillStyle = '#64748B';
+        ctx.textAlign = 'center';
+        ctx.fillText('Click +1,000 to see the shape', px0 + pw * 0.5, py0 + ph * 0.5);
+      }
+
+      // Dashed Uniform(0,1) reference line (density = 1.0)
+      const uniY = py0 + ph - (1.0 / maxD) * ph;
+      ctx.strokeStyle = tc.warm;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(px0, uniY);
+      ctx.lineTo(px0 + pw, uniY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    function drawTernaryPanel(r, tc) {
+      ctx.fillStyle = tc.bgPanel;
+      ctx.strokeStyle = tc.border;
+      ctx.lineWidth = 1;
+      ctx.fillRect(r.x, r.y, r.w, r.h);
+      ctx.strokeRect(r.x, r.y, r.w, r.h);
+
+      ctx.font = '600 11px Consolas, monospace';
+      ctx.fillStyle = tc.warm;
+      ctx.textAlign = 'left';
+      ctx.fillText('3-COLOR TERNARY SIMPLEX', r.x + 12, r.y + 18);
+
+      ctx.font = '10px Consolas, monospace';
+      ctx.fillStyle = '#94A3B8';
+      ctx.textAlign = 'right';
+      ctx.fillText(`${state.simplexDots.length} plotted`, r.x + r.w - 12, r.y + 18);
+
+      const availW = r.w - 48;
+      const availH = r.h - 68;
+      const side = Math.max(80, Math.min(availW, availH / 0.8660254));
+      const triH = side * 0.8660254;
+      const cx = r.x + r.w * 0.5;
+      const topY = r.y + 36 + (availH - triH) * 0.5;
+
+      // Vertices: Top = White (1), Bottom-Left = Green (0), Bottom-Right = Amber (2)
+      const vTop = { x: cx, y: topY };
+      const vLeft = { x: cx - side * 0.5, y: topY + triH };
+      const vRight = { x: cx + side * 0.5, y: topY + triH };
+
+      function baryToXY(s0, s1, s2) {
+        return {
+          x: s0 * vLeft.x + s1 * vTop.x + s2 * vRight.x,
+          y: s0 * vLeft.y + s1 * vTop.y + s2 * vRight.y
+        };
+      }
+
+      // Subtle inner grid lines at 25%, 50%, 75%
+      ctx.strokeStyle = 'rgba(148,163,184,0.14)';
+      ctx.lineWidth = 1;
+      for (const f of [0.25, 0.5, 0.75]) {
+        const a1 = baryToXY(f, 1 - f, 0), b1 = baryToXY(f, 0, 1 - f);
+        const a2 = baryToXY(1 - f, f, 0), b2 = baryToXY(0, f, 1 - f);
+        const a3 = baryToXY(1 - f, 0, f), b3 = baryToXY(0, 1 - f, f);
+        ctx.beginPath();
+        ctx.moveTo(a1.x, a1.y); ctx.lineTo(b1.x, b1.y);
+        ctx.moveTo(a2.x, a2.y); ctx.lineTo(b2.x, b2.y);
+        ctx.moveTo(a3.x, a3.y); ctx.lineTo(b3.x, b3.y);
+        ctx.stroke();
+      }
+
+      // Triangle border
+      ctx.strokeStyle = tc.border;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(vTop.x, vTop.y);
+      ctx.lineTo(vRight.x, vRight.y);
+      ctx.lineTo(vLeft.x, vLeft.y);
+      ctx.closePath();
+      ctx.stroke();
+
+      // Center (1/3, 1/3, 1/3) crosshair
+      const center = baryToXY(1 / 3, 1 / 3, 1 / 3);
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(center.x - 6, center.y); ctx.lineTo(center.x + 6, center.y);
+      ctx.moveTo(center.x, center.y - 6); ctx.lineTo(center.x, center.y + 6);
+      ctx.stroke();
+
+      // Completed trial dots colored by RGB blend of their shares
+      for (const [s0, s1, s2] of state.simplexDots) {
+        const pt = baryToXY(s0, s1, s2);
+        const red = Math.round(16 * s0 + 226 * s1 + 245 * s2);
+        const grn = Math.round(185 * s0 + 232 * s1 + 158 * s2);
+        const blu = Math.round(129 * s0 + 240 * s1 + 11 * s2);
+        ctx.fillStyle = `rgba(${red},${grn},${blu},0.55)`;
+        ctx.fillRect(pt.x - 1.5, pt.y - 1.5, 3, 3);
+      }
+
+      // Active spotlight trial marker inside triangle
+      const curPt = baryToXY(
+        state.curShares[0][state.curRound],
+        state.curShares[1][state.curRound],
+        state.curShares[2][state.curRound]
+      );
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = tc.accent;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(curPt.x, curPt.y, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Vertex labels
+      ctx.font = '600 10px Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = COLORS[1].hex;
+      ctx.fillText('100% WHITE', vTop.x, vTop.y - 8);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = COLORS[0].hex;
+      ctx.fillText('100% GREEN', vLeft.x - 6, vLeft.y + 14);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = COLORS[2].hex;
+      ctx.fillText('100% AMBER', vRight.x + 6, vRight.y + 14);
+    }
+
+    function drawRankSharePanel(r, tc) {
+      ctx.fillStyle = tc.bgPanel;
+      ctx.strokeStyle = tc.border;
+      ctx.lineWidth = 1;
+      ctx.fillRect(r.x, r.y, r.w, r.h);
+      ctx.strokeRect(r.x, r.y, r.w, r.h);
+
+      const K = state.numColors;
+      ctx.font = '600 11px Consolas, monospace';
+      ctx.fillStyle = tc.warm;
+      ctx.textAlign = 'left';
+      ctx.fillText(`AVG RANKED SHARES (${K} COLORS)`, r.x + 12, r.y + 18);
+
+      const mL = 56, mR = 24, mT = 40, mB = 30;
+      const pw = Math.max(40, r.w - mL - mR);
+      const ph = Math.max(40, r.h - mT - mB);
+      const px0 = r.x + mL;
+      const py0 = r.y + mT;
+
+      if (state.completedTrials === 0) {
+        ctx.fillStyle = '#64748B';
+        ctx.textAlign = 'center';
+        ctx.fillText('Click +1,000 to measure inequality', r.x + r.w * 0.5, r.y + r.h * 0.5);
+        return;
+      }
+
+      const eqX = px0 + (1 / K) * pw;
+      ctx.strokeStyle = tc.warm;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(eqX, py0);
+      ctx.lineTo(eqX, py0 + ph);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const rowH = ph / K;
+      const labels = ['1st', '2nd', '3rd', '4th', '5th'];
+      for (let k = 0; k < K; k++) {
+        const avg = state.rankSums[k] / state.completedTrials;
+        const y = py0 + k * rowH + rowH * 0.2;
+        const bh = rowH * 0.58;
+        ctx.fillStyle = tc.accent;
+        ctx.globalAlpha = 1 - k * 0.16;
+        ctx.fillRect(px0, y, avg * pw, bh);
+        ctx.globalAlpha = 1;
+
+        ctx.font = '600 11px Consolas, monospace';
+        ctx.fillStyle = '#E2E8F0';
+        ctx.textAlign = 'right';
+        ctx.fillText(labels[k], px0 - 8, y + bh * 0.68);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = tc.warm;
+        ctx.fillText(`${(avg * 100).toFixed(1)}%`, px0 + avg * pw + 6, y + bh * 0.68);
+      }
+
+      ctx.font = '10px Consolas, monospace';
+      ctx.fillStyle = tc.warm;
+      ctx.textAlign = 'center';
+      ctx.fillText(`Equal = ${(100 / K).toFixed(1)}%`, eqX, py0 + ph + 16);
+    }
+
+    // Wire UI
+    const btnTheme = document.getElementById('btn-theme');
+    Theme.initButton(btnTheme);
+    btnTheme.addEventListener('click', render);
+
+    document.getElementById('btn-play').addEventListener('click', () => {
+      state.running = !state.running;
+      syncUI();
+    });
+    document.getElementById('btn-step').addEventListener('click', () => {
+      state.running = false;
+      stepOneRound();
+      syncUI();
+      render();
+    });
+    document.getElementById('btn-trial1').addEventListener('click', () => {
+      runFastTrial(true);
+      syncUI();
+      render();
+    });
+    document.getElementById('btn-trial100').addEventListener('click', () => {
+      for (let i = 0; i < 100; i++) runFastTrial(i >= 85);
+      syncUI();
+      render();
+    });
+    document.getElementById('btn-trial1000').addEventListener('click', () => {
+      for (let i = 0; i < 1000; i++) runFastTrial(i >= 980);
+      syncUI();
+      render();
+    });
+    document.getElementById('btn-reset').addEventListener('click', resetAll);
+
+    function syncParamUI() {
+      document.getElementById('val-prob').textContent = `${Math.round(state.prob * 100)}%`;
+      document.getElementById('val-rounds').textContent = `${state.rounds}`;
+      document.getElementById('val-tol').textContent = TOL_LEVELS[state.tolIdx].label;
+      document.getElementById('val-start').textContent = `${state.startCoins}`;
+      document.getElementById('val-speed').textContent = SPEED_LEVELS[state.speedIdx].label;
+      document.getElementById('row-tol').classList.toggle('hidden', !state.autoStop);
+      document.getElementById('row-rounds').classList.toggle('hidden', state.autoStop);
+      document.querySelectorAll('.col-btn').forEach((b) => {
+        const on = parseInt(b.dataset.colors, 10) === state.numColors;
+        b.className = on
+          ? 'col-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200'
+          : 'col-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500';
+      });
+    }
+
+    document.getElementById('check-autostop').addEventListener('change', (e) => {
+      state.autoStop = e.target.checked;
+      syncParamUI();
+      resetAll();
+    });
+    document.getElementById('slider-tol').addEventListener('input', (e) => {
+      state.tolIdx = parseInt(e.target.value, 10);
+      syncParamUI();
+      resetAll();
+    });
+
+    document.querySelectorAll('.col-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.numColors = parseInt(btn.dataset.colors, 10);
+        syncParamUI();
+        resetAll();
+      });
+    });
+
+    document.getElementById('slider-prob').addEventListener('input', (e) => {
+      state.prob = parseInt(e.target.value, 10) / 100;
+      syncParamUI();
+      resetAll();
+    });
+    document.getElementById('slider-rounds').addEventListener('input', (e) => {
+      state.rounds = parseInt(e.target.value, 10);
+      syncParamUI();
+      resetAll();
+    });
+    document.getElementById('slider-start').addEventListener('input', (e) => {
+      state.startCoins = parseInt(e.target.value, 10);
+      syncParamUI();
+      resetAll();
+    });
+    document.getElementById('slider-speed').addEventListener('input', (e) => {
+      state.speedIdx = parseInt(e.target.value, 10) - 1;
+      syncParamUI();
+    });
+    document.getElementById('check-focus').addEventListener('change', (e) => {
+      state.singleFocus = e.target.checked;
+      render();
+    });
+
+    const PRESETS = {
+      fair2:  { k: 2, p: 50, r: 40,  s: 1 },
+      yule2:  { k: 2, p: 5,  r: 220, s: 1 },
+      tight2: { k: 2, p: 95, r: 20,  s: 1 },
+      tri50:  { k: 3, p: 50, r: 40,  s: 1 },
+      tri5:   { k: 3, p: 5,  r: 220, s: 1 }
+    };
+
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const pr = PRESETS[btn.dataset.preset];
+        if (!pr) return;
+        state.numColors = pr.k;
+        state.prob = pr.p / 100;
+        state.rounds = pr.r;
+        state.startCoins = pr.s;
+        document.getElementById('slider-prob').value = pr.p;
+        document.getElementById('slider-rounds').value = pr.r;
+        document.getElementById('slider-start').value = pr.s;
+        syncParamUI();
+        resetAll();
+      });
+    });
+
+    const safety = createSafetyController({
+      maxStepMs: 10.5,
+      getRunning: () => state.running,
+      setRunning: (v) => { state.running = v; syncUI(); }
+    });
+
+    window.addEventListener('resize', render);
+
+    let lastTime = performance.now();
+    let accum = 0;
+
+    function loop(now) {
+      const dt = Math.min(0.1, (now - lastTime) / 1000);
+      lastTime = now;
+      if (state.running) {
+        const spd = SPEED_LEVELS[state.speedIdx];
+        const t0 = performance.now();
+        let dirty = false;
+        if (spd.trialsPerFrame > 0) {
+          const allowed = safety.allowedSteps(spd.trialsPerFrame);
+          for (let i = 0; i < allowed; i++) runFastTrial(i === allowed - 1);
+          dirty = true;
+        } else {
+          accum += dt * spd.roundsPerSec;
+          const steps = Math.floor(accum);
+          if (steps > 0) {
+            accum -= steps;
+            const allowed = safety.allowedSteps(Math.min(steps, 12));
+            for (let i = 0; i < allowed; i++) stepOneRound();
+            dirty = true;
+          }
+        }
+        safety.recordFrameCost(performance.now() - t0);
+        if (dirty) {
+          syncUI();
+          render();
+        }
+      }
+      requestAnimationFrame(loop);
+    }
+
+    syncParamUI();
+    resetAll();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

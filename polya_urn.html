@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pólya's Urn // Emergent Toys</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./shared/theme.css" />
+  <script src="./shared/runtime.js"></script>
+</head>
+<body class="flex flex-col md:flex-row h-screen w-screen bg-[#07080b] text-slate-200 overflow-hidden">
+
+  <!-- Sidebar -->
+  <aside class="w-full md:w-[320px] md:min-w-[320px] md:max-w-[320px] h-[44vh] md:h-full bg-[#0d1017] border-b md:border-b-0 md:border-r border-[#1f2735] flex flex-col z-20 shrink-0">
+    <div class="px-3.5 py-2.5 border-b border-[#1f2735] flex items-center justify-between bg-[#0a0d13]">
+      <div class="flex items-center gap-2">
+        <a href="./index.html" class="px-2 py-1 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#263042] text-[10px] font-mono-code text-slate-300 transition">&larr; Hub</a>
+        <span class="text-xs font-bold tracking-wider uppercase text-slate-100">P&oacute;lya's Urn</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="btn-theme" class="theme-btn">Theme: Chalk</button>
+        <span id="status-badge" class="px-2 py-0.5 text-[10px] font-mono-code uppercase tracking-wider rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Active</span>
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-3.5 space-y-3.5">
+      <!-- Playback & Stepping -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Run Controls</span>
+          <span id="trial-counter" class="text-[11px] font-mono-code text-cyan-300">0 trials</span>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button id="btn-play" class="py-1.5 px-2 rounded bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 text-xs font-medium transition">Pause</button>
+          <button id="btn-flip1" class="py-1.5 px-2 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-slate-200 text-xs font-medium transition">Flip 1</button>
+          <button id="btn-flip10" class="py-1.5 px-2 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-slate-200 text-xs font-medium transition">+10 Flips</button>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button id="btn-trial1" class="py-1.5 px-1 rounded bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 text-[11px] font-medium transition">+1 Trial</button>
+          <button id="btn-trial100" class="py-1.5 px-1 rounded bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 text-[11px] font-medium transition">+100</button>
+          <button id="btn-trial1000" class="py-1.5 px-1 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-[11px] font-medium transition">+1,000</button>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-speed" class="text-slate-400">Live Speed</label>
+            <span id="val-speed" class="font-mono-code text-cyan-300">20 flips/s</span>
+          </div>
+          <input id="slider-speed" type="range" min="1" max="10" step="1" value="4" class="w-full" />
+        </div>
+        <button id="btn-reset" class="w-full py-1.5 px-2 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-slate-300 text-xs font-medium transition">Reset All Trials</button>
+      </section>
+
+      <!-- Urn Parameters -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Urn Setup</span>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-green" class="text-slate-400">Start Green (G<sub>0</sub>)</label>
+            <span id="val-green" class="font-mono-code text-emerald-300">1</span>
+          </div>
+          <input id="slider-green" type="range" min="1" max="10" step="1" value="1" class="w-full" />
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-white" class="text-slate-400">Start White (W<sub>0</sub>)</label>
+            <span id="val-white" class="font-mono-code text-slate-100">1</span>
+          </div>
+          <input id="slider-white" type="range" min="1" max="10" step="1" value="1" class="w-full" />
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-reinforce" class="text-slate-400">Winner Adds (+k)</label>
+            <span id="val-reinforce" class="font-mono-code text-amber-300">+1 (P&oacute;lya)</span>
+          </div>
+          <input id="slider-reinforce" type="range" min="0" max="5" step="1" value="1" class="w-full" />
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-flips" class="text-slate-400">Flips per Trial (N)</label>
+            <span id="val-flips" class="font-mono-code text-cyan-300">200</span>
+          </div>
+          <input id="slider-flips" type="range" min="50" max="1000" step="50" value="200" class="w-full" />
+        </div>
+      </section>
+
+      <!-- Display Overlays -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Convergence Plot</span>
+        <label class="flex items-center justify-between cursor-pointer">
+          <span class="text-[11px] text-slate-400">Single-Trial Focus</span>
+          <input id="check-focus" type="checkbox" class="w-4 h-4 rounded accent-cyan-400 bg-[#0b0e14] border-[#263042]" />
+        </label>
+        <label class="flex items-center justify-between cursor-pointer">
+          <span class="text-[11px] text-slate-400">Show &plusmn;&Delta; Step-Weight Band</span>
+          <input id="check-envelope" type="checkbox" checked class="w-4 h-4 rounded accent-amber-400 bg-[#0b0e14] border-[#263042]" />
+        </label>
+        <label class="flex items-center justify-between cursor-pointer">
+          <span class="text-[11px] text-slate-400">Theoretical Beta / Binomial</span>
+          <input id="check-theory" type="checkbox" checked class="w-4 h-4 rounded accent-emerald-400 bg-[#0b0e14] border-[#263042]" />
+        </label>
+      </section>
+
+      <!-- Presets -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-1.5">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Presets</span>
+        <button data-preset="classic" class="preset-btn w-full text-left py-1.5 px-2 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-[11px] text-slate-200 transition">Classic (1G, 1W, +1) &rarr; Flat Uniform</button>
+        <button data-preset="fair" class="preset-btn w-full text-left py-1.5 px-2 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-[11px] text-slate-200 transition">Fair Coin (1G, 1W, +0) &rarr; Bell Curve</button>
+        <button data-preset="dome" class="preset-btn w-full text-left py-1.5 px-2 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-[11px] text-slate-200 transition">Beta Dome (3G, 3W, +1)</button>
+        <button data-preset="headstart" class="preset-btn w-full text-left py-1.5 px-2 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-[11px] text-slate-200 transition">Head Start (1G, 4W, +1)</button>
+        <button data-preset="polarize" class="preset-btn w-full text-left py-1.5 px-2 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-[11px] text-slate-200 transition">Extreme Lock-In (1G, 1W, +3)</button>
+      </section>
+    </div>
+  </aside>
+
+  <!-- Main Viewport -->
+  <main id="viewport-container" class="flex-1 h-[56vh] md:h-full relative bg-[#07080b] overflow-hidden">
+    <canvas id="sim-canvas" class="block w-full h-full smooth-canvas"></canvas>
+
+    <div class="absolute top-3 right-3 flex flex-wrap items-center gap-2 pointer-events-none">
+      <div class="px-2.5 py-1 rounded bg-[#0d1017]/90 border border-[#1f2735] flex items-center gap-1.5">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400">Mean White</span>
+        <span id="badge-mean" class="text-xs font-mono-code text-cyan-300">--</span>
+      </div>
+      <div class="px-2.5 py-1 rounded bg-[#0d1017]/90 border border-[#1f2735] flex items-center gap-1.5">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400">Std Dev</span>
+        <span id="badge-std" class="text-xs font-mono-code text-amber-300">--</span>
+      </div>
+    </div>
+
+    <div class="absolute bottom-3 left-1/2 -translate-x-1/2 max-w-[92%] truncate px-3 py-1 rounded-full bg-[#0d1017]/85 border border-[#1f2735] text-[11px] text-slate-400 pointer-events-none">
+      Step weight &Delta; = k / (G + W) shrinks as the pool grows &bull; Click +1,000 to reveal the distribution
+    </div>
+  </main>
+
+  <script>
+    const { Theme, createSafetyController } = window.ToysRuntime;
+
+    const SPEED_LEVELS = [
+      { label: '2 flips/s', flipsPerSec: 2, trialsPerFrame: 0 },
+      { label: '6 flips/s', flipsPerSec: 6, trialsPerFrame: 0 },
+      { label: '15 flips/s', flipsPerSec: 15, trialsPerFrame: 0 },
+      { label: '40 flips/s', flipsPerSec: 40, trialsPerFrame: 0 },
+      { label: '120 flips/s', flipsPerSec: 120, trialsPerFrame: 0 },
+      { label: '300 flips/s', flipsPerSec: 300, trialsPerFrame: 0 },
+      { label: '1 trial/frame', flipsPerSec: 0, trialsPerFrame: 1 },
+      { label: '4 trials/frame', flipsPerSec: 0, trialsPerFrame: 4 },
+      { label: '15 trials/frame', flipsPerSec: 0, trialsPerFrame: 15 },
+      { label: '50 trials/frame', flipsPerSec: 0, trialsPerFrame: 50 }
+    ];
+
+    const NUM_BINS = 25;
+    const MAX_PAST_TRACES = 110;
+
+    const state = {
+      startGreen: 1,
+      startWhite: 1,
+      reinforce: 1,
+      flipsPerTrial: 200,
+      speedIdx: 3, // 40 flips/s
+      running: true,
+      singleFocus: false,
+      showEnvelope: true,
+      showTheory: true,
+
+      // Active spotlight trial
+      curGreen: 1,
+      curWhite: 1,
+      curFlip: 0,
+      curPath: null,
+      curDeltas: null,
+      lastWinner: null,
+      flashAlpha: 0,
+
+      // Multi-trial aggregates
+      completedTrials: 0,
+      sumFinal: 0,
+      sumFinalSq: 0,
+      bins: new Uint32Array(NUM_BINS),
+      pastTraces: [] // { path: Float32Array, finalP: number }
+    };
+
+    const viewport = document.getElementById('viewport-container');
+    const canvas = document.getElementById('sim-canvas');
+    const ctx = canvas.getContext('2d');
+
+    // Lanczos logGamma for exact Beta(W0, G0) PDF
+    function logGamma(z) {
+      const p = [
+        676.5203681218851, -1259.1392167224028, 771.32342877765313,
+        -176.61502916214059, 12.507343278686905, -0.13857109526572012,
+        9.9843695780195716e-6, 1.5056327351493116e-7
+      ];
+      if (z < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * z)) - logGamma(1 - z);
+      z -= 1;
+      let x = 0.99999999999980993;
+      for (let i = 0; i < p.length; i++) x += p[i] / (z + i + 1);
+      const t = z + p.length - 0.5;
+      return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+    }
+
+    function betaPDF(x, a, b) {
+      if (x <= 0 || x >= 1) {
+        if (a === 1 && b === 1) return 1.0;
+        return 0;
+      }
+      const logB = logGamma(a) + logGamma(b) - logGamma(a + b);
+      return Math.exp((a - 1) * Math.log(x) + (b - 1) * Math.log(1 - x) - logB);
+    }
+
+    function initSpotlightTrial() {
+      const N = state.flipsPerTrial;
+      state.curGreen = state.startGreen;
+      state.curWhite = state.startWhite;
+      state.curFlip = 0;
+      state.curPath = new Float32Array(N + 1);
+      state.curDeltas = new Float32Array(N + 1);
+      const total = state.curGreen + state.curWhite;
+      state.curPath[0] = state.curWhite / total;
+      state.curDeltas[0] = state.reinforce / (total + state.reinforce);
+      state.lastWinner = null;
+    }
+
+    function commitCompletedTrial(path, finalP) {
+      state.completedTrials++;
+      state.sumFinal += finalP;
+      state.sumFinalSq += finalP * finalP;
+      const bin = Math.min(NUM_BINS - 1, Math.max(0, Math.floor(finalP * NUM_BINS)));
+      state.bins[bin]++;
+
+      if (path) {
+        state.pastTraces.push({ path, finalP });
+        if (state.pastTraces.length > MAX_PAST_TRACES) {
+          state.pastTraces.shift();
+        }
+      }
+    }
+
+    function stepOneFlip() {
+      if (state.curFlip >= state.flipsPerTrial) {
+        commitCompletedTrial(state.curPath, state.curPath[state.flipsPerTrial]);
+        initSpotlightTrial();
+      }
+      const total = state.curGreen + state.curWhite;
+      const pWhite = state.curWhite / total;
+      const winWhite = Math.random() < pWhite;
+
+      if (winWhite) {
+        state.curWhite += state.reinforce;
+        state.lastWinner = 'white';
+      } else {
+        state.curGreen += state.reinforce;
+        state.lastWinner = 'green';
+      }
+      state.flashAlpha = 1.0;
+      state.curFlip++;
+
+      const newTotal = state.curGreen + state.curWhite;
+      const nextP = state.reinforce === 0
+        // For k=0 (fair coin), plot running empirical fraction of white flips!
+        ? ((state.curPath[state.curFlip - 1] * (state.curFlip - 1) + (winWhite ? 1 : 0)) / state.curFlip)
+        : (state.curWhite / newTotal);
+
+      state.curPath[state.curFlip] = nextP;
+      state.curDeltas[state.curFlip] = state.reinforce === 0
+        ? (1 / (state.curFlip + 1))
+        : (state.reinforce / (newTotal + state.reinforce));
+
+      if (state.curFlip >= state.flipsPerTrial) {
+        commitCompletedTrial(state.curPath, nextP);
+        // Keep finished spotlight visible until next flip or auto-advance
+      }
+    }
+
+    function runFastTrial(storeTrace) {
+      const N = state.flipsPerTrial;
+      const k = state.reinforce;
+      let g = state.startGreen;
+      let w = state.startWhite;
+      const path = storeTrace ? new Float32Array(N + 1) : null;
+      const deltas = storeTrace ? new Float32Array(N + 1) : null;
+
+      if (k === 0) {
+        const p0 = w / (g + w);
+        let wins = 0;
+        if (path) {
+          path[0] = p0;
+          deltas[0] = 1;
+        }
+        for (let i = 1; i <= N; i++) {
+          if (Math.random() < p0) wins++;
+          if (path) {
+            path[i] = wins / i;
+            deltas[i] = 1 / (i + 1);
+          }
+        }
+        const finalP = wins / N;
+        commitCompletedTrial(path, finalP);
+        if (storeTrace) {
+          state.curGreen = g;
+          state.curWhite = w;
+          state.curFlip = N;
+          state.curPath = path;
+          state.curDeltas = deltas;
+        }
+        return;
+      }
+
+      if (path) {
+        path[0] = w / (g + w);
+        deltas[0] = k / (g + w + k);
+      }
+      for (let i = 1; i <= N; i++) {
+        if (Math.random() < w / (g + w)) w += k;
+        else g += k;
+        if (path) {
+          path[i] = w / (g + w);
+          deltas[i] = k / (g + w + k);
+        }
+      }
+      const finalP = w / (g + w);
+      commitCompletedTrial(path, finalP);
+      if (storeTrace) {
+        state.curGreen = g;
+        state.curWhite = w;
+        state.curFlip = N;
+        state.curPath = path;
+        state.curDeltas = deltas;
+      }
+    }
+
+    function resetAll() {
+      state.completedTrials = 0;
+      state.sumFinal = 0;
+      state.sumFinalSq = 0;
+      state.bins.fill(0);
+      state.pastTraces = [];
+      initSpotlightTrial();
+      syncUI();
+      render();
+    }
+
+    function syncUI() {
+      document.getElementById('trial-counter').textContent = `${state.completedTrials.toLocaleString()} trials`;
+      if (state.completedTrials > 0) {
+        const mean = state.sumFinal / state.completedTrials;
+        const variance = Math.max(0, state.sumFinalSq / state.completedTrials - mean * mean);
+        document.getElementById('badge-mean').textContent = `${(mean * 100).toFixed(1)}%`;
+        document.getElementById('badge-std').textContent = `${(Math.sqrt(variance) * 100).toFixed(1)}%`;
+      } else {
+        document.getElementById('badge-mean').textContent = '--';
+        document.getElementById('badge-std').textContent = '--';
+      }
+
+      const badge = document.getElementById('status-badge');
+      const playBtn = document.getElementById('btn-play');
+      badge.textContent = state.running ? 'Active' : 'Paused';
+      badge.className = state.running
+        ? 'px-2 py-0.5 text-[10px] font-mono-code uppercase tracking-wider rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+        : 'px-2 py-0.5 text-[10px] font-mono-code uppercase tracking-wider rounded bg-amber-500/15 text-amber-300 border border-amber-500/30';
+
+      playBtn.textContent = state.running ? 'Pause' : 'Play';
+      playBtn.className = state.running
+        ? 'py-1.5 px-2 rounded bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 text-xs font-medium transition'
+        : 'py-1.5 px-2 rounded bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-200 text-xs font-medium transition';
+    }
+
+    function render() {
+      const rect = viewport.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const vw = Math.max(200, Math.floor(rect.width));
+      const vh = Math.max(200, Math.floor(rect.height));
+      if (canvas.width !== Math.floor(vw * dpr) || canvas.height !== Math.floor(vh * dpr)) {
+        canvas.width = Math.floor(vw * dpr);
+        canvas.height = Math.floor(vh * dpr);
+      }
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      const tc = Theme.colors();
+      ctx.fillStyle = tc.bgMain;
+      ctx.fillRect(0, 0, vw, vh);
+
+      const pad = 18;
+      const topHudOffset = 46;
+      const bannerH = 74;
+      const bannerY = topHudOffset;
+      const bannerW = vw - pad * 2;
+
+      // ── 1. TOP BANNER: Live Urn Pile & Step-Weight Decay ──
+      ctx.fillStyle = tc.bgPanel;
+      ctx.strokeStyle = tc.border;
+      ctx.lineWidth = 1;
+      ctx.fillRect(pad, bannerY, bannerW, bannerH);
+      ctx.strokeRect(pad, bannerY, bannerW, bannerH);
+
+      const total = state.curGreen + state.curWhite;
+      const pWhite = state.curWhite / total;
+      const pGreen = state.curGreen / total;
+      const curRatio = state.curPath[state.curFlip];
+      const curDelta = state.curDeltas[state.curFlip] * 100;
+
+      ctx.font = '600 11px Consolas, monospace';
+      ctx.fillStyle = '#34D399';
+      ctx.textAlign = 'left';
+      ctx.fillText(`GREEN: ${state.curGreen} (${(pGreen * 100).toFixed(1)}%)`, pad + 14, bannerY + 21);
+
+      ctx.fillStyle = '#F8FAFC';
+      ctx.textAlign = 'right';
+      ctx.fillText(`WHITE: ${state.curWhite} (${(pWhite * 100).toFixed(1)}%)`, pad + bannerW - 14, bannerY + 21);
+
+      ctx.fillStyle = tc.warm;
+      ctx.textAlign = 'center';
+      const stepLabel = state.reinforce === 0
+        ? `Flip ${state.curFlip}/${state.flipsPerTrial}  •  Empirical Δ ≈ ±${curDelta.toFixed(2)}%`
+        : `Flip ${state.curFlip}/${state.flipsPerTrial}  •  Pool: ${total}  •  Next Step Δ = ±${curDelta.toFixed(2)}%`;
+      ctx.fillText(stepLabel, pad + bannerW * 0.5, bannerY + 21);
+
+      // Odds split bar
+      const barX = pad + 14;
+      const barY = bannerY + 32;
+      const barW = bannerW - 28;
+      const barH = 18;
+      const greenW = Math.round(barW * pGreen);
+
+      ctx.fillStyle = '#10B981';
+      ctx.fillRect(barX, barY, greenW, barH);
+      ctx.fillStyle = '#E2E8F0';
+      ctx.fillRect(barX + greenW, barY, barW - greenW, barH);
+
+      if (state.flashAlpha > 0.02 && state.lastWinner) {
+        ctx.fillStyle = state.lastWinner === 'white'
+          ? `rgba(255, 255, 255, ${state.flashAlpha * 0.55})`
+          : `rgba(181, 255, 77, ${state.flashAlpha * 0.55})`;
+        if (state.lastWinner === 'green') ctx.fillRect(barX, barY, greenW, barH);
+        else ctx.fillRect(barX + greenW, barY, barW - greenW, barH);
+      }
+
+      // 50% midpoint notch
+      ctx.strokeStyle = tc.bgMain;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(barX + barW * 0.5, barY);
+      ctx.lineTo(barX + barW * 0.5, barY + barH);
+      ctx.stroke();
+
+      ctx.font = '10px Consolas, monospace';
+      ctx.fillStyle = '#94A3B8';
+      ctx.textAlign = 'left';
+      ctx.fillText(
+        state.lastWinner
+          ? `Last flip: ${state.lastWinner.toUpperCase()} (+${state.reinforce})`
+          : `Start: ${state.startGreen} Green, ${state.startWhite} White`,
+        barX,
+        bannerY + 65
+      );
+      ctx.textAlign = 'right';
+      ctx.fillStyle = tc.accent;
+      ctx.fillText(`Current White Ratio: ${(curRatio * 100).toFixed(1)}%`, barX + barW, bannerY + 65);
+
+      // ── 2. SPLIT PANELS: Left = Spotlight Trajectory, Right = Final Distribution ──
+      const contentTop = bannerY + bannerH + 14;
+      const contentBottom = vh - 40;
+      const contentH = Math.max(120, contentBottom - contentTop);
+      const isNarrow = vw < 700;
+
+      const trajRect = isNarrow
+        ? { x: pad, y: contentTop, w: bannerW, h: Math.floor(contentH * 0.52) }
+        : { x: pad, y: contentTop, w: Math.floor(bannerW * 0.58) - 7, h: contentH };
+      const histRect = isNarrow
+        ? { x: pad, y: contentTop + trajRect.h + 12, w: bannerW, h: contentH - trajRect.h - 12 }
+        : { x: pad + trajRect.w + 14, y: contentTop, w: bannerW - trajRect.w - 14, h: contentH };
+
+      drawTrajectoryPanel(trajRect, tc);
+      drawHistogramPanel(histRect, tc);
+
+      ctx.restore();
+    }
+
+    function drawTrajectoryPanel(r, tc) {
+      ctx.fillStyle = tc.bgPanel;
+      ctx.strokeStyle = tc.border;
+      ctx.lineWidth = 1;
+      ctx.fillRect(r.x, r.y, r.w, r.h);
+      ctx.strokeRect(r.x, r.y, r.w, r.h);
+
+      const mL = 42, mR = 16, mT = 30, mB = 26;
+      const pw = Math.max(40, r.w - mL - mR);
+      const ph = Math.max(40, r.h - mT - mB);
+      const px0 = r.x + mL;
+      const py0 = r.y + mT;
+
+      // Title
+      ctx.font = '600 11px Consolas, monospace';
+      ctx.fillStyle = tc.accent;
+      ctx.textAlign = 'left';
+      ctx.fillText('SPOTLIGHT TRIAL RATIO CONVERGENCE', r.x + 12, r.y + 18);
+
+      ctx.font = '10px Consolas, monospace';
+      ctx.fillStyle = '#94A3B8';
+      ctx.textAlign = 'right';
+      ctx.fillText(
+        state.singleFocus ? 'Single-Trial Focus' : `${state.pastTraces.length} recent traces`,
+        r.x + r.w - 12,
+        r.y + 18
+      );
+
+      // Horizontal grid lines (0%, 25%, 50%, 75%, 100%)
+      ctx.textAlign = 'right';
+      ctx.font = '10px Consolas, monospace';
+      for (let g = 0; g <= 4; g++) {
+        const frac = g / 4;
+        const y = py0 + ph - frac * ph;
+        ctx.strokeStyle = g === 2 ? tc.border : 'rgba(148,163,184,0.16)';
+        ctx.lineWidth = g === 2 ? 1.2 : 1;
+        ctx.beginPath();
+        ctx.moveTo(px0, y);
+        ctx.lineTo(px0 + pw, y);
+        ctx.stroke();
+
+        ctx.fillStyle = '#94A3B8';
+        ctx.fillText(`${Math.round(frac * 100)}%`, px0 - 6, y + 3);
+      }
+
+      // X-axis labels
+      ctx.textAlign = 'center';
+      const N = state.flipsPerTrial;
+      for (let t = 0; t <= 4; t++) {
+        const stepNum = Math.round((t / 4) * N);
+        const x = px0 + (t / 4) * pw;
+        ctx.fillStyle = '#94A3B8';
+        ctx.fillText(`${stepNum}`, x, py0 + ph + 15);
+      }
+
+      // Background spaghetti traces
+      if (!state.singleFocus && state.pastTraces.length > 0) {
+        ctx.lineWidth = 1;
+        for (let i = 0; i < state.pastTraces.length; i++) {
+          const tr = state.pastTraces[i];
+          const path = tr.path;
+          const len = path.length - 1;
+          ctx.strokeStyle = tr.finalP >= 0.5
+            ? 'rgba(226, 232, 240, 0.16)'
+            : 'rgba(16, 185, 129, 0.22)';
+          ctx.beginPath();
+          const stride = len > 300 ? 2 : 1;
+          for (let j = 0; j <= len; j += stride) {
+            const x = px0 + (j / len) * pw;
+            const y = py0 + ph - path[j] * ph;
+            if (j === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+      }
+
+      // Narrowing ±Δ step-weight envelope around spotlight trial
+      const curF = state.curFlip;
+      if (state.showEnvelope && curF >= 1) {
+        ctx.fillStyle = 'rgba(255, 184, 0, 0.16)';
+        ctx.beginPath();
+        for (let j = 0; j <= curF; j++) {
+          const x = px0 + (j / N) * pw;
+          const topP = Math.min(1, state.curPath[j] + state.curDeltas[j]);
+          const y = py0 + ph - topP * ph;
+          if (j === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        for (let j = curF; j >= 0; j--) {
+          const x = px0 + (j / N) * pw;
+          const botP = Math.max(0, state.curPath[j] - state.curDeltas[j]);
+          const y = py0 + ph - botP * ph;
+          ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Active spotlight trial curve
+      ctx.strokeStyle = tc.accent;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (let j = 0; j <= curF; j++) {
+        const x = px0 + (j / N) * pw;
+        const y = py0 + ph - state.curPath[j] * ph;
+        if (j === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Live tracking dot + asymptote guide
+      const tipX = px0 + (curF / N) * pw;
+      const tipY = py0 + ph - state.curPath[curF] * ph;
+      ctx.strokeStyle = tc.accent;
+      ctx.globalAlpha = 0.35;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(tipX, tipY);
+      ctx.lineTo(px0 + pw, tipY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(tipX, tipY, 3.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = tc.accent;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+
+    function drawHistogramPanel(r, tc) {
+      ctx.fillStyle = tc.bgPanel;
+      ctx.strokeStyle = tc.border;
+      ctx.lineWidth = 1;
+      ctx.fillRect(r.x, r.y, r.w, r.h);
+      ctx.strokeRect(r.x, r.y, r.w, r.h);
+
+      const mL = 36, mR = 14, mT = 30, mB = 26;
+      const pw = Math.max(40, r.w - mL - mR);
+      const ph = Math.max(40, r.h - mT - mB);
+      const px0 = r.x + mL;
+      const py0 = r.y + mT;
+
+      ctx.font = '600 11px Consolas, monospace';
+      ctx.fillStyle = tc.warm;
+      ctx.textAlign = 'left';
+      ctx.fillText('FINAL WHITE % DISTRIBUTION', r.x + 12, r.y + 18);
+
+      // Compute bin densities so histogram and theoretical PDF share exact Y scale
+      const totalTrials = state.completedTrials;
+      const densities = new Float32Array(NUM_BINS);
+      let maxDensity = 1.6; // nice default headroom for Uniform(0,1) = 1.0
+
+      if (totalTrials > 0) {
+        for (let b = 0; b < NUM_BINS; b++) {
+          densities[b] = (state.bins[b] / totalTrials) * NUM_BINS;
+          if (densities[b] > maxDensity) maxDensity = densities[b];
+        }
+      }
+
+      // Compute theoretical curve if enabled and k is 0 or 1
+      const canTheory = state.showTheory && (state.reinforce === 1 || state.reinforce === 0);
+      const theorySamples = 120;
+      const theoryVals = canTheory ? new Float32Array(theorySamples + 1) : null;
+      if (canTheory) {
+        const p0 = state.startWhite / (state.startGreen + state.startWhite);
+        const sigma = Math.sqrt(Math.max(1e-6, (p0 * (1 - p0)) / state.flipsPerTrial));
+        for (let i = 0; i <= theorySamples; i++) {
+          const x = Math.min(0.995, Math.max(0.005, i / theorySamples));
+          let y = 0;
+          if (state.reinforce === 1) {
+            y = betaPDF(x, state.startWhite, state.startGreen);
+          } else {
+            const z = (x - p0) / sigma;
+            y = Math.exp(-0.5 * z * z) / (sigma * Math.sqrt(2 * Math.PI));
+          }
+          theoryVals[i] = y;
+          if (y > maxDensity) maxDensity = y;
+        }
+      }
+      maxDensity *= 1.12;
+
+      // Baseline & X-axis labels
+      ctx.strokeStyle = tc.border;
+      ctx.beginPath();
+      ctx.moveTo(px0, py0 + ph);
+      ctx.lineTo(px0 + pw, py0 + ph);
+      ctx.stroke();
+
+      ctx.font = '10px Consolas, monospace';
+      ctx.fillStyle = '#94A3B8';
+      ctx.textAlign = 'center';
+      for (let t = 0; t <= 4; t++) {
+        const x = px0 + (t / 4) * pw;
+        ctx.fillText(`${t * 25}%`, x, py0 + ph + 15);
+      }
+
+      // Histogram bars
+      const barW = pw / NUM_BINS;
+      if (totalTrials > 0) {
+        for (let b = 0; b < NUM_BINS; b++) {
+          const bh = (densities[b] / maxDensity) * ph;
+          const bx = px0 + b * barW + 1;
+          const by = py0 + ph - bh;
+          const midP = (b + 0.5) / NUM_BINS;
+          ctx.fillStyle = midP >= 0.5 ? 'rgba(226, 232, 240, 0.75)' : 'rgba(16, 185, 129, 0.78)';
+          ctx.fillRect(bx, by, Math.max(1, barW - 2), bh);
+        }
+      } else {
+        ctx.fillStyle = '#64748B';
+        ctx.textAlign = 'center';
+        ctx.fillText('Finish a trial or click +1,000', px0 + pw * 0.5, py0 + ph * 0.5);
+      }
+
+      // Theoretical PDF curve overlay
+      if (canTheory) {
+        ctx.strokeStyle = tc.warm;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let i = 0; i <= theorySamples; i++) {
+          const x = px0 + (i / theorySamples) * pw;
+          const y = py0 + ph - Math.min(1, theoryVals[i] / maxDensity) * ph;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        ctx.font = '10px Consolas, monospace';
+        ctx.fillStyle = tc.warm;
+        ctx.textAlign = 'right';
+        const theoryName = state.reinforce === 1
+          ? (state.startWhite === 1 && state.startGreen === 1 ? 'Uniform(0,1)' : `Beta(${state.startWhite},${state.startGreen})`)
+          : 'Binomial Bell';
+        ctx.fillText(`— ${theoryName}`, r.x + r.w - 12, r.y + 18);
+      }
+    }
+
+    // Wire UI
+    const btnTheme = document.getElementById('btn-theme');
+    Theme.initButton(btnTheme);
+    btnTheme.addEventListener('click', render);
+
+    document.getElementById('btn-play').addEventListener('click', () => {
+      state.running = !state.running;
+      syncUI();
+    });
+    document.getElementById('btn-flip1').addEventListener('click', () => {
+      state.running = false;
+      stepOneFlip();
+      syncUI();
+      render();
+    });
+    document.getElementById('btn-flip10').addEventListener('click', () => {
+      state.running = false;
+      for (let i = 0; i < 10; i++) stepOneFlip();
+      syncUI();
+      render();
+    });
+    document.getElementById('btn-trial1').addEventListener('click', () => {
+      runFastTrial(true);
+      syncUI();
+      render();
+    });
+    document.getElementById('btn-trial100').addEventListener('click', () => {
+      for (let i = 0; i < 100; i++) runFastTrial(i >= 80);
+      syncUI();
+      render();
+    });
+    document.getElementById('btn-trial1000').addEventListener('click', () => {
+      for (let i = 0; i < 1000; i++) runFastTrial(i >= 980);
+      syncUI();
+      render();
+    });
+    document.getElementById('btn-reset').addEventListener('click', resetAll);
+
+    function updateParamLabels() {
+      document.getElementById('val-green').textContent = `${state.startGreen}`;
+      document.getElementById('val-white').textContent = `${state.startWhite}`;
+      const kText = state.reinforce === 0 ? '+0 (Fair Coin)' : state.reinforce === 1 ? '+1 (Pólya)' : `+${state.reinforce} (Strong)`;
+      document.getElementById('val-reinforce').textContent = kText;
+      document.getElementById('val-flips').textContent = `${state.flipsPerTrial}`;
+      document.getElementById('val-speed').textContent = SPEED_LEVELS[state.speedIdx].label;
+    }
+
+    document.getElementById('slider-green').addEventListener('input', (e) => {
+      state.startGreen = parseInt(e.target.value, 10);
+      updateParamLabels();
+      resetAll();
+    });
+    document.getElementById('slider-white').addEventListener('input', (e) => {
+      state.startWhite = parseInt(e.target.value, 10);
+      updateParamLabels();
+      resetAll();
+    });
+    document.getElementById('slider-reinforce').addEventListener('input', (e) => {
+      state.reinforce = parseInt(e.target.value, 10);
+      updateParamLabels();
+      resetAll();
+    });
+    document.getElementById('slider-flips').addEventListener('input', (e) => {
+      state.flipsPerTrial = parseInt(e.target.value, 10);
+      updateParamLabels();
+      resetAll();
+    });
+    document.getElementById('slider-speed').addEventListener('input', (e) => {
+      state.speedIdx = parseInt(e.target.value, 10) - 1;
+      updateParamLabels();
+    });
+
+    document.getElementById('check-focus').addEventListener('change', (e) => {
+      state.singleFocus = e.target.checked;
+      render();
+    });
+    document.getElementById('check-envelope').addEventListener('change', (e) => {
+      state.showEnvelope = e.target.checked;
+      render();
+    });
+    document.getElementById('check-theory').addEventListener('change', (e) => {
+      state.showTheory = e.target.checked;
+      render();
+    });
+
+    const PRESETS = {
+      classic: { g: 1, w: 1, k: 1, n: 200 },
+      fair: { g: 1, w: 1, k: 0, n: 200 },
+      dome: { g: 3, w: 3, k: 1, n: 200 },
+      headstart: { g: 1, w: 4, k: 1, n: 200 },
+      polarize: { g: 1, w: 1, k: 3, n: 200 }
+    };
+
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = PRESETS[btn.dataset.preset];
+        if (!p) return;
+        state.startGreen = p.g;
+        state.startWhite = p.w;
+        state.reinforce = p.k;
+        state.flipsPerTrial = p.n;
+        document.getElementById('slider-green').value = p.g;
+        document.getElementById('slider-white').value = p.w;
+        document.getElementById('slider-reinforce').value = p.k;
+        document.getElementById('slider-flips').value = p.n;
+        updateParamLabels();
+        resetAll();
+      });
+    });
+
+    const safety = createSafetyController({
+      maxStepMs: 10.5,
+      getRunning: () => state.running,
+      setRunning: (v) => { state.running = v; syncUI(); }
+    });
+
+    window.addEventListener('resize', render);
+
+    let lastTime = performance.now();
+    let flipAccum = 0;
+
+    function loop(now) {
+      const dt = Math.min(0.1, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (state.flashAlpha > 0) {
+        state.flashAlpha = Math.max(0, state.flashAlpha - dt * 4.5);
+      }
+
+      let dirty = state.flashAlpha > 0;
+      if (state.running) {
+        const spd = SPEED_LEVELS[state.speedIdx];
+        const t0 = performance.now();
+        if (spd.trialsPerFrame > 0) {
+          const allowed = safety.allowedSteps(spd.trialsPerFrame);
+          for (let i = 0; i < allowed; i++) {
+            runFastTrial(i === allowed - 1);
+          }
+          dirty = true;
+        } else {
+          flipAccum += dt * spd.flipsPerSec;
+          const steps = Math.floor(flipAccum);
+          if (steps > 0) {
+            flipAccum -= steps;
+            const allowed = safety.allowedSteps(Math.min(steps, 60));
+            for (let i = 0; i < allowed; i++) stepOneFlip();
+            dirty = true;
+          }
+        }
+        safety.recordFrameCost(performance.now() - t0);
+      }
+
+      if (dirty) {
+        syncUI();
+        render();
+      }
+      requestAnimationFrame(loop);
+    }
+
+    updateParamLabels();
+    resetAll();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

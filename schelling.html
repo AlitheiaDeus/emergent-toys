@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Schelling Segregation // Emergent Toys</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./shared/theme.css" />
+  <script src="./shared/runtime.js"></script>
+</head>
+<body class="flex flex-col md:flex-row h-screen w-screen bg-[#07080b] text-slate-200 overflow-hidden">
+
+  <!-- Sidebar -->
+  <aside class="w-full md:w-[320px] md:min-w-[320px] md:max-w-[320px] h-[44vh] md:h-full bg-[#0d1017] border-b md:border-b-0 md:border-r border-[#1f2735] flex flex-col z-20 shrink-0">
+    <div class="px-3.5 py-2.5 border-b border-[#1f2735] flex items-center justify-between bg-[#0a0d13]">
+      <div class="flex items-center gap-2">
+        <a href="./index.html" class="px-2 py-1 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#263042] text-[10px] font-mono-code text-slate-300 transition">&larr; Hub</a>
+        <span class="text-xs font-bold tracking-wider uppercase text-slate-100">Schelling Lab</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="btn-theme" class="theme-btn">Theme: Chalk</button>
+        <span id="status-badge" class="px-2 py-0.5 text-[10px] font-mono-code uppercase tracking-wider rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Active</span>
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-3.5 space-y-3.5">
+      <!-- Playback Controls -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Simulation</span>
+          <span id="round-counter" class="text-[11px] font-mono-code text-cyan-300">Round 0</span>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button id="btn-play" class="py-1.5 px-2 rounded bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 text-xs font-medium transition">Pause</button>
+          <button id="btn-step" class="py-1.5 px-2 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-slate-200 text-xs font-medium transition">Step</button>
+          <button id="btn-reset" class="py-1.5 px-2 rounded bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 text-xs font-medium transition">Reshuffle</button>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-speed" class="text-slate-400">Speed</label>
+            <span id="val-speed" class="font-mono-code text-cyan-300">12 r/s</span>
+          </div>
+          <input id="slider-speed" type="range" min="1" max="60" value="12" class="w-full" />
+        </div>
+      </section>
+
+      <!-- Neighbor Preference Rule -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-3">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Neighbor Rule</span>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-tol" class="text-slate-400">Min Matching Neighbors</label>
+            <span id="val-tol" class="font-mono-code text-amber-300">3 / 8 (37.5%)</span>
+          </div>
+          <input id="slider-tol" type="range" min="1" max="7" step="1" value="3" class="w-full" />
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button data-rule="total8" class="rule-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200">n / 8 Total</button>
+          <button data-rule="occupied" class="rule-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">n / Occupied</button>
+        </div>
+        <div class="grid grid-cols-3 gap-1">
+          <button data-move="random" class="move-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200">Random Gap</button>
+          <button data-move="nearest" class="move-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Nearest Happy</button>
+          <button data-move="adjacent" class="move-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Adjacent Walk</button>
+        </div>
+        <label class="flex items-center justify-between cursor-pointer pt-1 border-t border-[#1f2735]">
+          <span class="text-[11px] text-slate-400">Highlight Unhappy Agents</span>
+          <input id="check-unhappy" type="checkbox" checked class="w-4 h-4 rounded accent-cyan-400 bg-[#0b0e14] border-[#263042]" />
+        </label>
+      </section>
+
+      <!-- Population & Board -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-3">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Board &amp; Communities</span>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button data-comm="2" class="comm-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200">2 Groups</button>
+          <button data-comm="3" class="comm-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">3 Groups</button>
+          <button data-comm="4" class="comm-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">4 Groups</button>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-vacancy" class="text-slate-400">Empty Gap Density</label>
+            <span id="val-vacancy" class="font-mono-code text-emerald-300">15%</span>
+          </div>
+          <input id="slider-vacancy" type="range" min="5" max="50" step="1" value="15" class="w-full" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div class="space-y-1">
+            <label for="select-grid" class="block text-[10px] text-slate-400">Grid Size</label>
+            <select id="select-grid" class="w-full bg-[#0b0e14] border border-[#263042] rounded px-2 py-1 text-xs font-mono-code text-slate-200 focus:outline-none focus:border-cyan-400">
+              <option value="32">32 &times; 32</option>
+              <option value="48">48 &times; 48</option>
+              <option value="64" selected>64 &times; 64</option>
+              <option value="96">96 &times; 96</option>
+              <option value="128">128 &times; 128</option>
+            </select>
+          </div>
+          <div class="space-y-1">
+            <label class="block text-[10px] text-slate-400">Boundary</label>
+            <div class="grid grid-cols-2 gap-1">
+              <button data-boundary="terrarium" class="boundary-btn py-1 px-1 rounded text-[10px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200">Box</button>
+              <button data-boundary="wrap" class="boundary-btn py-1 px-1 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">3&times;3 Wrap</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive Brush -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Paint Brush</span>
+        <div id="brush-bar" class="grid grid-cols-5 gap-1"></div>
+      </section>
+
+      <!-- Live Convergence Telemetry -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Settling Curve</span>
+          <span id="val-segregation" class="text-[10px] font-mono-code text-amber-300">Same-Nbr: 0%</span>
+        </div>
+        <canvas id="spark-chart" width="268" height="82" class="w-full bg-[#0b0e14] border border-[#263042] rounded"></canvas>
+        <div class="flex justify-between text-[10px] font-mono-code text-slate-400">
+          <span class="text-cyan-300">&#9632; Satisfied %</span>
+          <span class="text-amber-300">&#9632; Same-Color Nbr %</span>
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <!-- Main Viewport -->
+  <main id="viewport-container" class="flex-1 h-[56vh] md:h-full relative bg-[#07080b] flex items-center justify-center overflow-hidden">
+    <canvas id="sim-canvas" class="block pixel-canvas"></canvas>
+
+    <div class="absolute top-3 right-3 flex flex-wrap items-center gap-2 pointer-events-none">
+      <div class="px-2.5 py-1 rounded bg-[#0d1017]/90 border border-[#1f2735] flex items-center gap-1.5">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400">Satisfied</span>
+        <span id="badge-sat" class="text-xs font-mono-code text-cyan-300">0.0%</span>
+      </div>
+      <div class="px-2.5 py-1 rounded bg-[#0d1017]/90 border border-[#1f2735] flex items-center gap-1.5">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400">Unhappy</span>
+        <span id="badge-unhappy" class="text-xs font-mono-code text-rose-300">0</span>
+      </div>
+      <div class="px-2.5 py-1 rounded bg-[#0d1017]/90 border border-[#1f2735] flex items-center gap-1.5">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400">Segregation</span>
+        <span id="badge-seg" class="text-xs font-mono-code text-amber-300">0.0%</span>
+      </div>
+    </div>
+
+    <div class="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-[#0d1017]/85 border border-[#1f2735] text-[11px] text-slate-400 pointer-events-none whitespace-nowrap">
+      Left-drag to paint communities or gaps &bull; Scroll to zoom &bull; Right-drag to pan
+    </div>
+  </main>
+
+  <script>
+    const { cyrb128, mulberry32, packRGBA, Theme, createCamera, createSafetyController } = window.ToysRuntime;
+
+    const COMMUNITY_HEX = ['#000000', '#00E5C3', '#FF5378', '#FFB800', '#A78BFA'];
+    const COMMUNITY_RGB = [
+      [15, 20, 18],
+      [0, 229, 195],
+      [255, 83, 120],
+      [255, 184, 0],
+      [167, 139, 250]
+    ];
+
+    const state = {
+      gridSize: 64,
+      communities: 2,
+      vacancy: 0.15,
+      tolerance: 3,       // n in n/8
+      ruleMode: 'total8', // 'total8' | 'occupied'
+      movePolicy: 'random', // 'random' | 'nearest' | 'adjacent'
+      boundary: 'terrarium', // 'terrarium' | 'wrap'
+      highlightUnhappy: true,
+      brush: 1,
+      running: true,
+      settled: false,
+      stagnant: false,
+      bestUnhappy: Infinity,
+      stagnantRounds: 0,
+      speed: 12,
+      round: 0,
+      seedNonce: 1,
+      grid: null,
+      unhappyMask: null,
+      occupiedCount: 0,
+      unhappyCount: 0,
+      satisfiedPct: 0,
+      segregationPct: 0,
+      history: [] // { sat, seg }
+    };
+
+    const viewport = document.getElementById('viewport-container');
+    const mainCanvas = document.getElementById('sim-canvas');
+    const mainCtx = mainCanvas.getContext('2d');
+    const offscreen = document.createElement('canvas');
+    const offCtx = offscreen.getContext('2d');
+    const sparkCanvas = document.getElementById('spark-chart');
+    const sparkCtx = sparkCanvas.getContext('2d');
+
+    let imgData = null;
+    let buf32 = null;
+    let rng = mulberry32(cyrb128('SCHELLING-1')[0]);
+    let boardRect = { x: 0, y: 0, size: 100 };
+
+    const camera = createCamera(
+      mainCanvas,
+      () => render(),
+      () => state.boundary === 'wrap' && boardRect.size > 0
+        ? { ox: -boardRect.size * 0.5, oy: -boardRect.size * 0.5, w: boardRect.size, h: boardRect.size }
+        : null
+    );
+
+    function hexToRgb(hex) {
+      const h = (hex || '#0F1412').replace('#', '');
+      return [
+        parseInt(h.slice(0, 2), 16) || 15,
+        parseInt(h.slice(2, 4), 16) || 20,
+        parseInt(h.slice(4, 6), 16) || 18
+      ];
+    }
+
+    function allocateGrid() {
+      const W = state.gridSize;
+      state.grid = new Uint8Array(W * W);
+      state.unhappyMask = new Uint8Array(W * W);
+      offscreen.width = W;
+      offscreen.height = W;
+      imgData = offCtx.createImageData(W, W);
+      buf32 = new Uint32Array(imgData.data.buffer);
+    }
+
+    function isSatisfiedAt(x, y, type) {
+      const W = state.gridSize;
+      const g = state.grid;
+      const wrap = state.boundary === 'wrap';
+      let same = 0;
+      let occ = 0;
+
+      for (let dy = -1; dy <= 1; dy++) {
+        let ny = y + dy;
+        if (ny < 0 || ny >= W) {
+          if (!wrap) continue;
+          ny = (ny + W) % W;
+        }
+        const rowOff = ny * W;
+        for (let dx = -1; dx <= 1; dx++) {
+          if (dx === 0 && dy === 0) continue;
+          let nx = x + dx;
+          if (nx < 0 || nx >= W) {
+            if (!wrap) continue;
+            nx = (nx + W) % W;
+          }
+          const nb = g[rowOff + nx];
+          if (nb !== 0) {
+            occ++;
+            if (nb === type) same++;
+          }
+        }
+      }
+
+      if (state.ruleMode === 'total8') {
+        return { ok: same >= state.tolerance, same, occ };
+      }
+      if (occ === 0) return { ok: true, same: 0, occ: 0 };
+      return { ok: (same / occ) >= (state.tolerance / 8), same, occ };
+    }
+
+    function evaluateBoard() {
+      const W = state.gridSize;
+      const g = state.grid;
+      const mask = state.unhappyMask;
+      let occTotal = 0;
+      let unhappy = 0;
+      let segSum = 0;
+      let segDenom = 0;
+
+      for (let y = 0; y < W; y++) {
+        const rowOff = y * W;
+        for (let x = 0; x < W; x++) {
+          const idx = rowOff + x;
+          const t = g[idx];
+          if (t === 0) {
+            mask[idx] = 0;
+            continue;
+          }
+          occTotal++;
+          const res = isSatisfiedAt(x, y, t);
+          if (!res.ok) {
+            mask[idx] = 1;
+            unhappy++;
+          } else {
+            mask[idx] = 0;
+          }
+          if (res.occ > 0) {
+            segSum += res.same / res.occ;
+            segDenom++;
+          }
+        }
+      }
+
+      state.occupiedCount = occTotal;
+      state.unhappyCount = unhappy;
+      state.satisfiedPct = occTotal > 0 ? ((occTotal - unhappy) / occTotal) * 100 : 100;
+      state.segregationPct = segDenom > 0 ? (segSum / segDenom) * 100 : 0;
+      state.settled = unhappy === 0;
+    }
+
+    function recordHistory() {
+      state.history.push({ sat: state.satisfiedPct, seg: state.segregationPct });
+      if (state.history.length > 260) {
+        // Keep first point + thin older history slightly to preserve full arc
+        const next = [state.history[0]];
+        for (let i = 1; i < state.history.length; i += 2) {
+          next.push(state.history[i]);
+        }
+        state.history = next;
+      }
+    }
+
+    function resetBoard() {
+      allocateGrid();
+      state.seedNonce++;
+      rng = mulberry32(cyrb128(`SCHELLING-${state.seedNonce}-${state.gridSize}`)[0]);
+      const N = state.gridSize * state.gridSize;
+      const g = state.grid;
+      const occProb = 1 - state.vacancy;
+
+      for (let i = 0; i < N; i++) {
+        if (rng() < occProb) {
+          g[i] = 1 + Math.floor(rng() * state.communities);
+        } else {
+          g[i] = 0;
+        }
+      }
+
+      state.round = 0;
+      state.history = [];
+      state.settled = false;
+      state.stagnant = false;
+      state.bestUnhappy = Infinity;
+      state.stagnantRounds = 0;
+      evaluateBoard();
+      state.bestUnhappy = state.unhappyCount;
+      recordHistory();
+      if (!state.settled) state.running = true;
+      syncUI();
+      render();
+      renderSparkline();
+    }
+
+    function stepRound() {
+      const W = state.gridSize;
+      const N = W * W;
+      const g = state.grid;
+      const mask = state.unhappyMask;
+      const wrap = state.boundary === 'wrap';
+
+      const movers = [];
+      const empties = [];
+      for (let i = 0; i < N; i++) {
+        if (g[i] === 0) empties.push(i);
+        else if (mask[i] === 1) movers.push(i);
+      }
+
+      if (movers.length === 0 || empties.length === 0) {
+        state.settled = movers.length === 0;
+        state.stagnant = movers.length > 0 && empties.length === 0;
+        state.running = false;
+        syncUI();
+        return;
+      }
+
+      // Fisher-Yates shuffle movers
+      for (let i = movers.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        const tmp = movers[i]; movers[i] = movers[j]; movers[j] = tmp;
+      }
+
+      let movedAny = false;
+      if (state.movePolicy === 'random') {
+        for (let m = 0; m < movers.length; m++) {
+          const fromIdx = movers[m];
+          const type = g[fromIdx];
+          if (type === 0) continue;
+          const ei = Math.floor(rng() * empties.length);
+          const toIdx = empties[ei];
+          g[toIdx] = type;
+          g[fromIdx] = 0;
+          empties[ei] = fromIdx;
+          movedAny = true;
+        }
+      } else if (state.movePolicy === 'adjacent') {
+        const adjEmpties = [];
+        for (let m = 0; m < movers.length; m++) {
+          const fromIdx = movers[m];
+          const type = g[fromIdx];
+          if (type === 0) continue;
+          const fx = fromIdx % W;
+          const fy = (fromIdx / W) | 0;
+          adjEmpties.length = 0;
+
+          for (let dy = -1; dy <= 1; dy++) {
+            let ny = fy + dy;
+            if (ny < 0 || ny >= W) {
+              if (!wrap) continue;
+              ny = (ny + W) % W;
+            }
+            for (let dx = -1; dx <= 1; dx++) {
+              if (dx === 0 && dy === 0) continue;
+              let nx = fx + dx;
+              if (nx < 0 || nx >= W) {
+                if (!wrap) continue;
+                nx = (nx + W) % W;
+              }
+              const nIdx = ny * W + nx;
+              if (g[nIdx] === 0) adjEmpties.push(nIdx);
+            }
+          }
+
+          if (adjEmpties.length === 0) continue;
+          // Temporarily vacate self and prefer a happy adjacent gap, else random adjacent gap
+          g[fromIdx] = 0;
+          let chosenIdx = -1;
+          for (let k = adjEmpties.length - 1; k > 0; k--) {
+            const j = Math.floor(rng() * (k + 1));
+            const tmp = adjEmpties[k]; adjEmpties[k] = adjEmpties[j]; adjEmpties[j] = tmp;
+          }
+          for (let k = 0; k < adjEmpties.length; k++) {
+            const cand = adjEmpties[k];
+            if (isSatisfiedAt(cand % W, (cand / W) | 0, type).ok) {
+              chosenIdx = cand;
+              break;
+            }
+          }
+          if (chosenIdx === -1) chosenIdx = adjEmpties[0];
+          g[chosenIdx] = type;
+          movedAny = true;
+        }
+      } else {
+        // Nearest happy gap (sampled up to 72 empty candidates for O(N) speed)
+        const sampleCap = Math.min(empties.length, 72);
+        for (let m = 0; m < movers.length; m++) {
+          const fromIdx = movers[m];
+          const type = g[fromIdx];
+          if (type === 0) continue;
+          const fx = fromIdx % W;
+          const fy = (fromIdx / W) | 0;
+
+          // Temporarily vacate so self doesn't count as neighbor
+          g[fromIdx] = 0;
+          let bestHappyEi = -1;
+          let bestHappyDist = Infinity;
+          let bestAnyEi = -1;
+          let bestAnyDist = Infinity;
+
+          for (let s = 0; s < sampleCap; s++) {
+            const ei = sampleCap === empties.length ? s : Math.floor(rng() * empties.length);
+            const candIdx = empties[ei];
+            const cx = candIdx % W;
+            const cy = (candIdx / W) | 0;
+            let dx = Math.abs(cx - fx);
+            let dy = Math.abs(cy - fy);
+            if (wrap) {
+              if (dx > W * 0.5) dx = W - dx;
+              if (dy > W * 0.5) dy = W - dy;
+            }
+            const d2 = dx * dx + dy * dy;
+            if (d2 < bestAnyDist) {
+              bestAnyDist = d2;
+              bestAnyEi = ei;
+            }
+            if (d2 < bestHappyDist && isSatisfiedAt(cx, cy, type).ok) {
+              bestHappyDist = d2;
+              bestHappyEi = ei;
+            }
+          }
+
+          const chosenEi = bestHappyEi !== -1 ? bestHappyEi : bestAnyEi;
+          const toIdx = empties[chosenEi];
+          g[toIdx] = type;
+          empties[chosenEi] = fromIdx;
+          movedAny = true;
+        }
+      }
+
+      state.round++;
+      evaluateBoard();
+      recordHistory();
+      if (state.settled) {
+        state.stagnant = false;
+        state.running = false;
+      } else if (!movedAny) {
+        state.stagnant = true;
+        state.running = false;
+      } else {
+        if (state.unhappyCount < state.bestUnhappy) {
+          state.bestUnhappy = state.unhappyCount;
+          state.stagnantRounds = 0;
+        } else {
+          state.stagnantRounds++;
+          if (state.stagnantRounds >= 60) {
+            state.stagnant = true;
+            state.running = false;
+          }
+        }
+      }
+      syncUI();
+      renderSparkline();
+    }
+
+    function render() {
+      const rect = viewport.getBoundingClientRect();
+      const vw = Math.max(100, Math.floor(rect.width));
+      const vh = Math.max(100, Math.floor(rect.height));
+      if (mainCanvas.width !== vw || mainCanvas.height !== vh) {
+        mainCanvas.width = vw;
+        mainCanvas.height = vh;
+      }
+
+      const tc = Theme.colors();
+      const [bgR, bgG, bgB] = hexToRgb(tc.bgMain);
+      const gapPack = packRGBA(bgR, bgG, bgB, 255);
+      const commPacks = [gapPack];
+      for (let c = 1; c <= 4; c++) {
+        const [r, g, b] = COMMUNITY_RGB[c];
+        commPacks.push(packRGBA(r, g, b, 255));
+      }
+
+      const W = state.gridSize;
+      const g = state.grid;
+      const mask = state.unhappyMask;
+      const showUnhappy = state.highlightUnhappy;
+
+      for (let i = 0; i < W * W; i++) {
+        const t = g[i];
+        if (t === 0) {
+          buf32[i] = gapPack;
+        } else if (showUnhappy && mask[i] === 1) {
+          // Slightly brighten unhappy cells on the offscreen texture
+          const [r, gr, b] = COMMUNITY_RGB[t];
+          buf32[i] = packRGBA(
+            Math.min(255, Math.round(r * 0.65 + 90)),
+            Math.min(255, Math.round(gr * 0.65 + 90)),
+            Math.min(255, Math.round(b * 0.65 + 90)),
+            255
+          );
+        } else {
+          buf32[i] = commPacks[t];
+        }
+      }
+      offCtx.putImageData(imgData, 0, 0);
+
+      mainCtx.setTransform(1, 0, 0, 1, 0, 0);
+      mainCtx.fillStyle = tc.bgMain;
+      mainCtx.fillRect(0, 0, vw, vh);
+
+      const pad = 36;
+      const isWrap = state.boundary === 'wrap';
+      const baseSize = Math.max(80, Math.min(vw - pad * 2, vh - pad * 2));
+      const size = isWrap ? Math.floor(baseSize / 3) : baseSize;
+      boardRect = { x: -size * 0.5, y: -size * 0.5, size };
+
+      mainCtx.save();
+      camera.applyTransform(mainCtx);
+      mainCtx.imageSmoothingEnabled = false;
+
+      const tileOffsets = isWrap
+        ? [-1, 0, 1]
+        : [0];
+      const step = size / W;
+      const cellPx = step * camera.zoom;
+      const drawDots = showUnhappy && cellPx >= 4.5 && state.unhappyCount > 0;
+      const dotR = Math.max(1, step * 0.19);
+
+      for (const ty of tileOffsets) {
+        for (const tx of tileOffsets) {
+          const ox = boardRect.x + tx * size;
+          const oy = boardRect.y + ty * size;
+          mainCtx.drawImage(offscreen, ox, oy, size, size);
+
+          if (drawDots) {
+            mainCtx.fillStyle = '#FFFFFF';
+            for (let y = 0; y < W; y++) {
+              const rowOff = y * W;
+              for (let x = 0; x < W; x++) {
+                if (mask[rowOff + x] === 1) {
+                  const cx = ox + (x + 0.5) * step;
+                  const cy = oy + (y + 0.5) * step;
+                  mainCtx.fillRect(cx - dotR, cy - dotR, dotR * 2, dotR * 2);
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // Primary board border (subtle dashed seam in 3x3 wrap mode)
+      mainCtx.strokeStyle = isWrap ? tc.accent : tc.border;
+      mainCtx.lineWidth = (isWrap ? 1.0 : 1.5) / camera.zoom;
+      if (isWrap) {
+        mainCtx.globalAlpha = 0.45;
+        mainCtx.setLineDash([4 / camera.zoom, 4 / camera.zoom]);
+      }
+      mainCtx.strokeRect(boardRect.x, boardRect.y, size, size);
+      mainCtx.setLineDash([]);
+      mainCtx.globalAlpha = 1;
+      mainCtx.restore();
+    }
+
+    function renderSparkline() {
+      const ctx = sparkCtx;
+      const w = sparkCanvas.width;
+      const h = sparkCanvas.height;
+      const tc = Theme.colors();
+
+      ctx.fillStyle = tc.bgMain;
+      ctx.fillRect(0, 0, w, h);
+
+      // Grid lines at 25%, 50%, 75%
+      ctx.strokeStyle = tc.border;
+      ctx.globalAlpha = 0.4;
+      ctx.lineWidth = 1;
+      for (const frac of [0.25, 0.5, 0.75]) {
+        const y = h - frac * h;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      const hist = state.history;
+      if (hist.length < 2) return;
+
+      function drawLine(getter, color) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.75;
+        ctx.beginPath();
+        for (let i = 0; i < hist.length; i++) {
+          const px = (i / (hist.length - 1)) * (w - 8) + 4;
+          const py = h - 4 - (getter(hist[i]) / 100) * (h - 8);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+
+      drawLine((d) => d.seg, tc.warm);
+      drawLine((d) => d.sat, tc.accent);
+    }
+
+    function syncUI() {
+      document.getElementById('round-counter').textContent = `Round ${state.round}`;
+      document.getElementById('badge-sat').textContent = `${state.satisfiedPct.toFixed(1)}%`;
+      document.getElementById('badge-unhappy').textContent = `${state.unhappyCount}`;
+      document.getElementById('badge-seg').textContent = `${state.segregationPct.toFixed(1)}%`;
+      document.getElementById('val-segregation').textContent = `Same-Nbr: ${state.segregationPct.toFixed(1)}%`;
+
+      const badge = document.getElementById('status-badge');
+      const playBtn = document.getElementById('btn-play');
+      if (state.settled) {
+        badge.textContent = 'Settled';
+        badge.className = 'px-2 py-0.5 text-[10px] font-mono-code uppercase tracking-wider rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/50';
+      } else if (state.stagnant) {
+        badge.textContent = 'Stagnant';
+        badge.className = 'px-2 py-0.5 text-[10px] font-mono-code uppercase tracking-wider rounded bg-rose-500/20 text-rose-300 border border-rose-500/40';
+      } else if (state.running) {
+        badge.textContent = 'Active';
+        badge.className = 'px-2 py-0.5 text-[10px] font-mono-code uppercase tracking-wider rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+      } else {
+        badge.textContent = 'Paused';
+        badge.className = 'px-2 py-0.5 text-[10px] font-mono-code uppercase tracking-wider rounded bg-amber-500/15 text-amber-300 border border-amber-500/30';
+      }
+
+      playBtn.textContent = state.running ? 'Pause' : 'Play';
+      playBtn.className = state.running
+        ? 'py-1.5 px-2 rounded bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 text-xs font-medium transition'
+        : 'py-1.5 px-2 rounded bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-200 text-xs font-medium transition';
+    }
+
+    function rebuildBrushBar() {
+      const bar = document.getElementById('brush-bar');
+      bar.innerHTML = '';
+      if (state.brush > state.communities) state.brush = 1;
+      const items = [{ id: 0, label: 'Gap', color: null }];
+      for (let c = 1; c <= state.communities; c++) {
+        items.push({ id: c, label: `G${c}`, color: COMMUNITY_HEX[c] });
+      }
+      for (const item of items) {
+        const btn = document.createElement('button');
+        const active = state.brush === item.id;
+        btn.className = active
+          ? 'py-1.5 px-1 rounded text-[10px] font-mono-code border bg-cyan-500/20 border-cyan-400/60 text-cyan-200 flex items-center justify-center gap-1'
+          : 'py-1.5 px-1 rounded text-[10px] font-mono-code border bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500 flex items-center justify-center gap-1';
+        btn.innerHTML = item.color
+          ? `<span class="w-2 h-2 inline-block" style="background:${item.color}"></span>${item.label}`
+          : item.label;
+        btn.addEventListener('click', () => {
+          state.brush = item.id;
+          rebuildBrushBar();
+        });
+        bar.appendChild(btn);
+      }
+    }
+
+    // Painting interaction
+    let painting = false;
+    function paintAt(clientX, clientY) {
+      const world = camera.screenToWorld(clientX, clientY);
+      const W = state.gridSize;
+      const isWrap = state.boundary === 'wrap';
+      let gx = Math.floor(((world.x - boardRect.x) / boardRect.size) * W);
+      let gy = Math.floor(((world.y - boardRect.y) / boardRect.size) * W);
+      if (isWrap) {
+        gx = ((gx % W) + W) % W;
+        gy = ((gy % W) + W) % W;
+      } else if (gx < 0 || gx >= W || gy < 0 || gy >= W) {
+        return;
+      }
+      const radius = W >= 96 ? 2 : 1;
+      let changed = false;
+      for (let dy = -radius; dy <= radius; dy++) {
+        for (let dx = -radius; dx <= radius; dx++) {
+          if (dx * dx + dy * dy > radius * radius) continue;
+          let x = gx + dx;
+          let y = gy + dy;
+          if (isWrap) {
+            x = ((x % W) + W) % W;
+            y = ((y % W) + W) % W;
+          } else if (x < 0 || x >= W || y < 0 || y >= W) {
+            continue;
+          }
+          const idx = y * W + x;
+          if (state.grid[idx] !== state.brush) {
+            state.grid[idx] = state.brush;
+            changed = true;
+          }
+        }
+      }
+      if (changed) {
+        state.stagnant = false;
+        state.stagnantRounds = 0;
+        evaluateBoard();
+        state.bestUnhappy = state.unhappyCount;
+        syncUI();
+        render();
+      }
+    }
+
+    mainCanvas.addEventListener('pointerdown', (e) => {
+      if (e.button === 0 && !e.altKey) {
+        painting = true;
+        mainCanvas.setPointerCapture(e.pointerId);
+        paintAt(e.clientX, e.clientY);
+      }
+    });
+    mainCanvas.addEventListener('pointermove', (e) => {
+      if (painting && !camera.isPanning) paintAt(e.clientX, e.clientY);
+    });
+    function stopPaint(e) {
+      if (!painting) return;
+      painting = false;
+      if (mainCanvas.hasPointerCapture(e.pointerId)) mainCanvas.releasePointerCapture(e.pointerId);
+    }
+    mainCanvas.addEventListener('pointerup', stopPaint);
+    mainCanvas.addEventListener('pointercancel', stopPaint);
+
+    // Wire UI controls
+    const btnTheme = document.getElementById('btn-theme');
+    Theme.initButton(btnTheme);
+    btnTheme.addEventListener('click', () => { render(); renderSparkline(); });
+
+    document.getElementById('btn-play').addEventListener('click', () => {
+      if (state.settled) {
+        evaluateBoard();
+        if (state.settled) return;
+      }
+      if (state.stagnant) {
+        state.stagnant = false;
+        state.stagnantRounds = 0;
+        state.bestUnhappy = state.unhappyCount;
+      }
+      state.running = !state.running;
+      syncUI();
+    });
+    document.getElementById('btn-step').addEventListener('click', () => {
+      state.running = false;
+      stepRound();
+      render();
+    });
+    document.getElementById('btn-reset').addEventListener('click', resetBoard);
+
+    document.getElementById('slider-speed').addEventListener('input', (e) => {
+      state.speed = parseInt(e.target.value, 10);
+      document.getElementById('val-speed').textContent = `${state.speed} r/s`;
+    });
+
+    document.getElementById('slider-tol').addEventListener('input', (e) => {
+      state.tolerance = parseInt(e.target.value, 10);
+      document.getElementById('val-tol').textContent = `${state.tolerance} / 8 (${(state.tolerance * 12.5).toFixed(1)}%)`;
+      evaluateBoard();
+      if (!state.settled) state.running = true;
+      syncUI();
+      render();
+    });
+
+    document.getElementById('slider-vacancy').addEventListener('input', (e) => {
+      const pct = parseInt(e.target.value, 10);
+      state.vacancy = pct / 100;
+      document.getElementById('val-vacancy').textContent = `${pct}%`;
+      resetBoard();
+    });
+
+    document.getElementById('select-grid').addEventListener('change', (e) => {
+      state.gridSize = parseInt(e.target.value, 10);
+      resetBoard();
+      camera.reset(0, 0, 1);
+    });
+
+    document.getElementById('check-unhappy').addEventListener('change', (e) => {
+      state.highlightUnhappy = e.target.checked;
+      render();
+    });
+
+    function wireGroup(selector, activeKey, onPick) {
+      document.querySelectorAll(selector).forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset[activeKey];
+          document.querySelectorAll(selector).forEach((b) => {
+            const on = b.dataset[activeKey] === val;
+            b.className = on
+              ? `${selector.slice(1)} py-1.5 px-1 rounded text-[10px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200`
+              : `${selector.slice(1)} py-1.5 px-1 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500`;
+          });
+          onPick(val);
+        });
+      });
+    }
+
+    wireGroup('.rule-btn', 'rule', (v) => {
+      state.ruleMode = v;
+      evaluateBoard();
+      if (!state.settled) state.running = true;
+      syncUI();
+      render();
+    });
+    wireGroup('.move-btn', 'move', (v) => {
+      state.movePolicy = v;
+      state.stagnant = false;
+      state.stagnantRounds = 0;
+      state.bestUnhappy = state.unhappyCount;
+    });
+    wireGroup('.comm-btn', 'comm', (v) => {
+      state.communities = parseInt(v, 10);
+      rebuildBrushBar();
+      resetBoard();
+    });
+    wireGroup('.boundary-btn', 'boundary', (v) => {
+      state.boundary = v;
+      state.stagnant = false;
+      state.stagnantRounds = 0;
+      evaluateBoard();
+      state.bestUnhappy = state.unhappyCount;
+      camera.reset(0, 0, 1);
+      syncUI();
+      render();
+    });
+
+    const safety = createSafetyController({
+      maxStepMs: 10.5,
+      getRunning: () => state.running,
+      setRunning: (v) => { state.running = v; syncUI(); }
+    });
+
+    window.addEventListener('resize', render);
+
+    let lastTime = performance.now();
+    let accum = 0;
+
+    function loop(now) {
+      const dt = Math.min(0.1, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (state.running && !state.settled) {
+        accum += dt * state.speed;
+        const requested = Math.floor(accum);
+        if (requested > 0) {
+          accum -= requested;
+          const allowed = safety.allowedSteps(Math.min(requested, 12));
+          const t0 = performance.now();
+          for (let i = 0; i < allowed && state.running && !state.settled; i++) {
+            stepRound();
+          }
+          safety.recordFrameCost(performance.now() - t0);
+          render();
+        }
+      }
+      requestAnimationFrame(loop);
+    }
+
+    rebuildBrushBar();
+    resetBoard();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

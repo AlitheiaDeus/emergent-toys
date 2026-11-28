@@ -6,13 +6,13 @@ A collection of self-contained HTML/Canvas simulations for cellular automata, *P
 
 ## Quick Launch
 
-Serve locally with any static HTTP server (avoids `file://` CORS restrictions when loading `manifest.json`):
+Run the included launcher (picks a random free port, prints `http://localhost:<port>/`, and opens your browser automatically):
 
 ```bash
-python -m http.server 8000
+python serve.py
 ```
 
-Then open [http://localhost:8000](http://localhost:8000).
+Or pass a specific port (`python serve.py 8000`) / skip auto-open (`python serve.py --no-open`).
 
 ---
 
@@ -25,6 +25,10 @@ Then open [http://localhost:8000](http://localhost:8000).
 | **[Particle Life](./particle_life.html)** | Spatial-hash multi-species attraction/repulsion, interactive 3-layer `N×N` coupling matrix (`FORCES`, `MIN_RAD`, `MAX_RAD`), 6 presets | Torus 3x3, 5-Tile Cross, Cube Net, Open Plane | ![Particle Life](./assets/particle_life.png) |
 | **[2D Boids Flocking](./boids.html)** | Spatial-hash Reynolds flocking (Separation, Alignment, Cohesion), paintable obstacles, attract/predator probes, autonomous hawk | Terrarium, Toroidal Wrap, Cube Net | ![2D Boids](./assets/boids.png) |
 | **[Percolation & Forest Fire](./percolation_fire.html)** | Static Site Percolation (Union-Find spanning clusters near $p_c \approx 0.5927$) + Drossel-Schwabl Forest Fire | Terrarium, 3x3 Wrap, Cube Net | ![Percolation and Forest Fire](./assets/percolation_fire.png) |
+| **[Schelling Segregation](./schelling.html)** | Colored communities with scattered gaps, `n/8` neighbor tolerance, random vs. nearest-happy relocation, live settling sparkline, interactive brush | Terrarium, Toroidal Wrap | — |
+| **[Pólya's Urn](./polya_urn.html)** | Self-reinforcing Green/White urn, spotlight trial ratio convergence with `±Δ` step-weight decay, multi-trial histogram + exact Beta/Binomial PDF overlay | Stochastic Lab | — |
+| **[Smith–Truchet Tiles](./truchet_tiles.html)** | Randomized quarter-circle arc tilings, exact internal closed loops vs. external strands tracer, non-mixing 2-color alternating zone fills, click-to-flip | Interactive Plane | — |
+| **[Branching Coins](./branching_coins.html)** | Parallel Galton–Watson coin duplication (2–5 colors), live Heads probability $p$ knob morphing 50/50 spike &harr; wide dome &harr; Yule/Pólya Uniform, 3-color Ternary Triangle simplex | Stochastic Lab | — |
 
 ---
 
