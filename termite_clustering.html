@@ -402,12 +402,22 @@
           } else {
             const gx = Math.floor(((w.x - t.x) / tileSize) * S);
             const gy = Math.floor(((w.y - t.y) / tileSize) * S);
-            const targetGrid = state.boundary === 'cubenet' ? state.cubeGrids[t.face] : state.grid;
+            const isCube = state.boundary === 'cubenet';
+            const isTerr = state.boundary === 'terrarium';
             for (let dy = -2; dy <= 2; dy++) {
               for (let dx = -2; dx <= 2; dx++) {
                 if (dx * dx + dy * dy > 5) continue;
-                const px = (gx + dx + S) % S, py = (gy + dy + S) % S;
-                targetGrid[py * S + px] = erase ? 0 : (rng() < 0.65 ? 1 : 0);
+                const val = erase ? 0 : (rng() < 0.65 ? 1 : 0);
+                if (isCube) {
+                  const target = CubeNet.mapCell(t.face, gx + dx, gy + dy, S, false);
+                  if (target) state.cubeGrids[target.face][target.y * S + target.x] = val;
+                } else if (isTerr) {
+                  const px = gx + dx, py = gy + dy;
+                  if (px >= 0 && px < S && py >= 0 && py < S) state.grid[py * S + px] = val;
+                } else {
+                  const px = (gx + dx + S) % S, py = (gy + dy + S) % S;
+                  state.grid[py * S + px] = val;
+                }
               }
             }
           }

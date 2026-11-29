@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plasmodium Colony — Emergent Toys</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./shared/theme.css" />
+  <script src="./shared/runtime.js"></script>
+  <style>
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      overflow: hidden;
+      user-select: none;
+    }
+    .font-mono-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-panel); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+    input[type="range"] { accent-color: #facc15; cursor: pointer; }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col md:flex-row overflow-hidden">
+
+  <!-- Control Sidebar -->
+  <aside class="w-full md:w-80 lg:w-84 h-[44vh] md:h-full bg-[#0d1017] border-b md:border-b-0 md:border-r border-[#1f2735] flex flex-col shrink-0 z-20">
+    <!-- Header -->
+    <div class="px-4 py-3 border-b border-[#1f2735] flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="./index.html" class="px-2 py-1 rounded bg-[#171c28] hover:bg-[#1e2536] border border-[#252f42] text-[11px] text-slate-300 transition shrink-0" title="Back to Hub">&larr; Hub</a>
+        <div class="min-w-0">
+          <h1 class="text-sm font-semibold tracking-tight text-slate-100 truncate">Plasmodium Colony</h1>
+          <p class="text-[11px] text-slate-400 truncate">Continuous Vascular Slime Mold</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-theme" class="px-2 py-1 rounded bg-[#171c28] hover:bg-[#1e2536] border border-[#252f42] text-[10px] font-mono-code text-slate-300 transition">Theme</button>
+        <span id="status-badge" class="px-2 py-0.5 text-[10px] font-mono-code uppercase tracking-wider rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Running</span>
+      </div>
+    </div>
+
+    <!-- Scrollable Controls -->
+    <div class="flex-1 overflow-y-auto p-3.5 space-y-3.5 text-xs">
+
+      <!-- Playback -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Simulation</span>
+          <span class="font-mono-code text-[11px] text-amber-300">Tick <span id="tick-counter">0</span></span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-play" class="py-1.5 px-3 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 font-medium text-xs transition flex items-center justify-center gap-1.5">
+            <span id="play-icon">&#10074;&#10074;</span> <span id="play-label">Pause</span>
+          </button>
+          <button id="btn-step" class="py-1.5 px-3 rounded bg-[#1a202c] hover:bg-[#242c3d] border border-[#2d3748] text-slate-200 text-xs font-medium transition">Step</button>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-speed" class="text-slate-400">Speed</label>
+            <span id="val-speed" class="font-mono-code text-slate-200">1.0x</span>
+          </div>
+          <input id="slider-speed" type="range" min="1" max="8" value="2" class="w-full" />
+        </div>
+      </section>
+
+      <!-- Brushes -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Canvas Brush</span>
+          <div class="flex items-center gap-1">
+            <span class="text-[10px] text-slate-500">Size:</span>
+            <button data-brush-size="8" class="brush-size-btn px-1.5 py-0.5 rounded text-[10px] border bg-[#171c28] border-[#252f42] text-slate-300">S</button>
+            <button data-brush-size="14" class="brush-size-btn px-1.5 py-0.5 rounded text-[10px] border bg-amber-500/20 border-amber-400/60 text-amber-200">M</button>
+            <button data-brush-size="22" class="brush-size-btn px-1.5 py-0.5 rounded text-[10px] border bg-[#171c28] border-[#252f42] text-slate-300">L</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button data-brush="oat" class="brush-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-amber-500/20 border-amber-400/60 text-amber-200">Place Oats</button>
+          <button data-brush="colony" class="brush-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Spawn Blob</button>
+          <button data-brush="dormant" class="brush-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Dormant</button>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+          <button id="btn-scatter-oats" class="py-1.5 px-2 rounded bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-[11px] font-medium text-amber-300 transition">Scatter Oats</button>
+          <button id="btn-clear-oats" class="py-1.5 px-2 rounded bg-[#1b2333] hover:bg-[#253045] border border-[#2d3a52] text-[11px] font-medium text-slate-300 transition">Clear Oats</button>
+        </div>
+      </section>
+
+      <!-- Organism Physiology -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Colony Physiology</span>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-stretch-cost" class="text-slate-400">Feather Cost</label>
+            <span id="val-stretch-cost" class="font-mono-code text-slate-200">4%</span>
+          </div>
+          <input id="slider-stretch-cost" type="range" min="0" max="15" value="4" class="w-full" />
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-shrink" class="text-slate-400">Starve Shrink</label>
+            <span id="val-shrink" class="font-mono-code text-slate-200">0.20%</span>
+          </div>
+          <input id="slider-shrink" type="range" min="2" max="60" value="20" class="w-full" />
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-dormant-vol" class="text-slate-400">Dormant Threshold</label>
+            <span id="val-dormant-vol" class="font-mono-code text-slate-200">18</span>
+          </div>
+          <input id="slider-dormant-vol" type="range" min="8" max="45" value="18" class="w-full" />
+        </div>
+        <label class="flex items-center gap-2 pt-0.5 cursor-pointer text-[11px] text-slate-400">
+          <input id="check-scent" type="checkbox" checked class="rounded bg-[#171c28] border-[#252f42]" />
+          <span>Show Faint Oat Scent Halo</span>
+        </label>
+      </section>
+
+      <!-- Topology -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Topology</span>
+          <span id="safety-badge" class="text-[10px] font-mono-code text-emerald-400">Safe</span>
+        </div>
+        <div class="space-y-1">
+          <label class="block text-[11px] text-slate-400">Boundary Topology</label>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button data-boundary="terrarium" class="boundary-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Terrarium</button>
+            <button data-boundary="open" class="boundary-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Open World</button>
+            <button data-boundary="infinite3x3" class="boundary-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-amber-500/20 border-amber-400/60 text-amber-200">3x3 Infinite</button>
+            <button data-boundary="cubenet" class="boundary-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Cube Net</button>
+            <button data-boundary="cross5" class="boundary-btn col-span-2 py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">5-Tile Cross</button>
+          </div>
+          <label class="flex items-center gap-2 pt-1 cursor-pointer text-[11px] text-slate-400">
+            <input id="check-seams" type="checkbox" checked class="rounded bg-[#171c28] border-[#252f42]" />
+            <span>Show Wrap Seams</span>
+          </label>
+          <label id="row-cube-3d" class="hidden flex items-center gap-2 pt-1 cursor-pointer text-[11px] text-amber-300">
+            <input id="check-cube-3d" type="checkbox" class="rounded bg-[#171c28] border-[#252f42]" />
+            <span>3D Cube View (Drag to Orbit)</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- World Seed -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">World Seed</span>
+        <div class="flex gap-1.5">
+          <input id="input-seed" type="text" value="PLASMODIUM-01" class="flex-1 min-w-0 bg-[#171c28] border border-[#252f42] rounded px-2 py-1 text-slate-200 font-mono-code text-[11px] focus:outline-none focus:border-amber-400" />
+          <button id="btn-apply-seed" class="px-2.5 py-1 rounded bg-[#1d2536] hover:bg-[#273248] border border-[#32405c] text-slate-200 text-[11px] font-medium transition">Reset</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-randomize" class="py-1.5 px-2 rounded bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-[11px] font-medium transition">New Seed</button>
+          <button id="btn-blank" class="py-1.5 px-2 rounded bg-[#181e2b] hover:bg-[#222a3b] border border-[#2b3448] text-slate-300 text-[11px] font-medium transition">Blank Dish</button>
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <!-- Main Viewport -->
+  <main id="viewport-container" class="flex-1 h-[56vh] md:h-full relative bg-[#07080b] flex items-center justify-center overflow-hidden">
+    <canvas id="sim-canvas" class="block"></canvas>
+
+    <!-- Color Legend -->
+    <div class="absolute top-3 left-3 flex flex-wrap items-center gap-3 px-2.5 py-1.5 rounded bg-[#0d1017]/90 border border-[#1f2735] backdrop-blur-sm pointer-events-none">
+      <div class="flex items-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-yellow-300"></span>
+        <span class="text-[10px] text-slate-300">Active / Feeding</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="w-3 h-1 rounded-full bg-amber-400"></span>
+        <span class="text-[10px] text-slate-300">Feathers / Veins</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-slate-400 border border-slate-500"></span>
+        <span class="text-[10px] text-slate-300">Dormant</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-white border border-slate-300"></span>
+        <span class="text-[10px] text-slate-300">Oats</span>
+      </div>
+    </div>
+
+    <!-- Live Metrics -->
+    <div class="absolute top-3 right-3 flex flex-wrap items-center gap-2 pointer-events-none">
+      <div class="px-2.5 py-1 rounded bg-[#0d1017]/90 border border-[#1f2735] backdrop-blur-sm flex items-center gap-1.5">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400">FPS</span>
+        <span id="badge-fps" class="text-xs font-mono-code text-emerald-400">60</span>
+      </div>
+      <div class="px-2.5 py-1 rounded bg-[#0d1017]/90 border border-[#1f2735] backdrop-blur-sm flex items-center gap-1.5">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400">Vol</span>
+        <span id="badge-vol" class="text-xs font-mono-code text-yellow-300">0</span>
+      </div>
+      <div class="px-2.5 py-1 rounded bg-[#0d1017]/90 border border-[#1f2735] backdrop-blur-sm flex items-center gap-1.5">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400">Dormant</span>
+        <span id="badge-dormant" class="text-xs font-mono-code text-slate-300">0</span>
+      </div>
+      <div class="px-2.5 py-1 rounded bg-[#0d1017]/90 border border-[#1f2735] backdrop-blur-sm flex items-center gap-1.5">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400">Colonies</span>
+        <span id="badge-colonies" class="text-xs font-mono-code text-slate-200">0</span>
+      </div>
+      <div class="px-2.5 py-1 rounded bg-[#0d1017]/90 border border-[#1f2735] backdrop-blur-sm flex items-center gap-1.5">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400">Nodes</span>
+        <span id="badge-nodes" class="text-xs font-mono-code text-slate-300">0</span>
+      </div>
+    </div>
+
+    <div class="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-[#0d1017]/85 border border-[#1f2735] text-[11px] text-slate-400 pointer-events-none backdrop-blur-sm whitespace-nowrap">
+      Click to place oats or blobs &bull; Shift+click spawns active blob &bull; Wheel zoom / Right-drag pan
+    </div>
+  </main>
+
+  <script>
+    const {
+      cyrb128, mulberry32, generateRandomAlphaSeed,
+      CubeNet, createCamera, createCube3DViewer, createSafetyController,
+      computeTopologyLayout
+    } = window.ToysRuntime;
+
+    const WORLD = 512; // Continuous world coordinate span per tile
+    const MAX_NODES = 1100;
+
+    const state = {
+      boundary: 'infinite3x3', // 'terrarium' | 'open' | 'infinite3x3' | 'cross5' | 'cubenet'
+      running: true,
+      speedLevel: 2,
+      ticks: 0,
+      seed: 'PLASMODIUM-01',
+      showSeams: true,
+      showScent: true,
+      lastBlank: false,
+
+      brush: 'oat', // 'oat' | 'colony' | 'dormant'
+      brushSize: 14,
+      stretchCost: 0.04,
+      shrinkRate: 0.0020,
+      dormantVol: 18,
+
+      nextNodeId: 1,
+      nextOatId: 1,
+      nodes: [],    // { id, x, y, face, mass, angle, depth, dormant, feedingOatId, foodSignal, scent, compId, noFoodTicks, edges: [] }
+      edges: [],    // { a, b, thickness, flow, crossSeam }
+      oats: [],     // { id, x, y, face, radius, food, maxFood }
+
+      totalActiveVol: 0,
+      totalDormantVol: 0,
+      colonyCount: 0
+    };
+
+    const mainCanvas = document.getElementById('sim-canvas');
+    const mainCtx = mainCanvas.getContext('2d');
+    const camera = createCamera(
+      mainCanvas,
+      () => render(),
+      () => (state.boundary === 'infinite3x3' || state.boundary === 'cross5') && tileLayout.centerRect
+        ? { ox: tileLayout.centerRect.x, oy: tileLayout.centerRect.y, w: tileLayout.tileSize, h: tileLayout.tileSize }
+        : null
+    );
+    const cube3d = createCube3DViewer(document.getElementById('viewport-container'), { pixelated: false });
+    let useCube3D = false;
+    const cubeFaceCanvases = Array.from({ length: 6 }, () => {
+      const c = document.createElement('canvas');
+      c.width = WORLD; c.height = WORLD;
+      return c;
+    });
+    const tileCanvas = document.createElement('canvas');
+    tileCanvas.width = WORLD; tileCanvas.height = WORLD;
+    const tileCtx = tileCanvas.getContext('2d');
+
+    let tileLayout = { tileSize: 0, tiles: [], centerRect: null };
+
+    // Shortest delta vector respecting topology
+    function deltaVec(x1, y1, f1, x2, y2, f2) {
+      if (state.boundary === 'cubenet' && f1 !== f2) return null;
+      let dx = x2 - x1;
+      let dy = y2 - y1;
+      if (state.boundary === 'infinite3x3' || state.boundary === 'cross5') {
+        if (dx > WORLD * 0.5) dx -= WORLD;
+        else if (dx < -WORLD * 0.5) dx += WORLD;
+        if (dy > WORLD * 0.5) dy -= WORLD;
+        else if (dy < -WORLD * 0.5) dy += WORLD;
+      }
+      return { dx, dy, dist2: dx * dx + dy * dy };
+    }
+
+    // Smooth continuous analytical scent from oats (dominant nearest/largest oat wins — never creates fake center peaks!)
+    function sampleScent(x, y, face) {
+      let val = 0, gx = 0, gy = 0;
+      for (let i = 0; i < state.oats.length; i++) {
+        const o = state.oats[i];
+        if (o.food <= 0) continue;
+        const dv = deltaVec(x, y, face, o.x, o.y, o.face);
+        if (!dv) continue;
+        const sigma = o.radius * 4.8 + 42;
+        const inv2s2 = 1.0 / (2 * sigma * sigma);
+        const strength = (o.food / o.maxFood) * (0.65 + o.radius * 0.08);
+        const w = strength * Math.exp(-dv.dist2 * inv2s2);
+        if (w > val && w > 0.0005) {
+          val = w;
+          const d = Math.sqrt(dv.dist2) + 0.001;
+          gx = (dv.dx / d) * w;
+          gy = (dv.dy / d) * w;
+        }
+      }
+      return { val, gx, gy };
+    }
+
+    function createNode(x, y, face, mass, angle, depth = 0, dormant = false) {
+      const n = {
+        id: state.nextNodeId++,
+        x, y, face,
+        mass,
+        angle,
+        depth,
+        dormant,
+        feedingOatId: -1,
+        foodSignal: 0,
+        scent: 0,
+        scentGx: 0,
+        scentGy: 0,
+        compId: 0,
+        edges: []
+      };
+      state.nodes.push(n);
+      return n;
+    }
+
+    function connectNodes(a, b, thickness = 1.0, crossSeam = false) {
+      if (a === b) return null;
+      for (let i = 0; i < a.edges.length; i++) {
+        const e = a.edges[i];
+        if ((e.a === a && e.b === b) || (e.a === b && e.b === a)) return e;
+      }
+      const edge = { a, b, thickness, flow: 0, crossSeam };
+      state.edges.push(edge);
+      a.edges.push(edge);
+      b.edges.push(edge);
+      return edge;
+    }
+
+    function removeEdge(edge) {
+      const idx = state.edges.indexOf(edge);
+      if (idx >= 0) state.edges.splice(idx, 1);
+      const ia = edge.a.edges.indexOf(edge);
+      if (ia >= 0) edge.a.edges.splice(ia, 1);
+      const ib = edge.b.edges.indexOf(edge);
+      if (ib >= 0) edge.b.edges.splice(ib, 1);
+    }
+
+    function removeNode(node) {
+      while (node.edges.length > 0) removeEdge(node.edges[0]);
+      const idx = state.nodes.indexOf(node);
+      if (idx >= 0) state.nodes.splice(idx, 1);
+    }
+
+    // BFS graph hop distance up to maxHops (used to distinguish loose own branch vs distant/other colony!)
+    function graphHops(start, target, maxHops = 5) {
+      if (start === target) return 0;
+      const visited = new Set([start]);
+      let frontier = [start];
+      for (let h = 1; h <= maxHops; h++) {
+        const next = [];
+        for (let i = 0; i < frontier.length; i++) {
+          const u = frontier[i];
+          for (let j = 0; j < u.edges.length; j++) {
+            const e = u.edges[j];
+            const v = e.a === u ? e.b : e.a;
+            if (v === target) return h;
+            if (!visited.has(v)) {
+              visited.add(v);
+              next.push(v);
+            }
+          }
+        }
+        frontier = next;
+        if (frontier.length === 0) break;
+      }
+      return 999;
+    }
+
+    function spawnOat(x, y, radius, face = 2) {
+      const maxFood = Math.round(radius * radius * 0.95);
+      state.oats.push({
+        id: state.nextOatId++,
+        x, y, face: state.boundary === 'cubenet' ? face : 2,
+        radius,
+        food: maxFood,
+        maxFood
+      });
+    }
+
+    function spawnColony(cx, cy, size, face = 2, dormant = false) {
+      const f = state.boundary === 'cubenet' ? face : 2;
+      const initialVol = dormant ? Math.max(8, size * 0.85) : Math.max(28, size * 3.8);
+      if (dormant) {
+        createNode(cx, cy, f, initialVol, 0, 0, true);
+        return;
+      }
+      const hub = createNode(cx, cy, f, initialVol * 0.45, 0, 0, false);
+      const buds = 6;
+      const budMass = (initialVol * 0.55) / buds;
+      for (let k = 0; k < buds; k++) {
+        const ang = (k / buds) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+        const step = 16;
+        const moved = advanceCoord(cx, cy, f, ang, step);
+        if (!moved) continue;
+        const tip = createNode(moved.x, moved.y, moved.face, budMass, moved.angle, 1, false);
+        connectNodes(hub, tip, 2.2, moved.crossSeam);
+      }
+    }
+
+    function advanceCoord(x, y, face, angle, step) {
+      let nx = x + Math.cos(angle) * step;
+      let ny = y + Math.sin(angle) * step;
+      let nf = face;
+      let na = angle;
+      let crossSeam = false;
+
+      if (state.boundary === 'terrarium') {
+        if (nx < 8 || nx > WORLD - 8 || ny < 8 || ny > WORLD - 8) {
+          if (nx < 8 || nx > WORLD - 8) na = Math.PI - na + (Math.random() - 0.5) * 0.5;
+          if (ny < 8 || ny > WORLD - 8) na = -na + (Math.random() - 0.5) * 0.5;
+          nx = Math.max(8, Math.min(WORLD - 8, x + Math.cos(na) * step));
+          ny = Math.max(8, Math.min(WORLD - 8, y + Math.sin(na) * step));
+        }
+      } else if (state.boundary === 'open') {
+        // Truly unbounded plane!
+      } else if (state.boundary === 'cubenet') {
+        if (nx < 0 || nx >= WORLD || ny < 0 || ny >= WORLD) {
+          const mapped = CubeNet.mapFloat(face, nx, ny, WORLD);
+          nf = mapped.face;
+          nx = mapped.x;
+          ny = mapped.y;
+          na = angle + mapped.rot * (Math.PI / 2);
+          crossSeam = true;
+        }
+      } else if (state.boundary === 'cross5') {
+        const xOut = nx < 0 || nx >= WORLD;
+        const yOut = ny < 0 || ny >= WORLD;
+        if (xOut && yOut) {
+          // Corner clip in 5-tile cross
+          na += Math.PI * 0.5;
+          nx = Math.max(4, Math.min(WORLD - 4, x));
+          ny = Math.max(4, Math.min(WORLD - 4, y));
+        } else {
+          if (xOut) { nx = ((nx % WORLD) + WORLD) % WORLD; crossSeam = true; }
+          if (yOut) { ny = ((ny % WORLD) + WORLD) % WORLD; crossSeam = true; }
+        }
+      } else {
+        // infinite3x3 toroidal wrap
+        if (nx < 0 || nx >= WORLD) { nx = ((nx % WORLD) + WORLD) % WORLD; crossSeam = true; }
+        if (ny < 0 || ny >= WORLD) { ny = ((ny % WORLD) + WORLD) % WORLD; crossSeam = true; }
+      }
+      return { x: nx, y: ny, face: nf, angle: na, crossSeam };
+    }
+
+    function scatterOats(rng, count) {
+      const sizes = [8, 11, 15, 20];
+      if (state.boundary === 'cubenet') {
+        for (let i = 0; i < count; i++) {
+          const f = i % 6;
+          spawnOat(WORLD * (0.2 + rng() * 0.6), WORLD * (0.2 + rng() * 0.6), sizes[Math.floor(rng() * sizes.length)], f);
+        }
+      } else if (state.boundary === 'open') {
+        for (let i = 0; i < count; i++) {
+          const ang = (i / count) * Math.PI * 2 + (rng() - 0.5) * 0.5;
+          const dist = 85 + rng() * 115;
+          spawnOat(Math.cos(ang) * dist, Math.sin(ang) * dist, sizes[Math.floor(rng() * sizes.length)], 2);
+        }
+      } else {
+        for (let i = 0; i < count; i++) {
+          const ang = (i / count) * Math.PI * 2 + (rng() - 0.5) * 0.5;
+          const dist = WORLD * (0.20 + rng() * 0.22);
+          const ox = Math.max(26, Math.min(WORLD - 26, WORLD * 0.5 + Math.cos(ang) * dist));
+          const oy = Math.max(26, Math.min(WORLD - 26, WORLD * 0.5 + Math.sin(ang) * dist));
+          spawnOat(ox, oy, sizes[Math.floor(rng() * sizes.length)], 2);
+        }
+      }
+    }
+
+    function initSimulation(blank = false) {
+      state.lastBlank = blank;
+      state.ticks = 0;
+      state.nodes = [];
+      state.edges = [];
+      state.oats = [];
+      state.nextNodeId = 1;
+      state.nextOatId = 1;
+
+      if (!blank) {
+        const seedInts = cyrb128(state.seed || 'PLASMODIUM-01');
+        const rng = mulberry32(seedInts[0]);
+        scatterOats(rng, 6);
+        if (state.boundary === 'cubenet') {
+          spawnColony(WORLD * 0.5, WORLD * 0.5, 16, 2, false);
+          spawnColony(WORLD * 0.5, WORLD * 0.5, 16, 4, false);
+        } else if (state.boundary === 'open') {
+          spawnColony(0, 0, 18, 2, false);
+        } else {
+          spawnColony(WORLD * 0.5, WORLD * 0.5, 18, 2, false);
+        }
+      }
+      recomputeMetrics();
+      updateMetricsUI();
+      render();
+    }
+
+    // Connected-component analysis for true multi-colony independence, fusion, & dormancy
+    function analyzeComponents() {
+      const comps = new Map();
+      let nextCid = 1;
+      for (let i = 0; i < state.nodes.length; i++) state.nodes[i].compId = 0;
+
+      for (let i = 0; i < state.nodes.length; i++) {
+        const start = state.nodes[i];
+        if (start.compId !== 0) continue;
+        const cid = nextCid++;
+        const q = [start];
+        start.compId = cid;
+        const members = [];
+        let vol = 0, feeding = false, maxScent = 0, allDormant = true;
+
+        for (let head = 0; head < q.length; head++) {
+          const u = q[head];
+          members.push(u);
+          vol += u.mass;
+          if (!u.dormant) allDormant = false;
+          if (u.feedingOatId !== -1) feeding = true;
+          if (u.scent > maxScent) maxScent = u.scent;
+          for (let j = 0; j < u.edges.length; j++) {
+            const e = u.edges[j];
+            const v = e.a === u ? e.b : e.a;
+            if (v.compId === 0) {
+              v.compId = cid;
+              q.push(v);
+            }
+          }
+        }
+        comps.set(cid, { id: cid, members, vol, feeding, maxScent, allDormant });
+      }
+      return comps;
+    }
+
+    function stepPlasmodium() {
+      state.ticks++;
+      const nodes = state.nodes;
+      const edges = state.edges;
+
+      // 1. Sample continuous scent & check oat contact + digestion (Rule 4 & Rule 5)
+      const oatById = new Map();
+      for (let i = 0; i < state.oats.length; i++) oatById.set(state.oats[i].id, state.oats[i]);
+
+      for (let i = 0; i < nodes.length; i++) {
+        const u = nodes[i];
+        const sc = sampleScent(u.x, u.y, u.face);
+        u.scent = sc.val;
+        u.scentGx = sc.gx;
+        u.scentGy = sc.gy;
+
+        u.feedingOatId = -1;
+        if (!u.dormant) {
+          for (let j = 0; j < state.oats.length; j++) {
+            const o = state.oats[j];
+            if (o.food <= 0) continue;
+            const dv = deltaVec(u.x, u.y, u.face, o.x, o.y, o.face);
+            if (dv && dv.dist2 <= (o.radius + 5) * (o.radius + 5)) {
+              u.feedingOatId = o.id;
+              // Rule 5: Slowly digest oat and convert 1:1 into colony volume (bounded!)
+              const bite = Math.min(o.food, 0.085);
+              o.food -= bite;
+              o.radius = Math.max(2.5, Math.sqrt(o.food / 0.95));
+              u.mass += bite * 1.15;
+              break;
+            }
+          }
+        }
+        u.foodSignal = u.feedingOatId !== -1 ? 1.0 : u.foodSignal * 0.72;
+      }
+
+      // Remove fully digested oats cleanly
+      for (let i = state.oats.length - 1; i >= 0; i--) {
+        if (state.oats[i].food <= 0.05) state.oats.splice(i, 1);
+      }
+
+      // 2. Analyze connected components (colonies) & check dormancy / hunger (Rule 6 & Rule 7)
+      const comps = analyzeComponents();
+      for (const comp of comps.values()) {
+        if (comp.allDormant) continue;
+
+        // If any active node touched a dormant node via an edge, wake the whole component!
+        for (let i = 0; i < comp.members.length; i++) comp.members[i].dormant = false;
+
+        // Rule 7: Low volume with NO active food smell -> huddle leaves & go DORMANT (never die, never explode!)
+        if (!comp.feeding && comp.maxScent < 0.012 && comp.vol <= state.dormantVol) {
+          comp.goDormant = true;
+        }
+        comp.hungry = !comp.feeding && comp.vol < state.dormantVol * 2.1;
+        comp.salvationPulse = comp.hungry && comp.maxScent >= 0.012 && (state.ticks % 28 < 9);
+      }
+
+      // 3. Propagate food vascular signal through connected edges (5 fast passes)
+      for (let pass = 0; pass < 5; pass++) {
+        for (let i = 0; i < edges.length; i++) {
+          const e = edges[i];
+          if (e.a.dormant || e.b.dormant) continue;
+          const fa = e.a.foodSignal * 0.88;
+          const fb = e.b.foodSignal * 0.88;
+          if (fa > e.b.foodSignal) e.b.foodSignal = fa;
+          if (fb > e.a.foodSignal) e.a.foodSignal = fb;
+        }
+      }
+
+      // 4. Cytoplasmic mass reallocation along tubes (Rule 1, 2, 4, 5, 6)
+      // Mass flows cleanly from idle hubs -> food-scented branches / food-touching nodes,
+      // and BACK from unrewarded cold/hungry branches so the colony truly reallocates its material!
+      for (let i = 0; i < edges.length; i++) {
+        const e = edges[i];
+        const a = e.a, b = e.b;
+        if (a.dormant || b.dormant) { e.flow = 0; continue; }
+        const comp = comps.get(a.compId);
+        if (!comp) continue;
+
+        // Potential function: higher potential PULLS mass toward that node!
+        const pot = (n) => {
+          if (comp.goDormant || (comp.hungry && !comp.salvationPulse)) {
+            // Huddle inward: pull mass toward higher-degree / central core nodes!
+            return n.edges.length * 1.8 - n.depth * 0.35;
+          }
+          if (comp.feeding) {
+            // Pull material strongly toward food & keep food highway well supplied!
+            const oatCapPenalty = n.feedingOatId !== -1 && n.mass > 18 ? (n.mass - 18) * 0.25 : 0;
+            return n.foodSignal * 12.0 + n.scent * 2.0 - oatCapPenalty - (n.foodSignal < 0.15 ? 2.5 : 0);
+          }
+          // Searching: reallocate mass OUT of fat center into food-scented & active frontier tips!
+          const scentPull = n.scent * 16.0;
+          const coldPenalty = (comp.maxScent > 0.03 && n.scent < comp.maxScent * 0.45 && n.edges.length === 1) ? -6.0 : 0;
+          const tipPull = (n.edges.length === 1 && n.depth < 28) ? 3.2 : (n.depth * 0.18);
+          return scentPull + coldPenalty + tipPull - n.mass * 0.14;
+        };
+
+        const pA = pot(a), pB = pot(b);
+        const diff = pB - pA;
+        let flow = 0;
+        if (diff > 0.05 && a.mass > 0.2) {
+          flow = Math.min(a.mass * 0.22, diff * 0.28);
+          a.mass -= flow;
+          b.mass += flow;
+        } else if (diff < -0.05 && b.mass > 0.2) {
+          flow = Math.min(b.mass * 0.22, -diff * 0.28);
+          b.mass -= flow;
+          a.mass += flow;
+        }
+        e.flow = Math.abs(flow);
+
+        // Rule 5: Tube thickness adapts to active flow & food highway (strengthens path to food!)
+        const onFoodPath = comp.feeding && a.foodSignal > 0.15 && b.foodSignal > 0.15;
+        const targetThick = onFoodPath
+          ? Math.min(7.5, 1.8 + Math.min(a.foodSignal, b.foodSignal) * 4.5 + e.flow * 3.0)
+          : Math.min(5.5, 0.55 + Math.sqrt(Math.min(a.mass, b.mass)) * 0.55 + e.flow * 2.5);
+        e.thickness += (targetThick - e.thickness) * 0.12;
+      }
+
+      // 5. Starvation shrink (Rule 6) & Leaf-First Retraction (NEVER severs stems, NEVER explodes!)
+      const toRemove = [];
+      for (let i = 0; i < nodes.length; i++) {
+        const u = nodes[i];
+        if (u.dormant) continue;
+        const comp = comps.get(u.compId);
+        if (!comp) continue;
+
+        if (!comp.feeding && !comp.goDormant) {
+          // Gentle basal metabolism shrink without food
+          const shrink = Math.max(0, u.mass * state.shrinkRate);
+          if (comp.vol - shrink >= state.dormantVol * 0.95) {
+            u.mass -= shrink;
+          }
+        }
+
+        // Leaf-first retraction: ONLY degree-1 leaf nodes retract into their single parent!
+        // Never remove both endpoints of the final 2-node edge in the same tick!
+        if (u.edges.length === 1 && u.feedingOatId === -1) {
+          const e = u.edges[0];
+          const parent = e.a === u ? e.b : e.a;
+          if (toRemove.includes(parent)) continue;
+          const isColdLeaf = !comp.feeding && comp.maxScent > 0.03 && u.scent < comp.maxScent * 0.45;
+          const isOffPathLeaf = comp.feeding && u.foodSignal < 0.18;
+          const isHuddling = comp.goDormant || (comp.hungry && !comp.salvationPulse);
+          const isStarvedTip = u.mass < 0.12 && u.scent < 0.015 && u.depth > 3;
+
+          if (isHuddling || isColdLeaf || isOffPathLeaf || isStarvedTip) {
+            // Pull leaf smoothly back into parent before absorbing 100% of its mass!
+            const dv = deltaVec(u.x, u.y, u.face, parent.x, parent.y, parent.face);
+            if (!e.crossSeam && dv && dv.dist2 > 20) {
+              const d = Math.sqrt(dv.dist2);
+              u.x += (dv.dx / d) * 1.8;
+              u.y += (dv.dy / d) * 1.8;
+              const transfer = u.mass * 0.35;
+              u.mass -= transfer;
+              parent.mass += transfer;
+              e.thickness = Math.max(0.4, e.thickness * 0.88);
+            } else {
+              // Fully retracted: return 100% remaining mass to parent & delete leaf cleanly!
+              parent.mass += u.mass;
+              u.mass = 0;
+              toRemove.push(u);
+            }
+          }
+        }
+      }
+      for (let i = 0; i < toRemove.length; i++) removeNode(toRemove[i]);
+
+      // Lock huddled low-volume components into DORMANT once their loose leaves have retracted (Rule 7)
+      for (const comp of comps.values()) {
+        if (comp.goDormant) {
+          const alive = comp.members.filter(n => n.mass > 0);
+          const leafCount = alive.filter(n => n.edges.length === 1).length;
+          if (leafCount === 0 || alive.length <= 4) {
+            for (let i = 0; i < alive.length; i++) alive[i].dormant = true;
+          }
+        }
+      }
+
+      // 6. Feathering Outward, Enveloping Oats, & Connecting with High-Value Neighbors (Rules 2, 3, 4, 5)
+      if (state.nodes.length < MAX_NODES) {
+        const snapshotLen = state.nodes.length;
+        for (let i = 0; i < snapshotLen; i++) {
+          if (state.nodes.length >= MAX_NODES) break;
+          const u = state.nodes[i];
+          if (u.dormant || u.mass <= 0) continue;
+          const comp = comps.get(u.compId);
+          if (!comp || comp.goDormant) continue;
+          if (comp.hungry && !comp.salvationPulse) continue;
+
+          // Enveloping oats (Rule 5): a feeding node with surplus mass sprouts around the oat's circumference!
+          if (u.feedingOatId !== -1 && u.mass > 4.5 && u.edges.length < 4 && Math.random() < 0.14) {
+            const oat = oatById.get(u.feedingOatId);
+            if (oat) {
+              const ang = Math.atan2(u.y - oat.y, u.x - oat.x) + (Math.random() < 0.5 ? 0.65 : -0.65);
+              const ex = oat.x + Math.cos(ang) * Math.max(3, oat.radius * 0.72);
+              const ey = oat.y + Math.sin(ang) * Math.max(3, oat.radius * 0.72);
+              // Check spacing from existing nodes on this oat
+              let crowded = false;
+              for (let k = 0; k < state.nodes.length; k++) {
+                const dv = deltaVec(ex, ey, u.face, state.nodes[k].x, state.nodes[k].y, state.nodes[k].face);
+                if (dv && dv.dist2 < 36) { crowded = true; break; }
+              }
+              if (!crowded) {
+                const moved = advanceCoord(u.x, u.y, u.face, Math.atan2(ey - u.y, ex - u.x), Math.min(9, Math.hypot(ex - u.x, ey - u.y)));
+                const send = u.mass * 0.35;
+                u.mass -= send;
+                const child = createNode(moved.x, moved.y, moved.face, send, ang, 0, false);
+                child.compId = u.compId;
+                connectNodes(u, child, 2.8, moved.crossSeam);
+                continue;
+              }
+            }
+          }
+
+          // Active feathering: tips (deg <= 1) extend forward; well-fed hubs/oats bud new feathers
+          const isLeafTip = u.edges.length <= 1;
+          const isBudHub = u.edges.length < 4 && (u.mass > 1.1 || (u.feedingOatId !== -1 && u.mass > 3.5));
+          if (!isLeafTip && !isBudHub) continue;
+
+          const minMassToFeather = isLeafTip ? 0.14 : 1.1;
+          if (u.mass < minMassToFeather) continue;
+
+          // In salvationPulse, only feather if we caught a food scent!
+          if (comp.salvationPulse && u.scent < 0.01) continue;
+
+          // Rate scales with scent & available mass
+          const featherProb = isLeafTip
+            ? (u.scent > 0.015 ? 0.78 : 0.48)
+            : (u.scent > 0.015 ? 0.22 : 0.08);
+          if (Math.random() > featherProb) continue;
+
+          // Choose continuous growth direction: forward momentum + organic wiggle + strong scent pull (Rule 4)
+          let growAngle = isLeafTip ? u.angle + (Math.random() - 0.5) * 0.55 : Math.random() * Math.PI * 2;
+          const gradMag = Math.hypot(u.scentGx, u.scentGy);
+          if (gradMag > 0.0001) {
+            const scentAng = Math.atan2(u.scentGy, u.scentGx);
+            let da = scentAng - growAngle;
+            while (da > Math.PI) da -= Math.PI * 2;
+            while (da < -Math.PI) da += Math.PI * 2;
+            growAngle += da * (isLeafTip ? 0.70 : 0.88) + (Math.random() - 0.5) * 0.25;
+          }
+
+          // Rule 2: Step length & feather thickness taper with depth
+          const stepLen = Math.max(9.0, 15.0 - u.depth * 0.18);
+          const moved = advanceCoord(u.x, u.y, u.face, growAngle, stepLen);
+          if (!moved) continue;
+
+          // Rule 3: Check nearby nodes at target position!
+          // - Connect with HIGH-VALUE neighbors (other colony, dormant blob, or distant food/core hub!)
+          // - IGNORE loose tendrils from own nearby body (skip immediate parent/siblings within 2 hops)!
+          let connectTarget = null;
+          let tooCloseOwnLoose = false;
+          for (let k = 0; k < state.nodes.length; k++) {
+            const v = state.nodes[k];
+            if (v === u || v.mass <= 0) continue;
+            const dv = deltaVec(moved.x, moved.y, moved.face, v.x, v.y, v.face);
+            if (!dv) continue;
+            if (dv.dist2 < 196) { // within 14px
+              const isOtherOrDormant = v.dormant || v.compId !== u.compId;
+              const hops = isOtherOrDormant ? 999 : graphHops(u, v, 7);
+              const isHighValSelf = v.compId === u.compId && (v.feedingOatId !== -1 || v.mass > 9.0) && hops > 6;
+              if (isOtherOrDormant || isHighValSelf) {
+                connectTarget = v;
+                break;
+              } else if (dv.dist2 < 25 && hops > 2) {
+                // Direct overlap with own loose tendril: gently deflect without deadlocking!
+                tooCloseOwnLoose = true;
+              }
+            }
+          }
+
+          if (connectTarget) {
+            // Rule 3 & Rule 7: Fuse & wake dormant neighbor!
+            connectNodes(u, connectTarget, Math.max(1.5, Math.sqrt(Math.min(u.mass, connectTarget.mass)) * 0.5), moved.crossSeam);
+            if (connectTarget.dormant) {
+              // Wake entire dormant component!
+              const dComp = comps.get(connectTarget.compId);
+              if (dComp) {
+                for (let m = 0; m < dComp.members.length; m++) dComp.members[m].dormant = false;
+              } else {
+                connectTarget.dormant = false;
+              }
+            }
+            continue;
+          }
+          if (tooCloseOwnLoose) {
+            // Gently deflect angle away from own loose tendril so feathers stay lacy
+            u.angle += (Math.random() < 0.5 ? 1 : -1) * 0.7;
+            continue;
+          }
+
+          // Rule 2: Send mass outward into new thinner feather node, losing stretchCost volume!
+          const sendFrac = isLeafTip ? 0.65 : 0.28;
+          const spent = u.mass * sendFrac;
+          const arrive = spent * (1.0 - state.stretchCost);
+          if (arrive < 0.06) continue;
+
+          u.mass -= spent;
+          const child = createNode(moved.x, moved.y, moved.face, arrive, moved.angle, u.depth + 1, false);
+          child.compId = u.compId;
+          const initThick = Math.max(0.55, Math.min(3.5, Math.sqrt(arrive) * 0.75));
+          connectNodes(u, child, initThick, moved.crossSeam);
+
+          // Occasional organic Y-fork when tip has healthy surplus mass (keeps tips reaching food cleanly!)
+          if (isLeafTip && u.mass > 0.85 && state.nodes.length < MAX_NODES && Math.random() < (u.scent > 0.015 ? 0.14 : 0.09)) {
+            const forkAng = growAngle + (Math.random() < 0.5 ? 1 : -1) * (0.48 + Math.random() * 0.25);
+            const fMoved = advanceCoord(u.x, u.y, u.face, forkAng, stepLen * 0.9);
+            const fSpent = u.mass * 0.45;
+            const fArrive = fSpent * (1.0 - state.stretchCost);
+            if (fMoved && fArrive >= 0.08) {
+              u.mass -= fSpent;
+              const forkChild = createNode(fMoved.x, fMoved.y, fMoved.face, fArrive, fMoved.angle, u.depth + 1, false);
+              forkChild.compId = u.compId;
+              connectNodes(u, forkChild, Math.max(0.5, initThick * 0.8), fMoved.crossSeam);
+            }
+          }
+        }
+      }
+
+      recomputeMetrics();
+    }
+
+    function recomputeMetrics() {
+      let aVol = 0, dVol = 0;
+      const seen = new Set();
+      for (let i = 0; i < state.nodes.length; i++) {
+        const u = state.nodes[i];
+        if (u.dormant) dVol += u.mass;
+        else aVol += u.mass;
+        seen.add(u.compId);
+      }
+      state.totalActiveVol = aVol;
+      state.totalDormantVol = dVol;
+      state.colonyCount = seen.size;
+    }
+
+    // Draw a single continuous face/tile onto ctx (with optional offset/scale for open world)
+    function drawSceneToCtx(ctx, faceFilter, offsetX = 0, offsetY = 0, scale = 1.0) {
+      ctx.save();
+      ctx.translate(offsetX, offsetY);
+      ctx.scale(scale, scale);
+
+      // 1. Optional faint scent halos around oats
+      if (state.showScent) {
+        for (let i = 0; i < state.oats.length; i++) {
+          const o = state.oats[i];
+          if (faceFilter !== -1 && o.face !== faceFilter) continue;
+          const haloR = o.radius * 7.0 + 30;
+          const grad = ctx.createRadialGradient(o.x, o.y, o.radius * 0.5, o.x, o.y, haloR);
+          grad.addColorStop(0, 'rgba(255, 250, 230, 0.10)');
+          grad.addColorStop(1, 'rgba(255, 250, 230, 0.0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(o.x, o.y, haloR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // 2. Oats (pure crisp ivory-white flakes)
+      for (let i = 0; i < state.oats.length; i++) {
+        const o = state.oats[i];
+        if (faceFilter !== -1 && o.face !== faceFilter) continue;
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.arc(o.x, o.y, o.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(203, 213, 225, 0.6)';
+        ctx.lineWidth = 1.2 / scale;
+        ctx.stroke();
+      }
+
+      // 3. Vascular tubes / feathers (smooth continuous strokes!)
+      ctx.lineCap = 'round';
+      for (let i = 0; i < state.edges.length; i++) {
+        const e = state.edges[i];
+        if (e.crossSeam) continue; // Seam-crossing edges wrap smoothly via neighbor tiles
+        if (faceFilter !== -1 && (e.a.face !== faceFilter || e.b.face !== faceFilter)) continue;
+
+        const dormant = e.a.dormant && e.b.dormant;
+        const thick = e.thickness;
+        if (dormant) {
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.75)';
+        } else if (thick > 3.2) {
+          ctx.strokeStyle = '#fde047';
+        } else if (thick > 1.6) {
+          ctx.strokeStyle = '#facc15';
+        } else {
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.85)';
+        }
+        ctx.lineWidth = Math.max(0.7, thick);
+        ctx.beginPath();
+        ctx.moveTo(e.a.x, e.a.y);
+        ctx.lineTo(e.b.x, e.b.y);
+        ctx.stroke();
+      }
+
+      // 4. Colony nodes / blobs / huddles
+      for (let i = 0; i < state.nodes.length; i++) {
+        const u = state.nodes[i];
+        if (faceFilter !== -1 && u.face !== faceFilter) continue;
+        const r = Math.max(1.1, Math.min(18, Math.sqrt(u.mass) * 1.65));
+        if (u.dormant) {
+          ctx.fillStyle = '#94a3b8';
+          ctx.beginPath();
+          ctx.arc(u.x, u.y, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#475569';
+          ctx.lineWidth = 1.2 / scale;
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = u.mass > 4.0 ? '#fef08a' : u.mass > 1.5 ? '#facc15' : '#f59e0b';
+          ctx.beginPath();
+          ctx.arc(u.x, u.y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    function computeTileLayout() {
+      tileLayout = computeTopologyLayout(state.boundary, mainCanvas.width, mainCanvas.height, 20);
+    }
+
+    function getOpenBounds() {
+      let minX = -160, maxX = 160, minY = -160, maxY = 160;
+      for (let i = 0; i < state.nodes.length; i++) {
+        const u = state.nodes[i];
+        if (u.x - 40 < minX) minX = u.x - 40;
+        if (u.x + 40 > maxX) maxX = u.x + 40;
+        if (u.y - 40 < minY) minY = u.y - 40;
+        if (u.y + 40 > maxY) maxY = u.y + 40;
+      }
+      for (let i = 0; i < state.oats.length; i++) {
+        const o = state.oats[i];
+        if (o.x - 40 < minX) minX = o.x - 40;
+        if (o.x + 40 > maxX) maxX = o.x + 40;
+        if (o.y - 40 < minY) minY = o.y - 40;
+        if (o.y + 40 > maxY) maxY = o.y + 40;
+      }
+      const span = Math.max(320, Math.max(maxX - minX, maxY - minY));
+      const cx = (minX + maxX) * 0.5;
+      const cy = (minY + maxY) * 0.5;
+      return { x0: cx - span * 0.5, y0: cy - span * 0.5, span };
+    }
+
+    function render() {
+      const cw = mainCanvas.width, ch = mainCanvas.height;
+      mainCtx.setTransform(1, 0, 0, 1, 0, 0);
+      mainCtx.fillStyle = '#07080b';
+      mainCtx.fillRect(0, 0, cw, ch);
+      camera.applyTransform(mainCtx);
+
+      const { tileSize, tiles, centerRect } = tileLayout;
+      if (tileSize <= 0) { mainCtx.restore(); return; }
+
+      if (state.boundary === 'open') {
+        const t = tiles[0];
+        const b = getOpenBounds();
+        const scale = t.size / b.span;
+        mainCtx.save();
+        mainCtx.beginPath();
+        mainCtx.rect(t.x, t.y, t.size, t.size);
+        mainCtx.clip();
+        drawSceneToCtx(mainCtx, -1, t.x - b.x0 * scale, t.y - b.y0 * scale, scale);
+        mainCtx.restore();
+        mainCtx.strokeStyle = 'rgba(250, 204, 21, 0.25)';
+        mainCtx.setLineDash([4, 4]);
+        mainCtx.strokeRect(t.x - 0.5, t.y - 0.5, t.size + 1, t.size + 1);
+        mainCtx.setLineDash([]);
+        mainCtx.restore();
+        return;
+      }
+
+      if (state.boundary === 'cubenet') {
+        for (let f = 0; f < 6; f++) {
+          const fctx = cubeFaceCanvases[f].getContext('2d');
+          fctx.fillStyle = '#07080b';
+          fctx.fillRect(0, 0, WORLD, WORLD);
+          drawSceneToCtx(fctx, f, 0, 0, 1.0);
+        }
+        if (useCube3D && cube3d.supported) {
+          cube3d.render(cubeFaceCanvases);
+          mainCtx.restore();
+          return;
+        }
+        for (const t of tiles) {
+          mainCtx.drawImage(cubeFaceCanvases[t.face], t.x, t.y, t.size, t.size);
+        }
+        if (state.showSeams) {
+          mainCtx.save();
+          mainCtx.strokeStyle = 'rgba(250, 204, 21, 0.35)';
+          mainCtx.lineWidth = 1;
+          mainCtx.setLineDash([3, 3]);
+          for (const t of tiles) mainCtx.strokeRect(t.x + 0.5, t.y + 0.5, t.size - 1, t.size - 1);
+          mainCtx.restore();
+        }
+        mainCtx.restore();
+        return;
+      }
+
+      // Render continuous tile once onto offscreen 512x512 canvas & stamp cleanly across tiles
+      tileCtx.fillStyle = '#07080b';
+      tileCtx.fillRect(0, 0, WORLD, WORLD);
+      drawSceneToCtx(tileCtx, -1, 0, 0, 1.0);
+      for (const t of tiles) {
+        mainCtx.drawImage(tileCanvas, t.x, t.y, t.size, t.size);
+      }
+
+      if (state.boundary === 'terrarium' && centerRect) {
+        mainCtx.strokeStyle = '#253044';
+        mainCtx.strokeRect(centerRect.x - 0.5, centerRect.y - 0.5, centerRect.size + 1, centerRect.size + 1);
+      } else if (state.showSeams && centerRect) {
+        mainCtx.save();
+        mainCtx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
+        mainCtx.setLineDash([4, 4]);
+        mainCtx.strokeRect(centerRect.x + 0.5, centerRect.y + 0.5, centerRect.size - 1, centerRect.size - 1);
+        mainCtx.restore();
+      }
+      mainCtx.restore();
+    }
+
+    function updateMetricsUI() {
+      document.getElementById('tick-counter').textContent = state.ticks.toLocaleString();
+      document.getElementById('badge-vol').textContent = Math.round(state.totalActiveVol).toLocaleString();
+      document.getElementById('badge-dormant').textContent = Math.round(state.totalDormantVol).toLocaleString();
+      document.getElementById('badge-colonies').textContent = state.colonyCount.toLocaleString();
+      document.getElementById('badge-nodes').textContent = state.nodes.length.toLocaleString();
+
+      const gov = safety.getStatus();
+      const sb = document.getElementById('safety-badge');
+      if (gov.throttled) {
+        sb.textContent = `Gov ${Math.round(gov.throttleScale * 100)}%`;
+        sb.className = 'text-[10px] font-mono-code text-amber-300';
+      } else {
+        sb.textContent = 'Safe';
+        sb.className = 'text-[10px] font-mono-code text-emerald-400';
+      }
+    }
+
+    function setRunning(val, silent = false) {
+      state.running = val;
+      if (!silent) {
+        document.getElementById('play-icon').innerHTML = val ? '&#10074;&#10074;' : '&#9654;';
+        document.getElementById('play-label').textContent = val ? 'Pause' : 'Play';
+        const badge = document.getElementById('status-badge');
+        badge.textContent = val ? 'Running' : 'Paused';
+        badge.className = val
+          ? 'px-2 py-0.5 text-[10px] font-mono-code uppercase tracking-wider rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+          : 'px-2 py-0.5 text-[10px] font-mono-code uppercase tracking-wider rounded bg-amber-500/15 text-amber-300 border border-amber-500/30';
+      }
+    }
+
+    const safety = createSafetyController({
+      maxStepMs: 10.5,
+      getRunning: () => state.running,
+      setRunning: (val) => setRunning(val, false)
+    });
+
+    function setBoundary(newBoundary) {
+      const prev = state.boundary;
+      state.boundary = newBoundary;
+      document.querySelectorAll('.boundary-btn').forEach(btn => {
+        const active = btn.dataset.boundary === newBoundary;
+        btn.className = active
+          ? 'boundary-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-amber-500/20 border-amber-400/60 text-amber-200'
+          : 'boundary-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500';
+        if (btn.dataset.boundary === 'cross5') btn.classList.add('col-span-2');
+      });
+      document.getElementById('row-cube-3d').classList.toggle('hidden', newBoundary !== 'cubenet');
+      cube3d.setVisible(newBoundary === 'cubenet' && useCube3D);
+      computeTileLayout();
+      if (prev !== newBoundary && (prev === 'cubenet' || newBoundary === 'cubenet' || prev === 'open' || newBoundary === 'open')) {
+        initSimulation(state.lastBlank);
+      } else {
+        render();
+      }
+    }
+
+    function applyCanvasClick(clientX, clientY, shiftKey) {
+      if (state.boundary === 'cubenet' && useCube3D) return;
+      const wPos = camera.screenToWorld(clientX, clientY);
+      const px = wPos.x, py = wPos.y;
+      const { tileSize, tiles } = tileLayout;
+      if (tileSize <= 0) return;
+
+      let hitTile = null;
+      for (const t of tiles) {
+        if (px >= t.x && px < t.x + tileSize && py >= t.y && py < t.y + tileSize) { hitTile = t; break; }
+      }
+      if (!hitTile) return;
+
+      const face = hitTile.face !== undefined ? hitTile.face : 2;
+      let sx, sy;
+      if (state.boundary === 'open') {
+        const b = getOpenBounds();
+        sx = b.x0 + ((px - hitTile.x) / hitTile.size) * b.span;
+        sy = b.y0 + ((py - hitTile.y) / hitTile.size) * b.span;
+      } else {
+        sx = Math.max(8, Math.min(WORLD - 8, ((px - hitTile.x) / hitTile.size) * WORLD));
+        sy = Math.max(8, Math.min(WORLD - 8, ((py - hitTile.y) / hitTile.size) * WORLD));
+      }
+
+      const kind = shiftKey ? 'colony' : state.brush;
+      if (kind === 'oat') {
+        spawnOat(sx, sy, state.brushSize, face);
+      } else if (kind === 'colony') {
+        spawnColony(sx, sy, state.brushSize, face, false);
+      } else {
+        spawnColony(sx, sy, state.brushSize, face, true);
+      }
+      recomputeMetrics();
+      updateMetricsUI();
+      render();
+    }
+
+    function handleResize() {
+      const rect = document.getElementById('viewport-container').getBoundingClientRect();
+      mainCanvas.width = Math.max(100, Math.floor(rect.width));
+      mainCanvas.height = Math.max(100, Math.floor(rect.height));
+      if (camera.x === 0 && camera.y === 0) camera.reset(mainCanvas.width * 0.5, mainCanvas.height * 0.5, 1.0);
+      computeTileLayout();
+      render();
+    }
+
+    function bindEvents() {
+      mainCanvas.addEventListener('pointerdown', (e) => {
+        if (e.button === 1 || e.button === 2 || e.altKey) return;
+        applyCanvasClick(e.clientX, e.clientY, e.shiftKey);
+      });
+
+      document.getElementById('btn-play').addEventListener('click', () => setRunning(!state.running));
+      document.getElementById('btn-step').addEventListener('click', () => {
+        if (state.running) setRunning(false);
+        stepPlasmodium();
+        updateMetricsUI();
+        render();
+      });
+      document.getElementById('slider-speed').addEventListener('input', (e) => {
+        state.speedLevel = parseInt(e.target.value, 10);
+        document.getElementById('val-speed').textContent = `${(state.speedLevel * 0.5).toFixed(1)}x`;
+      });
+
+      document.querySelectorAll('.brush-btn').forEach(btn => btn.addEventListener('click', () => {
+        state.brush = btn.dataset.brush;
+        document.querySelectorAll('.brush-btn').forEach(b => {
+          const active = b.dataset.brush === state.brush;
+          b.className = active
+            ? 'brush-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-amber-500/20 border-amber-400/60 text-amber-200'
+            : 'brush-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500';
+        });
+      }));
+      document.querySelectorAll('.brush-size-btn').forEach(btn => btn.addEventListener('click', () => {
+        state.brushSize = parseInt(btn.dataset.brushSize, 10);
+        document.querySelectorAll('.brush-size-btn').forEach(b => {
+          const active = parseInt(b.dataset.brushSize, 10) === state.brushSize;
+          b.className = active
+            ? 'brush-size-btn px-1.5 py-0.5 rounded text-[10px] border bg-amber-500/20 border-amber-400/60 text-amber-200'
+            : 'brush-size-btn px-1.5 py-0.5 rounded text-[10px] border bg-[#171c28] border-[#252f42] text-slate-300';
+        });
+      }));
+
+      document.getElementById('btn-scatter-oats').addEventListener('click', () => { scatterOats(Math.random, 5); render(); });
+      document.getElementById('btn-clear-oats').addEventListener('click', () => { state.oats = []; render(); });
+
+      document.getElementById('slider-stretch-cost').addEventListener('input', (e) => {
+        const pct = parseInt(e.target.value, 10);
+        state.stretchCost = pct / 100;
+        document.getElementById('val-stretch-cost').textContent = `${pct}%`;
+      });
+      document.getElementById('slider-shrink').addEventListener('input', (e) => {
+        const v = parseInt(e.target.value, 10);
+        state.shrinkRate = v / 10000;
+        document.getElementById('val-shrink').textContent = `${(v / 100).toFixed(2)}%`;
+      });
+      document.getElementById('slider-dormant-vol').addEventListener('input', (e) => {
+        state.dormantVol = parseInt(e.target.value, 10);
+        document.getElementById('val-dormant-vol').textContent = `${state.dormantVol}`;
+      });
+      document.getElementById('check-scent').addEventListener('change', (e) => { state.showScent = e.target.checked; render(); });
+
+      document.querySelectorAll('.boundary-btn').forEach(btn => btn.addEventListener('click', () => setBoundary(btn.dataset.boundary)));
+      document.getElementById('check-seams').addEventListener('change', (e) => { state.showSeams = e.target.checked; render(); });
+      document.getElementById('check-cube-3d').addEventListener('change', (e) => {
+        useCube3D = e.target.checked;
+        cube3d.setVisible(state.boundary === 'cubenet' && useCube3D);
+        render();
+      });
+
+      const inputSeed = document.getElementById('input-seed');
+      inputSeed.addEventListener('input', (e) => { state.seed = e.target.value; });
+      document.getElementById('btn-apply-seed').addEventListener('click', () => { state.seed = inputSeed.value || 'PLASMODIUM-01'; initSimulation(false); });
+      document.getElementById('btn-randomize').addEventListener('click', () => {
+        const fresh = generateRandomAlphaSeed();
+        inputSeed.value = fresh;
+        state.seed = fresh;
+        initSimulation(false);
+      });
+      document.getElementById('btn-blank').addEventListener('click', () => initSimulation(true));
+
+      window.addEventListener('keydown', (e) => { if (e.key === '0') camera.reset(mainCanvas.width * 0.5, mainCanvas.height * 0.5, 1.0); });
+      new ResizeObserver(handleResize).observe(document.getElementById('viewport-container'));
+    }
+
+    let frameCounter = 0, lastFpsTime = performance.now(), simAccum = 0, lastFrameTime = performance.now();
+    function animationLoop(now) {
+      frameCounter++;
+      if (now - lastFpsTime >= 500) {
+        document.getElementById('badge-fps').textContent = Math.round((frameCounter * 1000) / (now - lastFpsTime));
+        frameCounter = 0;
+        lastFpsTime = now;
+      }
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      if (state.running) {
+        const t0 = performance.now();
+        // Calm dt-paced continuous steps (~15 ticks/sec at 1.0x speed)
+        simAccum += dt * (state.speedLevel * 8.0);
+        const wanted = Math.min(6, Math.floor(simAccum));
+        simAccum -= wanted;
+        const steps = safety.allowedSteps(wanted);
+        for (let s = 0; s < steps; s++) stepPlasmodium();
+        updateMetricsUI();
+        render();
+        safety.recordFrameCost(performance.now() - t0);
+      } else if (state.boundary === 'cubenet' && useCube3D) {
+        cube3d.render(cubeFaceCanvases);
+      }
+      requestAnimationFrame(animationLoop);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      window.ToysRuntime.Theme.initButton(document.getElementById('btn-theme'));
+      bindEvents();
+      handleResize();
+      initSimulation(false);
+      requestAnimationFrame(animationLoop);
+    });
+  </script>
+</body>
+</html>

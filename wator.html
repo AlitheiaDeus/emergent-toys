@@ -536,15 +536,27 @@
           } else {
             const gx = Math.floor(((w.x - t.x) / tileSize) * S);
             const gy = Math.floor(((w.y - t.y) / tileSize) * S);
-            const p = state.planes[state.boundary === 'cubenet' ? t.face : 0];
+            const isCube = state.boundary === 'cubenet';
+            const isTerr = state.boundary === 'terrarium';
             for (let dy = -2; dy <= 2; dy++) {
               for (let dx = -2; dx <= 2; dx++) {
                 if (dx * dx + dy * dy > 5) continue;
-                const px = (gx + dx + S) % S, py = (gy + dy + S) % S;
-                const idx = py * S + px;
-                p.type[idx] = state.brush;
-                p.age[idx] = 0;
-                p.energy[idx] = state.brush === 2 ? state.sharkStarve : 0;
+                let tp = null, px = gx + dx, py = gy + dy;
+                if (isCube) {
+                  const target = CubeNet.mapCell(t.face, px, py, S, false);
+                  if (target) { tp = state.planes[target.face]; px = target.x; py = target.y; }
+                } else if (isTerr) {
+                  if (px >= 0 && px < S && py >= 0 && py < S) tp = state.planes[0];
+                } else {
+                  tp = state.planes[0];
+                  px = (px + S) % S; py = (py + S) % S;
+                }
+                if (tp) {
+                  const idx = py * S + px;
+                  tp.type[idx] = state.brush;
+                  tp.age[idx] = 0;
+                  tp.energy[idx] = state.brush === 2 ? state.sharkStarve : 0;
+                }
               }
             }
           }

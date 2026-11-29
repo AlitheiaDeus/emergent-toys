@@ -34,7 +34,8 @@ Or pass a specific port (`python serve.py 8000`) / skip auto-open (`python serve
 | **[Excitable Media](./excitable_media.html)** | Greenberg–Hastings spiral waves with firing/refractory cooldowns, 4-Way/8-Way neighborhoods, spark & wall brushes | Terrarium, 3x3 Infinite, Cube Net | — |
 | **[Wa-Tor Ocean](./wator.html)** | Sharks & Fish local predation, breeding ages, starvation energy, and chasing population waves | Terrarium, 3x3 Infinite, Cube Net | — |
 | **[RPS / Cyclic Grid](./rps_grid.html)** | 3–8 species random-walking in empty space and converting prey on contact (`4-Way` / `8-Way`) | Terrarium, 3x3 Infinite, Cube Net | — |
-| **[Dragon Curve Fractals](./dragon_curve.html)** | Heighway, Twin, and Terdragon paper-folding fractal walkers with click-to-spawn | Terrarium, 3x3 Infinite, Cube Net | — |
+| **[Dragon Curve Fractals](./dragon_curve.html)** | Heighway, Twin, and Terdragon paper-folding fractal walkers with click-to-spawn | Terrarium, Open World, 3x3 Infinite, 5-Tile Cross, Cube Net | — |
+| **[Plasmodium Colony](./plasmodium.html)** | Continuous vascular slime mold graph: branching feathers, analytical oat scent, volume reallocation, path thickening, colony fusion, and dormancy/rescue | Terrarium, Open World, 3x3 Infinite, 5-Tile Cross, Cube Net | — |
 
 ---
 

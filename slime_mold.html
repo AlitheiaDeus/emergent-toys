@@ -57,7 +57,27 @@
         <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Physarum Sensing &amp; Brush</span>
 
         <div class="space-y-1.5">
-          <label class="block text-[11px] text-slate-400">Canvas Brush</label>
+          <label class="block text-[11px] text-slate-400">Slime Variant</label>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button data-slime-variant="yellow" class="slime-variant-btn py-1.5 px-2 rounded text-[11px] font-medium border transition bg-amber-500/20 border-amber-400/60 text-amber-200">
+              Yellow Timelapse
+            </button>
+            <button data-slime-variant="cyan" class="slime-variant-btn py-1.5 px-2 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">
+              Cyan Biolum
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label class="text-[11px] text-slate-400">Canvas Brush</label>
+            <div class="flex items-center gap-1">
+              <span class="text-[10px] text-slate-500">Oat:</span>
+              <button data-oat-size="1" class="oat-size-btn px-1.5 py-0.5 rounded text-[10px] border bg-[#171c28] border-[#252f42] text-slate-300">S</button>
+              <button data-oat-size="2" class="oat-size-btn px-1.5 py-0.5 rounded text-[10px] border bg-amber-500/20 border-amber-400/60 text-amber-200">M</button>
+              <button data-oat-size="4" class="oat-size-btn px-1.5 py-0.5 rounded text-[10px] border bg-[#171c28] border-[#252f42] text-slate-300">L</button>
+            </div>
+          </div>
           <div class="grid grid-cols-2 gap-1.5">
             <button data-slime-brush="oat" class="slime-brush-btn py-1.5 px-2 rounded text-[11px] font-medium border transition bg-amber-500/20 border-amber-400/60 text-amber-200">
               Place Oats
@@ -71,33 +91,33 @@
         <div class="space-y-1">
           <div class="flex justify-between text-[11px]">
             <label for="slider-slime-dist" class="text-slate-400">Sensor Distance</label>
-            <span id="val-slime-dist" class="font-mono-code text-slate-200">6 px</span>
+            <span id="val-slime-dist" class="font-mono-code text-slate-200">5 px</span>
           </div>
-          <input id="slider-slime-dist" type="range" min="2" max="24" value="6" class="w-full" />
+          <input id="slider-slime-dist" type="range" min="2" max="24" value="5" class="w-full" />
         </div>
 
         <div class="space-y-1">
           <div class="flex justify-between text-[11px]">
             <label for="slider-slime-angle" class="text-slate-400">Sensor Angle</label>
-            <span id="val-slime-angle" class="font-mono-code text-slate-200">30 deg</span>
+            <span id="val-slime-angle" class="font-mono-code text-slate-200">45 deg</span>
           </div>
-          <input id="slider-slime-angle" type="range" min="10" max="85" value="30" class="w-full" />
+          <input id="slider-slime-angle" type="range" min="10" max="85" value="45" class="w-full" />
         </div>
 
         <div class="space-y-1">
           <div class="flex justify-between text-[11px]">
             <label for="slider-slime-turn" class="text-slate-400">Turn Speed</label>
-            <span id="val-slime-turn" class="font-mono-code text-slate-200">35 deg</span>
+            <span id="val-slime-turn" class="font-mono-code text-slate-200">32 deg</span>
           </div>
-          <input id="slider-slime-turn" type="range" min="5" max="90" value="35" class="w-full" />
+          <input id="slider-slime-turn" type="range" min="5" max="90" value="32" class="w-full" />
         </div>
 
         <div class="space-y-1">
           <div class="flex justify-between text-[11px]">
             <label for="slider-slime-decay" class="text-slate-400">Decay Rate</label>
-            <span id="val-slime-decay" class="font-mono-code text-slate-200">0.94</span>
+            <span id="val-slime-decay" class="font-mono-code text-slate-200">0.92</span>
           </div>
-          <input id="slider-slime-decay" type="range" min="80" max="99" value="94" class="w-full" />
+          <input id="slider-slime-decay" type="range" min="80" max="99" value="92" class="w-full" />
         </div>
 
         <div class="grid grid-cols-2 gap-1.5 pt-1">
@@ -203,36 +223,72 @@
       </div>
     </div>
 
+    <!-- Legend -->
+    <div class="absolute top-3 left-3 flex items-center gap-3 px-2.5 py-1 rounded bg-[#0d1017]/90 border border-[#1f2735] backdrop-blur-sm pointer-events-none">
+      <div class="flex items-center gap-1.5">
+        <span id="legend-slime-swatch" class="w-2.5 h-2.5 rounded-sm bg-yellow-400"></span>
+        <span class="text-[10px] text-slate-300">Slime Veins</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span id="legend-oat-swatch" class="w-2.5 h-2.5 rounded-full bg-[#f5ecd4] border border-amber-200/50"></span>
+        <span class="text-[10px] text-slate-300">Oats (Food)</span>
+      </div>
+    </div>
+
     <div class="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-[#0d1017]/85 border border-[#1f2735] text-[11px] text-slate-400 pointer-events-none backdrop-blur-sm whitespace-nowrap">
-      Click or drag to place disintegrating oats (Shift+click to spawn slime)
+      Click or drag to place oats (Shift+click to spawn slime)
     </div>
   </main>
 
   <script>
     const { cyrb128, mulberry32, generateRandomAlphaSeed, packRGBA, CubeNet, createCamera, createCube3DViewer, createSafetyController } = window.ToysRuntime;
 
-    const SLIME_LUT_U32 = new Uint32Array(256);
-    (function buildSlimeLUT() {
+    const YELLOW_LUT_U32 = new Uint32Array(256);
+    const CYAN_LUT_U32 = new Uint32Array(256);
+    (function buildSlimeLUTs() {
       for (let i = 0; i < 256; i++) {
         const t = i / 255;
-        let r, g, b;
+        // Yellow Physarum Timelapse LUT (clean agar background -> fine yellow capillaries -> bright golden trunks)
+        let yr, yg, yb;
+        if (t < 0.015) {
+          yr = 7; yg = 8; yb = 11;
+        } else if (t < 0.28) {
+          const k = (t - 0.015) / 0.265;
+          yr = 18 + k * 142;
+          yg = 16 + k * 112;
+          yb = 11 + k * 4;
+        } else if (t < 0.70) {
+          const k = (t - 0.28) / 0.42;
+          yr = 160 + k * 84;
+          yg = 128 + k * 72;
+          yb = 15 + k * 5;
+        } else {
+          const k = (t - 0.70) / 0.30;
+          yr = 244 + k * 11;
+          yg = 200 + k * 46;
+          yb = 20 + k * 135;
+        }
+        YELLOW_LUT_U32[i] = packRGBA(yr | 0, yg | 0, yb | 0, 255);
+
+        // Cyan Biolum LUT
+        let cr, cg, cb;
         if (t < 0.35) {
           const k = t / 0.35;
-          r = 9 + k * 4;
-          g = 11 + k * 75;
-          b = 16 + k * 64;
+          cr = 9 + k * 4;
+          cg = 11 + k * 75;
+          cb = 16 + k * 64;
         } else if (t < 0.75) {
           const k = (t - 0.35) / 0.4;
-          r = 13 + k * 21;
-          g = 86 + k * 125;
-          b = 80 + k * 158;
+          cr = 13 + k * 21;
+          cg = 86 + k * 125;
+          cb = 80 + k * 158;
         } else {
           const k = (t - 0.75) / 0.25;
-          r = 34 + k * 180;
-          g = 211 + k * 42;
-          b = 238 + k * 17;
+          cr = 34 + k * 180;
+          cg = 211 + k * 42;
+          cb = 238 + k * 17;
         }
-        SLIME_LUT_U32[i] = packRGBA(r | 0, g | 0, b | 0, 255);
+        CYAN_LUT_U32[i] = packRGBA(cr | 0, cg | 0, cb | 0, 255);
       }
     })();
 
@@ -248,26 +304,34 @@
       showSeams: true,
       lastModeWasBlank: false,
 
+      slimeVariant: 'yellow',
       slimeBrush: 'oat',
-      slimeSensorDist: 6,
-      slimeSensorAngle: (30 * Math.PI) / 180,
-      slimeTurnSpeed: (35 * Math.PI) / 180,
-      slimeDecay: 0.94,
+      oatBrushSize: 2,
+      slimeSensorDist: 5,
+      slimeSensorAngle: (45 * Math.PI) / 180,
+      slimeTurnSpeed: (32 * Math.PI) / 180,
+      slimeDecay: 0.92,
 
       trailA: null,
       trailB: null,
+      scentA: null,
+      scentB: null,
       oatGrid: null,
 
       cubeTrailsA: null,
       cubeTrailsB: null,
+      cubeScentA: null,
+      cubeScentB: null,
       cubeOats: null,
 
       openTrailsA: new Map(),
       openTrailsB: new Map(),
+      openScentA: new Map(),
+      openScentB: new Map(),
       openOats: new Map(),
       openBounds: { minX: -20, maxX: 19, minY: -20, maxY: 19 },
 
-      slimeAgents: null, // Float32Array [x, y, angle, face]
+      slimeAgents: null, // Float32Array [x, y, angle, face, energy]
       slimeCount: 0
     };
 
@@ -352,10 +416,14 @@
       const N = W * W;
       state.trailA = new Float32Array(N);
       state.trailB = new Float32Array(N);
+      state.scentA = new Float32Array(N);
+      state.scentB = new Float32Array(N);
       state.oatGrid = new Uint8Array(N);
 
       state.cubeTrailsA = Array.from({ length: 6 }, () => new Float32Array(N));
       state.cubeTrailsB = Array.from({ length: 6 }, () => new Float32Array(N));
+      state.cubeScentA = Array.from({ length: 6 }, () => new Float32Array(N));
+      state.cubeScentB = Array.from({ length: 6 }, () => new Float32Array(N));
       state.cubeOats = Array.from({ length: 6 }, () => new Uint8Array(N));
 
       offscreenCanvas.width = W;
@@ -378,20 +446,32 @@
           if (dx * dx + dy * dy <= r2) {
             if (state.boundary === 'open') {
               setOpenCell(state.openOats, cx + dx, cy + dy, 255, false, true);
-              setOpenCell(state.openTrailsA, cx + dx, cy + dy, 1.0, true, true);
+              setOpenCell(state.openScentA, cx + dx, cy + dy, 1.0, true, true);
+              setOpenCell(state.openTrailsA, cx + dx, cy + dy, 0.85, true, true);
             } else if (state.boundary === 'cubenet') {
               const target = CubeNet.mapCell(face, cx + dx, cy + dy, W, false);
               if (target) {
                 const idx = target.y * W + target.x;
                 state.cubeOats[target.face][idx] = 255;
-                state.cubeTrailsA[target.face][idx] = 1.0;
+                state.cubeScentA[target.face][idx] = 1.0;
+                state.cubeTrailsA[target.face][idx] = Math.max(state.cubeTrailsA[target.face][idx], 0.85);
+              }
+            } else if (state.boundary === 'terrarium') {
+              const nx = cx + dx;
+              const ny = cy + dy;
+              if (nx >= 0 && nx < W && ny >= 0 && ny < W) {
+                const idx = ny * W + nx;
+                state.oatGrid[idx] = 255;
+                state.scentA[idx] = 1.0;
+                state.trailA[idx] = Math.max(state.trailA[idx], 0.85);
               }
             } else {
               const nx = (cx + dx + W) % W;
               const ny = (cy + dy + W) % W;
               const idx = ny * W + nx;
               state.oatGrid[idx] = 255;
-              state.trailA[idx] = 1.0;
+              state.scentA[idx] = 1.0;
+              state.trailA[idx] = Math.max(state.trailA[idx], 0.85);
             }
           }
         }
@@ -400,11 +480,13 @@
 
     function scatterOatClusters(rng, count) {
       const W = state.effectiveGridSize;
-      const radius = state.boundary === 'open' ? 2 : Math.max(2, Math.round(W / 64));
+      const baseR = state.boundary === 'open' ? 2 : Math.max(2, Math.round(W / 64));
+      const sizeOptions = [Math.max(1, baseR - 1), baseR, baseR + 1, baseR + 2];
       if (state.boundary === 'open') {
         for (let i = 0; i < count; i++) {
           const angle = (i / count) * Math.PI * 2 + (rng() - 0.5) * 0.4;
-          const dist = 10 + rng() * 12;
+          const dist = 10 + rng() * 14;
+          const radius = sizeOptions[Math.floor(rng() * sizeOptions.length)];
           placeOatCluster(Math.round(Math.cos(angle) * dist), Math.round(Math.sin(angle) * dist), radius);
         }
       } else if (state.boundary === 'cubenet') {
@@ -412,13 +494,42 @@
           const face = i % 6;
           const ox = Math.floor(W * (0.22 + rng() * 0.56));
           const oy = Math.floor(W * (0.22 + rng() * 0.56));
+          const radius = sizeOptions[Math.floor(rng() * sizeOptions.length)];
           placeOatCluster(ox, oy, radius, face);
         }
       } else {
         for (let i = 0; i < count; i++) {
           const angle = (i / count) * Math.PI * 2 + (rng() - 0.5) * 0.4;
-          const dist = W * (0.16 + rng() * 0.24);
+          const dist = W * (0.16 + rng() * 0.26);
+          const radius = sizeOptions[Math.floor(rng() * sizeOptions.length)];
           placeOatCluster((Math.floor(W / 2 + Math.cos(angle) * dist) + W) % W, (Math.floor(W / 2 + Math.sin(angle) * dist) + W) % W, radius);
+        }
+      }
+    }
+
+    function seedColonyBlob(ox, oy, radius, face = 2) {
+      const W = state.effectiveGridSize;
+      const r2 = radius * radius + 0.5;
+      for (let dy = -radius; dy <= radius; dy++) {
+        for (let dx = -radius; dx <= radius; dx++) {
+          const d2 = dx * dx + dy * dy;
+          if (d2 <= r2) {
+            const val = 0.88 * (1 - 0.25 * (d2 / r2));
+            if (state.boundary === 'open') {
+              setOpenCell(state.openTrailsA, ox + dx, oy + dy, val, true, true);
+            } else if (state.boundary === 'cubenet') {
+              const target = CubeNet.mapCell(face, ox + dx, oy + dy, W, false);
+              if (target) state.cubeTrailsA[target.face][target.y * W + target.x] = Math.max(state.cubeTrailsA[target.face][target.y * W + target.x], val);
+            } else if (state.boundary === 'terrarium') {
+              const nx = ox + dx, ny = oy + dy;
+              if (nx >= 0 && nx < W && ny >= 0 && ny < W) {
+                state.trailA[ny * W + nx] = Math.max(state.trailA[ny * W + nx], val);
+              }
+            } else {
+              const nx = (ox + dx + W) % W, ny = (oy + dy + W) % W;
+              state.trailA[ny * W + nx] = Math.max(state.trailA[ny * W + nx], val);
+            }
+          }
         }
       }
     }
@@ -431,14 +542,20 @@
 
       state.trailA.fill(0);
       state.trailB.fill(0);
+      state.scentA.fill(0);
+      state.scentB.fill(0);
       state.oatGrid.fill(0);
       for (let f = 0; f < 6; f++) {
         state.cubeTrailsA[f].fill(0);
         state.cubeTrailsB[f].fill(0);
+        state.cubeScentA[f].fill(0);
+        state.cubeScentB[f].fill(0);
         state.cubeOats[f].fill(0);
       }
       state.openTrailsA.clear();
       state.openTrailsB.clear();
+      state.openScentA.clear();
+      state.openScentB.clear();
       state.openOats.clear();
       state.openBounds = { minX: -20, maxX: 19, minY: -20, maxY: 19 };
 
@@ -450,7 +567,7 @@
           ? Math.min(5400, Math.max(2400, Math.floor(N * 0.55)))
           : Math.min(9000, Math.max(2000, Math.floor(N * 0.24)));
 
-      state.slimeAgents = new Float32Array(targetAgents * 4);
+      state.slimeAgents = new Float32Array(targetAgents * 6);
 
       if (!blank) {
         const seedInts = cyrb128(state.seed || 'PHYSARUM-01');
@@ -459,11 +576,17 @@
         scatterOatClusters(rng, oatCount);
 
         state.slimeCount = targetAgents;
-        const cx = W / 2;
-        const cy = W / 2;
+        const cx = Math.floor(W / 2);
+        const cy = Math.floor(W / 2);
         const ox = isOpenWorld ? 0 : cx;
         const oy = isOpenWorld ? 0 : cy;
-        const spawnR = isOpenWorld ? 8 : isCube ? W * 0.28 : W * 0.14;
+        const spawnR = isOpenWorld ? 5 : isCube ? Math.max(4, Math.round(W * 0.14)) : Math.max(5, Math.round(W * 0.065));
+
+        if (isCube) {
+          for (let f = 0; f < 6; f++) seedColonyBlob(cx, cy, Math.max(3, Math.round(W * 0.08)), f);
+        } else {
+          seedColonyBlob(ox, oy, Math.max(4, Math.round(spawnR)), 2);
+        }
 
         for (let i = 0; i < targetAgents; i++) {
           const angle = rng() * Math.PI * 2;
@@ -472,11 +595,13 @@
           const py = oy + Math.sin(angle) * r;
           const x = isOpenWorld ? px : ((px % W) + W) % W;
           const y = isOpenWorld ? py : ((py % W) + W) % W;
-          const heading = Math.atan2(y - oy, x - ox) + (rng() - 0.5) * 0.9;
-          state.slimeAgents[i * 4] = x;
-          state.slimeAgents[i * 4 + 1] = y;
-          state.slimeAgents[i * 4 + 2] = heading;
-          state.slimeAgents[i * 4 + 3] = isCube ? (i % 6) : 2;
+          const heading = Math.atan2(y - oy, x - ox) + (rng() - 0.5) * 0.8;
+          state.slimeAgents[i * 6] = x;
+          state.slimeAgents[i * 6 + 1] = y;
+          state.slimeAgents[i * 6 + 2] = heading;
+          state.slimeAgents[i * 6 + 3] = isCube ? (i % 6) : 2;
+          state.slimeAgents[i * 6 + 4] = 0.6 + rng() * 0.4; // budget (exploring)
+          state.slimeAgents[i * 6 + 5] = 0.0;                 // fed charge (earned from eating oats)
         }
       } else {
         state.slimeCount = 0;
@@ -488,12 +613,10 @@
 
     function steerAgent(fLeft, fCenter, fRight, angle, turnSpeed) {
       const maxSignal = Math.max(fLeft, fCenter, fRight);
-      if (maxSignal < 0.04) {
-        angle += (Math.random() - 0.5) * turnSpeed * 0.9;
-      } else if (fCenter > 0.92 && (fLeft < 0.85 || fRight < 0.85)) {
-        angle += (fLeft < fRight ? -1 : 1) * turnSpeed * 0.6;
-      } else if (fCenter > fLeft && fCenter > fRight) {
-        angle += (Math.random() - 0.5) * 0.14;
+      if (maxSignal < 0.012) {
+        angle += (Math.random() - 0.5) * turnSpeed * 0.8;
+      } else if (fCenter >= fLeft && fCenter >= fRight) {
+        angle += (Math.random() - 0.5) * 0.12;
       } else if (fCenter < fLeft && fCenter < fRight) {
         angle += (Math.random() < 0.5 ? 1 : -1) * turnSpeed;
       } else if (fLeft > fRight) {
@@ -501,12 +624,85 @@
       } else if (fRight > fLeft) {
         angle += turnSpeed;
       } else {
-        angle += (Math.random() - 0.5) * 0.25;
+        angle += (Math.random() - 0.5) * 0.18;
       }
-      if (Math.random() < 0.025) {
-        angle += (Math.random() < 0.5 ? 1 : -1) * turnSpeed * 0.75;
+      if (Math.random() < 0.018) {
+        angle += (Math.random() < 0.5 ? 1 : -1) * turnSpeed * 0.5;
       }
       return angle;
+    }
+
+    const parcelOut = { angle: 0, stepDist: 1, budget: 0, fed: 0, deposit: 0, eat: false };
+
+    function advancePlasmodiumParcel(hereOat, hereTrail, hereScent, fLeft, fCenter, fRight, angle, budget, fed, hasOats, turnSpeed, W) {
+      parcelOut.eat = false;
+
+      // 1. On an oat: slow down, huddle densely, absorb food, occasionally bud new tendrils
+      if (hereOat > 0) {
+        parcelOut.eat = Math.random() < 0.035;
+        parcelOut.fed = 1.0;
+        parcelOut.budget = 1.0;
+        parcelOut.deposit = 0.28;
+        const budChance = hereTrail > 0.78 ? 0.075 : 0.016;
+        if (Math.random() < budChance) {
+          parcelOut.angle = Math.random() * Math.PI * 2;
+          parcelOut.stepDist = 0.95;
+        } else {
+          parcelOut.angle = steerAgent(fLeft, fCenter, fRight, angle, turnSpeed * 1.4);
+          parcelOut.stepDist = 0.24;
+        }
+        return parcelOut;
+      }
+
+      // 2. Retracting: pull cytoplasm back up existing veins toward hubs/oats with zero deposit
+      if (budget < 0) {
+        if (hereTrail > 0.55 && hasOats) {
+          parcelOut.budget = 0.65 + Math.random() * 0.35;
+          parcelOut.fed = fed * 0.85;
+          parcelOut.angle = angle + (Math.random() - 0.5) * 1.4;
+          parcelOut.stepDist = 0.85;
+          parcelOut.deposit = 0.04;
+        } else {
+          parcelOut.angle = steerAgent(fLeft, fCenter, fRight, angle, turnSpeed * 1.15);
+          parcelOut.stepDist = hasOats ? 1.15 : 0.45;
+          parcelOut.deposit = (!hasOats && hereTrail > 0.66) ? 0.045 * hereTrail : 0;
+          const nextB = budget + 0.016;
+          parcelOut.budget = nextB >= 0 ? (hasOats ? 0.5 : -0.4) : nextB;
+          parcelOut.fed = fed * 0.94;
+        }
+        return parcelOut;
+      }
+
+      // 3. Exploring / shuttling outward
+      let nextAngle = steerAgent(fLeft, fCenter, fRight, angle, turnSpeed);
+      let nextBudget = budget;
+      let nextFed = fed;
+      let deposit = 0;
+
+      if (!hasOats) {
+        // Without oats: dissolve empty veins and pull biomass back into cohesive dense core blobs
+        nextBudget = -0.65;
+        nextFed *= 0.88;
+        deposit = hereTrail > 0.66 ? 0.045 * hereTrail : 0;
+        parcelOut.stepDist = 0.45;
+      } else {
+        // With oats: reach extends along scent gradients; fed inter-oat shuttles thicken highways
+        nextBudget -= (hereScent > 0.025 ? 0.004 : 1.45 / Math.max(64, W));
+        nextFed *= (hereScent > 0.025 ? 0.992 : 0.972);
+        deposit = 0.035 + 0.26 * nextFed;
+        parcelOut.stepDist = 0.95;
+      }
+
+      if (nextBudget <= 0 && hasOats) {
+        nextAngle += Math.PI + (Math.random() - 0.5) * 0.35;
+        nextBudget = -0.65;
+      }
+
+      parcelOut.angle = nextAngle;
+      parcelOut.budget = nextBudget;
+      parcelOut.fed = nextFed;
+      parcelOut.deposit = deposit;
+      return parcelOut;
     }
 
     function stepSlime() {
@@ -517,228 +713,279 @@
       const sensorDist = state.slimeSensorDist;
       const sensorAngle = state.slimeSensorAngle;
       const turnSpeed = state.slimeTurnSpeed;
-      const stepDist = 1.05;
       const decay = state.slimeDecay;
+      const scentDecay = 0.986;
+      const trailWeight = 0.9;
+      const scentWeight = 0.85;
+      const oatWeight = 2.0;
       const isTerrarium = state.boundary === 'terrarium';
       const isOpenWorld = state.boundary === 'open';
       const isCube = state.boundary === 'cubenet';
 
       if (isOpenWorld) {
+        let hasOats = false;
         for (const [key, oatChunk] of state.openOats.entries()) {
           const [cx, cy] = key.split(',').map(Number);
           for (let ly = 0; ly < CHUNK_SIZE; ly++) {
             for (let lx = 0; lx < CHUNK_SIZE; lx++) {
               const oat = oatChunk[ly * CHUNK_SIZE + lx];
               if (oat > 0) {
+                hasOats = true;
                 const gx = cx * CHUNK_SIZE + lx;
                 const gy = cy * CHUNK_SIZE + ly;
                 const strength = oat / 255;
-                if (getOpenCell(state.openTrailsA, gx, gy) < strength) {
-                  setOpenCell(state.openTrailsA, gx, gy, strength, true, true);
+                if (getOpenCell(state.openScentA, gx, gy) < strength) {
+                  setOpenCell(state.openScentA, gx, gy, strength, true, true);
                 }
               }
             }
           }
         }
 
+        function sampleOpen(sx, sy) {
+          const gx = Math.floor(sx), gy = Math.floor(sy);
+          const ov = getOpenCell(state.openOats, gx, gy) / 255;
+          return getOpenCell(state.openTrailsA, gx, gy) * trailWeight + getOpenCell(state.openScentA, gx, gy) * scentWeight + ov * oatWeight;
+        }
+
         for (let i = 0; i < count; i++) {
-          const base = i * 4;
-          const x = agents[base];
-          const y = agents[base + 1];
-          let angle = agents[base + 2];
+          const base = i * 6;
+          const x = agents[base], y = agents[base + 1], angle = agents[base + 2];
+          const budget = agents[base + 4], fed = agents[base + 5];
+          const curX = Math.floor(x), curY = Math.floor(y);
+          const hereOat = getOpenCell(state.openOats, curX, curY);
+          const hereTrail = getOpenCell(state.openTrailsA, curX, curY);
+          const hereScent = getOpenCell(state.openScentA, curX, curY);
 
-          const fLeft = getOpenCell(state.openTrailsA, Math.floor(x + Math.cos(angle - sensorAngle) * sensorDist), Math.floor(y + Math.sin(angle - sensorAngle) * sensorDist));
-          const fCenter = getOpenCell(state.openTrailsA, Math.floor(x + Math.cos(angle) * sensorDist), Math.floor(y + Math.sin(angle) * sensorDist));
-          const fRight = getOpenCell(state.openTrailsA, Math.floor(x + Math.cos(angle + sensorAngle) * sensorDist), Math.floor(y + Math.sin(angle + sensorAngle) * sensorDist));
+          const fLeft = sampleOpen(x + Math.cos(angle - sensorAngle) * sensorDist, y + Math.sin(angle - sensorAngle) * sensorDist);
+          const fCenter = sampleOpen(x + Math.cos(angle) * sensorDist, y + Math.sin(angle) * sensorDist);
+          const fRight = sampleOpen(x + Math.cos(angle + sensorAngle) * sensorDist, y + Math.sin(angle + sensorAngle) * sensorDist);
 
-          angle = steerAgent(fLeft, fCenter, fRight, angle, turnSpeed);
-          const nx = x + Math.cos(angle) * stepDist;
-          const ny = y + Math.sin(angle) * stepDist;
+          const out = advancePlasmodiumParcel(hereOat, hereTrail, hereScent, fLeft, fCenter, fRight, angle, budget, fed, hasOats, turnSpeed, W);
+          const nx = x + Math.cos(out.angle) * out.stepDist;
+          const ny = y + Math.sin(out.angle) * out.stepDist;
           agents[base] = nx;
           agents[base + 1] = ny;
-          agents[base + 2] = angle;
+          agents[base + 2] = out.angle;
+          agents[base + 4] = out.budget;
+          agents[base + 5] = out.fed;
 
-          const ix = Math.floor(nx);
-          const iy = Math.floor(ny);
-          const oatVal = getOpenCell(state.openOats, ix, iy);
-          let deposit = 0.22;
-          if (oatVal > 0) {
-            setOpenCell(state.openOats, ix, iy, Math.max(0, oatVal - 2), false, false);
-            deposit = 0.65;
+          const ix = Math.floor(nx), iy = Math.floor(ny);
+          if (out.eat && hereOat > 0) setOpenCell(state.openOats, curX, curY, Math.max(0, hereOat - 1), false, false);
+          if (out.deposit > 0) {
+            setOpenCell(state.openTrailsA, ix, iy, Math.min(1.0, getOpenCell(state.openTrailsA, ix, iy) + out.deposit), true, true);
           }
-          setOpenCell(state.openTrailsA, ix, iy, Math.min(1.0, getOpenCell(state.openTrailsA, ix, iy) + deposit), true, true);
         }
 
         state.openTrailsB.clear();
+        state.openScentB.clear();
         const sweepMinX = Math.max(state.openBounds.minX - 1, -220);
         const sweepMaxX = Math.min(state.openBounds.maxX + 1, 220);
         const sweepMinY = Math.max(state.openBounds.minY - 1, -220);
         const sweepMaxY = Math.min(state.openBounds.maxY + 1, 220);
         for (let y = sweepMinY; y <= sweepMaxY; y++) {
           for (let x = sweepMinX; x <= sweepMaxX; x++) {
-            let sum = 0;
+            let sumT = 0, sumS = 0;
             for (let dy = -1; dy <= 1; dy++) {
               for (let dx = -1; dx <= 1; dx++) {
-                sum += getOpenCell(state.openTrailsA, x + dx, y + dy);
+                const wt = (dx === 0 && dy === 0) ? 0.48 : (dx === 0 || dy === 0) ? 0.09 : 0.04;
+                sumT += getOpenCell(state.openTrailsA, x + dx, y + dy) * wt;
+                sumS += getOpenCell(state.openScentA, x + dx, y + dy);
               }
             }
-            const nextVal = (sum / 9.0) * decay;
-            if (nextVal > 0.002) setOpenCell(state.openTrailsB, x, y, nextVal, true, false);
+            const nextT = sumT * decay;
+            const nextS = (sumS / 9.0) * scentDecay;
+            if (nextT > 0.002) setOpenCell(state.openTrailsB, x, y, nextT, true, false);
+            if (nextS > 0.002) setOpenCell(state.openScentB, x, y, nextS, true, false);
           }
         }
-        const tmp = state.openTrailsA;
+        let tmp = state.openTrailsA;
         state.openTrailsA = state.openTrailsB;
         state.openTrailsB = tmp;
+        tmp = state.openScentA;
+        state.openScentA = state.openScentB;
+        state.openScentB = tmp;
         return;
       }
 
       if (isCube) {
-        const trailsA = state.cubeTrailsA;
-        const trailsB = state.cubeTrailsB;
+        const trailsA = state.cubeTrailsA, trailsB = state.cubeTrailsB;
+        const scentA = state.cubeScentA, scentB = state.cubeScentB;
         const oats = state.cubeOats;
         const N = W * W;
 
+        let hasOats = false;
         for (let f = 0; f < 6; f++) {
-          const tA = trailsA[f];
-          const oF = oats[f];
+          const sA = scentA[f], oF = oats[f];
           for (let i = 0; i < N; i++) {
             if (oF[i] > 0) {
+              hasOats = true;
               const strength = oF[i] / 255;
-              if (tA[i] < strength) tA[i] = strength;
+              if (sA[i] < strength) sA[i] = strength;
             }
           }
         }
 
-        function sampleCubeTrail(face, sx, sy) {
-          const ix = Math.floor(sx);
-          const iy = Math.floor(sy);
+        function sampleCubeField(face, sx, sy) {
+          const ix = Math.floor(sx), iy = Math.floor(sy);
           if (ix >= 0 && ix < W && iy >= 0 && iy < W) {
-            return trailsA[face][iy * W + ix];
+            const idx = iy * W + ix;
+            return trailsA[face][idx] * trailWeight + scentA[face][idx] * scentWeight + (oats[face][idx] / 255) * oatWeight;
           }
-          // Continuous sensor fallback crosses edges cleanly at arbitrary sensorDist
           const mapped = CubeNet.mapCell(face, ix, iy, W, true);
-          return mapped ? trailsA[mapped.face][mapped.y * W + mapped.x] : 0;
+          if (!mapped) return 0;
+          const idx = mapped.y * W + mapped.x;
+          return trailsA[mapped.face][idx] * trailWeight + scentA[mapped.face][idx] * scentWeight + (oats[mapped.face][idx] / 255) * oatWeight;
         }
 
         for (let i = 0; i < count; i++) {
-          const base = i * 4;
-          const x = agents[base];
-          const y = agents[base + 1];
-          let angle = agents[base + 2];
+          const base = i * 6;
+          const x = agents[base], y = agents[base + 1], angle = agents[base + 2];
           const face = agents[base + 3] | 0;
+          const budget = agents[base + 4], fed = agents[base + 5];
+          const hereIdx = Math.min(N - 1, Math.max(0, (y | 0) * W + (x | 0)));
+          const hereOat = oats[face][hereIdx];
+          const hereTrail = trailsA[face][hereIdx];
+          const hereScent = scentA[face][hereIdx];
 
-          const fLeft = sampleCubeTrail(face, x + Math.cos(angle - sensorAngle) * sensorDist, y + Math.sin(angle - sensorAngle) * sensorDist);
-          const fCenter = sampleCubeTrail(face, x + Math.cos(angle) * sensorDist, y + Math.sin(angle) * sensorDist);
-          const fRight = sampleCubeTrail(face, x + Math.cos(angle + sensorAngle) * sensorDist, y + Math.sin(angle + sensorAngle) * sensorDist);
+          const fLeft = sampleCubeField(face, x + Math.cos(angle - sensorAngle) * sensorDist, y + Math.sin(angle - sensorAngle) * sensorDist);
+          const fCenter = sampleCubeField(face, x + Math.cos(angle) * sensorDist, y + Math.sin(angle) * sensorDist);
+          const fRight = sampleCubeField(face, x + Math.cos(angle + sensorAngle) * sensorDist, y + Math.sin(angle + sensorAngle) * sensorDist);
 
-          angle = steerAgent(fLeft, fCenter, fRight, angle, turnSpeed);
-          const nx = x + Math.cos(angle) * stepDist;
-          const ny = y + Math.sin(angle) * stepDist;
+          const out = advancePlasmodiumParcel(hereOat, hereTrail, hereScent, fLeft, fCenter, fRight, angle, budget, fed, hasOats, turnSpeed, W);
+          const nx = x + Math.cos(out.angle) * out.stepDist;
+          const ny = y + Math.sin(out.angle) * out.stepDist;
 
-          let nf = face, fx = nx, fy = ny, fa = angle;
+          let nf = face, fx = nx, fy = ny, fa = out.angle;
           if (nx < 0 || nx >= W || ny < 0 || ny >= W) {
             const moved = CubeNet.mapFloat(face, nx, ny, W);
-            nf = moved.face;
-            fx = moved.x;
-            fy = moved.y;
-            fa = angle + moved.rot * (Math.PI / 2);
+            nf = moved.face; fx = moved.x; fy = moved.y;
+            fa = out.angle + moved.rot * (Math.PI / 2);
           }
 
           agents[base] = fx;
           agents[base + 1] = fy;
           agents[base + 2] = fa;
           agents[base + 3] = nf;
+          agents[base + 4] = out.budget;
+          agents[base + 5] = out.fed;
 
           const idx = (fy | 0) * W + (fx | 0);
-          let deposit = 0.22;
-          if (oats[nf][idx] > 0) {
-            oats[nf][idx] = Math.max(0, oats[nf][idx] - 2);
-            deposit = 0.65;
-          }
-          trailsA[nf][idx] = Math.min(1.0, trailsA[nf][idx] + deposit);
+          if (out.eat && hereOat > 0) oats[face][hereIdx] = Math.max(0, hereOat - 1);
+          if (out.deposit > 0) trailsA[nf][idx] = Math.min(1.0, trailsA[nf][idx] + out.deposit);
         }
 
-        // Fast interior diffusion + exact seam diffusion on edges only
         for (let f = 0; f < 6; f++) {
-          const tA = trailsA[f];
-          const tB = trailsB[f];
+          const tA = trailsA[f], tB = trailsB[f];
+          const sA = scentA[f], sB = scentB[f];
           for (let y = 1; y < W - 1; y++) {
             const r0 = (y - 1) * W, r1 = y * W, r2 = (y + 1) * W;
             for (let x = 1; x < W - 1; x++) {
-              const sum = tA[r0 + x - 1] + tA[r0 + x] + tA[r0 + x + 1]
-                        + tA[r1 + x - 1] + tA[r1 + x] + tA[r1 + x + 1]
-                        + tA[r2 + x - 1] + tA[r2 + x] + tA[r2 + x + 1];
-              tB[r1 + x] = (sum / 9.0) * decay;
+              const sumT = tA[r1 + x] * 0.48
+                         + (tA[r0 + x] + tA[r2 + x] + tA[r1 + x - 1] + tA[r1 + x + 1]) * 0.09
+                         + (tA[r0 + x - 1] + tA[r0 + x + 1] + tA[r2 + x - 1] + tA[r2 + x + 1]) * 0.04;
+              const sumS = sA[r0 + x - 1] + sA[r0 + x] + sA[r0 + x + 1]
+                         + sA[r1 + x - 1] + sA[r1 + x] + sA[r1 + x + 1]
+                         + sA[r2 + x - 1] + sA[r2 + x] + sA[r2 + x + 1];
+              tB[r1 + x] = sumT * decay;
+              sB[r1 + x] = (sumS / 9.0) * scentDecay;
             }
           }
-          // Border ring (top, bottom, left, right)
           for (let x = 0; x < W; x++) {
             for (const y of [0, W - 1]) {
-              let sum = 0, samples = 0;
+              let sumT = 0, sumS = 0, samples = 0;
               for (let dy = -1; dy <= 1; dy++) {
                 for (let dx = -1; dx <= 1; dx++) {
                   const target = CubeNet.mapCell(f, x + dx, y + dy, W, false);
-                  if (target) { sum += trailsA[target.face][target.y * W + target.x]; samples++; }
+                  if (target) {
+                    const ti = target.y * W + target.x;
+                    sumT += trailsA[target.face][ti];
+                    sumS += scentA[target.face][ti];
+                    samples++;
+                  }
                 }
               }
-              tB[y * W + x] = (sum / samples) * decay;
+              tB[y * W + x] = (sumT / samples) * decay;
+              sB[y * W + x] = (sumS / samples) * scentDecay;
             }
           }
           for (let y = 1; y < W - 1; y++) {
             for (const x of [0, W - 1]) {
-              let sum = 0, samples = 0;
+              let sumT = 0, sumS = 0, samples = 0;
               for (let dy = -1; dy <= 1; dy++) {
                 for (let dx = -1; dx <= 1; dx++) {
                   const target = CubeNet.mapCell(f, x + dx, y + dy, W, false);
-                  if (target) { sum += trailsA[target.face][target.y * W + target.x]; samples++; }
+                  if (target) {
+                    const ti = target.y * W + target.x;
+                    sumT += trailsA[target.face][ti];
+                    sumS += scentA[target.face][ti];
+                    samples++;
+                  }
                 }
               }
-              tB[y * W + x] = (sum / samples) * decay;
+              tB[y * W + x] = (sumT / samples) * decay;
+              sB[y * W + x] = (sumS / samples) * scentDecay;
             }
           }
         }
         state.cubeTrailsA = trailsB;
         state.cubeTrailsB = trailsA;
+        state.cubeScentA = scentB;
+        state.cubeScentB = scentA;
         return;
       }
 
-      const trail = state.trailA;
-      const nextTrail = state.trailB;
+      const trail = state.trailA, nextTrail = state.trailB;
+      const scent = state.scentA, nextScent = state.scentB;
       const oats = state.oatGrid;
       const N = W * W;
 
+      let hasOats = false;
       for (let i = 0; i < N; i++) {
         if (oats[i] > 0) {
+          hasOats = true;
           const strength = oats[i] / 255;
-          if (trail[i] < strength) trail[i] = strength;
+          if (scent[i] < strength) scent[i] = strength;
         }
       }
 
-      function sampleTrail(sx, sy) {
+      function sampleField(sx, sy) {
         if (isTerrarium) {
-          if (sx < 0 || sx >= W || sy < 0 || sy >= W) return -1.0;
-          return trail[(sy | 0) * W + (sx | 0)];
+          if (sx < 0 || sx >= W || sy < 0 || sy >= W) return 0;
+          const idx = (sy | 0) * W + (sx | 0);
+          return trail[idx] * trailWeight + scent[idx] * scentWeight + (oats[idx] / 255) * oatWeight;
         }
-        return trail[((((sy | 0) % W) + W) % W) * W + ((((sx | 0) % W) + W) % W)];
+        const idx = ((((sy | 0) % W) + W) % W) * W + ((((sx | 0) % W) + W) % W);
+        return trail[idx] * trailWeight + scent[idx] * scentWeight + (oats[idx] / 255) * oatWeight;
       }
 
       for (let i = 0; i < count; i++) {
-        const base = i * 4;
-        const x = agents[base];
-        const y = agents[base + 1];
-        let angle = agents[base + 2];
+        const base = i * 6;
+        const x = agents[base], y = agents[base + 1], angle = agents[base + 2];
+        const budget = agents[base + 4], fed = agents[base + 5];
+        const hereIdx = Math.min(N - 1, Math.max(0, (y | 0) * W + (x | 0)));
+        const hereOat = oats[hereIdx];
+        const hereTrail = trail[hereIdx];
+        const hereScent = scent[hereIdx];
 
-        const fLeft = sampleTrail(x + Math.cos(angle - sensorAngle) * sensorDist, y + Math.sin(angle - sensorAngle) * sensorDist);
-        const fCenter = sampleTrail(x + Math.cos(angle) * sensorDist, y + Math.sin(angle) * sensorDist);
-        const fRight = sampleTrail(x + Math.cos(angle + sensorAngle) * sensorDist, y + Math.sin(angle + sensorAngle) * sensorDist);
+        const fLeft = sampleField(x + Math.cos(angle - sensorAngle) * sensorDist, y + Math.sin(angle - sensorAngle) * sensorDist);
+        const fCenter = sampleField(x + Math.cos(angle) * sensorDist, y + Math.sin(angle) * sensorDist);
+        const fRight = sampleField(x + Math.cos(angle + sensorAngle) * sensorDist, y + Math.sin(angle + sensorAngle) * sensorDist);
 
-        angle = steerAgent(fLeft, fCenter, fRight, angle, turnSpeed);
-        let nx = x + Math.cos(angle) * stepDist;
-        let ny = y + Math.sin(angle) * stepDist;
+        const out = advancePlasmodiumParcel(hereOat, hereTrail, hereScent, fLeft, fCenter, fRight, angle, budget, fed, hasOats, turnSpeed, W);
+        let nx = x + Math.cos(out.angle) * out.stepDist;
+        let ny = y + Math.sin(out.angle) * out.stepDist;
+        let finalAngle = out.angle;
 
         if (isTerrarium) {
-          if (nx < 0 || nx >= W) { angle = Math.PI - angle; nx = Math.max(0.01, Math.min(W - 1.01, nx)); }
-          if (ny < 0 || ny >= W) { angle = -angle; ny = Math.max(0.01, Math.min(W - 1.01, ny)); }
+          if (nx < 0 || nx >= W) {
+            finalAngle = Math.PI - finalAngle + (Math.random() - 0.5) * 0.7;
+            nx = Math.max(1.0, Math.min(W - 2.0, nx));
+          }
+          if (ny < 0 || ny >= W) {
+            finalAngle = -finalAngle + (Math.random() - 0.5) * 0.7;
+            ny = Math.max(1.0, Math.min(W - 2.0, ny));
+          }
         } else {
           nx = ((nx % W) + W) % W;
           ny = ((ny % W) + W) % W;
@@ -746,21 +993,19 @@
 
         agents[base] = nx;
         agents[base + 1] = ny;
-        agents[base + 2] = angle;
+        agents[base + 2] = finalAngle;
+        agents[base + 4] = out.budget;
+        agents[base + 5] = out.fed;
 
         const idx = (ny | 0) * W + (nx | 0);
-        let deposit = 0.22;
-        if (oats[idx] > 0) {
-          oats[idx] = Math.max(0, oats[idx] - 2);
-          deposit = 0.65;
-        }
-        trail[idx] = Math.min(1.0, trail[idx] + deposit);
+        if (out.eat && hereOat > 0) oats[hereIdx] = Math.max(0, hereOat - 1);
+        if (out.deposit > 0) trail[idx] = Math.min(1.0, trail[idx] + out.deposit);
       }
 
       for (let y = 0; y < W; y++) {
         const rowOffset = y * W;
         for (let x = 0; x < W; x++) {
-          let sum = 0;
+          let sumT = 0, sumS = 0;
           for (let dy = -1; dy <= 1; dy++) {
             for (let dx = -1; dx <= 1; dx++) {
               let sx = x + dx;
@@ -771,31 +1016,42 @@
                 sx = (sx + W) % W;
                 sy = (sy + W) % W;
               }
-              sum += trail[sy * W + sx];
+              const si = sy * W + sx;
+              const wt = (dx === 0 && dy === 0) ? 0.48 : (dx === 0 || dy === 0) ? 0.09 : 0.04;
+              sumT += trail[si] * wt;
+              sumS += scent[si];
             }
           }
-          nextTrail[rowOffset + x] = (sum / 9.0) * decay;
+          nextTrail[rowOffset + x] = sumT * decay;
+          nextScent[rowOffset + x] = (sumS / 9.0) * scentDecay;
         }
       }
 
       state.trailA = nextTrail;
       state.trailB = trail;
+      state.scentA = nextScent;
+      state.scentB = scent;
     }
 
     function writeSlimePixel(trailVal, oatVal) {
       const idx = Math.min(255, Math.max(0, (trailVal * 255) | 0));
-      const baseCol = SLIME_LUT_U32[idx];
+      const lut = state.slimeVariant === 'yellow' ? YELLOW_LUT_U32 : CYAN_LUT_U32;
+      const slimeCol = lut[idx];
       if (oatVal > 0) {
-        const t = oatVal / 255;
-        const inv = 1 - t;
+        const oatStrength = oatVal / 255;
+        const slimeCover = Math.min(0.82, trailVal * 1.1);
+        const inv = 1 - slimeCover;
+        const oatR = state.slimeVariant === 'yellow' ? 236 * oatStrength : 250 * oatStrength;
+        const oatG = state.slimeVariant === 'yellow' ? 226 * oatStrength : 204 * oatStrength;
+        const oatB = state.slimeVariant === 'yellow' ? 198 * oatStrength : 21 * oatStrength;
         return packRGBA(
-          (250 * t + (baseCol & 0xff) * inv) | 0,
-          (204 * t + ((baseCol >> 8) & 0xff) * inv) | 0,
-          (21 * t + ((baseCol >> 16) & 0xff) * inv) | 0,
+          ((slimeCol & 0xff) * slimeCover + oatR * inv) | 0,
+          (((slimeCol >> 8) & 0xff) * slimeCover + oatG * inv) | 0,
+          (((slimeCol >> 16) & 0xff) * slimeCover + oatB * inv) | 0,
           255
         );
       }
-      return baseCol;
+      return slimeCol;
     }
 
     function updateCubeAtlas() {
@@ -998,28 +1254,37 @@
         gy = Math.floor(((py - hitTile.y) / hitTile.size) * W) % W;
       }
 
+      const isTerrarium = state.boundary === 'terrarium';
       const useSlime = shiftKey || state.slimeBrush === 'slime';
       if (!useSlime) {
-        placeOatCluster(gx, gy, isOpenWorld ? 2 : Math.max(2, Math.round(W / 64)), face);
+        const radius = isOpenWorld ? state.oatBrushSize : Math.max(1, Math.round((state.oatBrushSize * W) / 128));
+        placeOatCluster(gx, gy, radius, face);
       } else {
         for (let dy = -2; dy <= 2; dy++) {
           for (let dx = -2; dx <= 2; dx++) {
-            if (isOpenWorld) setOpenCell(state.openTrailsA, gx + dx, gy + dy, 1.0, true, true);
+            if (isOpenWorld) setOpenCell(state.openTrailsA, gx + dx, gy + dy, 0.85, true, true);
             else if (isCube) {
               const target = CubeNet.mapCell(face, gx + dx, gy + dy, W, false);
-              if (target) state.cubeTrailsA[target.face][target.y * W + target.x] = 1.0;
+              if (target) state.cubeTrailsA[target.face][target.y * W + target.x] = 0.85;
+            } else if (isTerrarium) {
+              const tx = gx + dx, ty = gy + dy;
+              if (tx >= 0 && tx < W && ty >= 0 && ty < W) state.trailA[ty * W + tx] = 0.85;
             } else {
-              state.trailA[((gy + dy + W) % W) * W + ((gx + dx + W) % W)] = 1.0;
+              state.trailA[((gy + dy + W) % W) * W + ((gx + dx + W) % W)] = 0.85;
             }
           }
         }
-        const maxAgents = state.slimeAgents.length / 4;
+        const maxAgents = state.slimeAgents.length / 6;
         for (let b = 0; b < 45; b++) {
           const slot = state.slimeCount < maxAgents ? state.slimeCount++ : Math.floor(Math.random() * maxAgents);
-          state.slimeAgents[slot * 4] = isOpenWorld ? gx + (Math.random() - 0.5) * 3 : (gx + (Math.random() - 0.5) * 3 + W) % W;
-          state.slimeAgents[slot * 4 + 1] = isOpenWorld ? gy + (Math.random() - 0.5) * 3 : (gy + (Math.random() - 0.5) * 3 + W) % W;
-          state.slimeAgents[slot * 4 + 2] = Math.random() * Math.PI * 2;
-          state.slimeAgents[slot * 4 + 3] = face;
+          const ax = gx + (Math.random() - 0.5) * 3;
+          const ay = gy + (Math.random() - 0.5) * 3;
+          state.slimeAgents[slot * 6] = isOpenWorld ? ax : isTerrarium ? Math.max(1.0, Math.min(W - 2.0, ax)) : (ax + W) % W;
+          state.slimeAgents[slot * 6 + 1] = isOpenWorld ? ay : isTerrarium ? Math.max(1.0, Math.min(W - 2.0, ay)) : (ay + W) % W;
+          state.slimeAgents[slot * 6 + 2] = Math.random() * Math.PI * 2;
+          state.slimeAgents[slot * 6 + 3] = face;
+          state.slimeAgents[slot * 6 + 4] = 0.85;
+          state.slimeAgents[slot * 6 + 5] = 0.5;
         }
       }
       updateMetrics();
@@ -1120,6 +1385,40 @@
         document.getElementById('val-speed').textContent = `${state.stepsPerFrame}x`;
       });
 
+      document.querySelectorAll('.slime-variant-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.slimeVariant = btn.dataset.slimeVariant;
+          document.querySelectorAll('.slime-variant-btn').forEach(b => {
+            const active = b.dataset.slimeVariant === state.slimeVariant;
+            b.className = active
+              ? 'slime-variant-btn py-1.5 px-2 rounded text-[11px] font-medium border transition bg-amber-500/20 border-amber-400/60 text-amber-200'
+              : 'slime-variant-btn py-1.5 px-2 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500';
+          });
+          const slimeSwatch = document.getElementById('legend-slime-swatch');
+          const oatSwatch = document.getElementById('legend-oat-swatch');
+          if (state.slimeVariant === 'yellow') {
+            slimeSwatch.className = 'w-2.5 h-2.5 rounded-sm bg-yellow-400';
+            oatSwatch.className = 'w-2.5 h-2.5 rounded-full bg-[#f5ecd4] border border-amber-200/50';
+          } else {
+            slimeSwatch.className = 'w-2.5 h-2.5 rounded-sm bg-cyan-400';
+            oatSwatch.className = 'w-2.5 h-2.5 rounded-full bg-yellow-400';
+          }
+          renderSimulation();
+        });
+      });
+
+      document.querySelectorAll('.oat-size-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.oatBrushSize = parseInt(btn.dataset.oatSize, 10);
+          document.querySelectorAll('.oat-size-btn').forEach(b => {
+            const active = parseInt(b.dataset.oatSize, 10) === state.oatBrushSize;
+            b.className = active
+              ? 'oat-size-btn px-1.5 py-0.5 rounded text-[10px] border bg-amber-500/20 border-amber-400/60 text-amber-200'
+              : 'oat-size-btn px-1.5 py-0.5 rounded text-[10px] border bg-[#171c28] border-[#252f42] text-slate-300';
+          });
+        });
+      });
+
       document.querySelectorAll('.slime-brush-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.slimeBrush = btn.dataset.slimeBrush;
@@ -1156,8 +1455,16 @@
       });
       document.getElementById('btn-slime-clear-oats').addEventListener('click', () => {
         state.oatGrid.fill(0);
-        for (let f = 0; f < 6; f++) state.cubeOats[f].fill(0);
+        state.scentA.fill(0);
+        state.scentB.fill(0);
+        for (let f = 0; f < 6; f++) {
+          state.cubeOats[f].fill(0);
+          state.cubeScentA[f].fill(0);
+          state.cubeScentB[f].fill(0);
+        }
         state.openOats.clear();
+        state.openScentA.clear();
+        state.openScentB.clear();
         renderSimulation();
       });
 
