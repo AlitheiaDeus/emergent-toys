@@ -749,6 +749,7 @@
       let gx = Math.floor(((world.x - boardRect.x) / boardRect.size) * W);
       let gy = Math.floor(((world.y - boardRect.y) / boardRect.size) * W);
       if (isWrap) {
+        if (gx < -W || gx >= 2 * W || gy < -W || gy >= 2 * W) return;
         gx = ((gx % W) + W) % W;
         gy = ((gy % W) + W) % W;
       } else if (gx < 0 || gx >= W || gy < 0 || gy >= W) {

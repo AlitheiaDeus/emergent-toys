@@ -617,7 +617,14 @@
         return null;
       }
       if (state.boundary === 'infinite3x3' || state.boundary === 'cross5') {
+        const tx = Math.floor(px / viewW);
+        const ty = Math.floor(py / viewH);
+        if (tx < -1 || tx > 1 || ty < -1 || ty > 1) return null;
+        if (state.boundary === 'cross5' && tx !== 0 && ty !== 0) return null;
         return { x: ((px % viewW) + viewW) % viewW, y: ((py % viewH) + viewH) % viewH, face: 2 };
+      }
+      if (state.boundary !== 'open' && (px < 0 || px >= viewW || py < 0 || py >= viewH)) {
+        return null;
       }
       return { x: px, y: py, face: 2 };
     }
