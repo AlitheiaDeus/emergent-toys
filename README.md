@@ -36,6 +36,8 @@ Or pass a specific port (`python serve.py 8000`) / skip auto-open (`python serve
 | **[RPS / Cyclic Grid](./rps_grid.html)** | 3–8 species random-walking in empty space and converting prey on contact (`4-Way` / `8-Way`) | Terrarium, 3x3 Infinite, Cube Net | — |
 | **[Dragon Curve Fractals](./dragon_curve.html)** | Heighway, Twin, and Terdragon paper-folding fractal walkers with click-to-spawn | Terrarium, Open World, 3x3 Infinite, 5-Tile Cross, Cube Net | — |
 | **[Plasmodium Colony](./plasmodium.html)** | Continuous vascular slime mold graph: branching feathers, analytical oat scent, volume reallocation, path thickening, colony fusion, and dormancy/rescue | Terrarium, Open World, 3x3 Infinite, 5-Tile Cross, Cube Net | — |
+| **[Chord Envelopes](./chord_envelopes.html)** | Straight-line emergent curves: Times Table Circle ($n \to k \cdot n$), draggable-focus Ellipse/Hyperbola folding, Astroid & Parabolic stitching, Square/Polygon pursuit spirals, and Maurer Roses | Interactive Plane | — |
+| **[Arctic Circle Theorem](./arctic_circle.html)** | Aztec Diamond domino shuffling (Annihilate → Slide → Fill $2\times 2$) with four frozen brick-wall corners, liquid interior, tunable horizontal bias $p$ (Circle ↔ Ellipse), and deterministic seeds | Stochastic Lab | — |
 
 ---
 
