@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arctic Circle Theorem // Emergent Toys</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./shared/theme.css" />
+  <script src="./shared/runtime.js"></script>
+</head>
+<body class="flex flex-col md:flex-row h-screen w-screen bg-[#07080b] text-slate-200 overflow-hidden">
+  <aside class="w-full md:w-[310px] md:min-w-[310px] md:max-w-[310px] h-[44vh] md:h-full bg-[#0d1017] border-b md:border-b-0 md:border-r border-[#1f2735] flex flex-col z-20 shrink-0">
+    <div class="px-3.5 py-2.5 border-b border-[#1f2735] flex items-center justify-between bg-[#0a0d13]">
+      <div class="flex items-center gap-2">
+        <a href="./index.html" class="px-2 py-1 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#263042] text-[10px] font-mono-code text-slate-300 transition">&larr; Hub</a>
+        <span class="text-xs font-bold tracking-wider uppercase text-slate-100">Arctic Circle</span>
+      </div>
+      <button id="btn-theme" class="theme-btn">Theme: Chalk</button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-3.5 space-y-3.5">
+      <!-- Simulation -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Simulation</span>
+          <span id="val-telemetry" class="text-[10px] font-mono-code text-cyan-300 truncate">n=1 · 2 dominoes</span>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button id="btn-play" class="py-1.5 px-2 rounded bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 text-xs font-medium transition">Pause</button>
+          <button id="btn-step" class="py-1.5 px-2 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-slate-200 text-xs font-medium transition">Step</button>
+          <button id="btn-reset" class="py-1.5 px-2 rounded bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 text-xs font-medium transition">Reset</button>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-target" class="text-slate-400">Target Order (n)</label>
+            <span id="val-target" class="font-mono-code text-cyan-300">64</span>
+          </div>
+          <input id="slider-target" type="range" min="10" max="100" step="2" value="64" class="w-full" />
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-speed" class="text-slate-400">Growth Speed</label>
+            <span id="val-speed" class="font-mono-code text-cyan-300">8 steps/s</span>
+          </div>
+          <input id="slider-speed" type="range" min="1" max="30" step="1" value="8" class="w-full" />
+        </div>
+        <label class="flex items-center justify-between cursor-pointer pt-0.5">
+          <span class="text-[11px] text-slate-400">Show Shuffle Phases</span>
+          <input id="check-phases" type="checkbox" class="w-4 h-4 rounded accent-cyan-400 bg-[#0b0e14] border-[#263042]" />
+        </label>
+        <div id="phase-badge-row" class="hidden flex items-center justify-between text-[10px] px-2 py-1 rounded bg-[#0b0e14] border border-[#263042]">
+          <span class="text-slate-400">Phase</span>
+          <span id="val-phase" class="font-mono-code text-amber-300 font-semibold">Create</span>
+        </div>
+      </section>
+
+      <!-- Parameters -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Aztec Diamond</span>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-bias" class="text-slate-400">Horizontal Bias (p)</label>
+            <span id="val-bias" class="font-mono-code text-cyan-300">0.50 (Circle)</span>
+          </div>
+          <input id="slider-bias" type="range" min="0.10" max="0.90" step="0.01" value="0.50" class="w-full" />
+          <div class="grid grid-cols-3 gap-1 pt-0.5">
+            <button data-bias="0.25" class="bias-preset py-1 px-1 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-[10px] font-mono-code text-slate-300 transition">p=0.25</button>
+            <button data-bias="0.50" class="bias-preset py-1 px-1 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-[10px] font-mono-code text-slate-300 transition">0.50 Circle</button>
+            <button data-bias="0.75" class="bias-preset py-1 px-1 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-slate-300 transition">p=0.75</button>
+          </div>
+        </div>
+        <div class="space-y-1 pt-0.5">
+          <label for="input-seed" class="block text-[10px] text-slate-400">Deterministic Seed</label>
+          <div class="flex gap-1.5">
+            <input id="input-seed" type="text" value="LAB-ARCTIC" class="flex-1 min-w-0 bg-[#0b0e14] border border-[#263042] rounded px-2 py-1 text-xs font-mono-code text-slate-200" />
+            <button id="btn-seed-rand" class="px-2.5 py-1 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-[10px] font-medium text-slate-300 transition">Random</button>
+          </div>
+        </div>
+        <p class="text-[10px] text-slate-500 leading-relaxed">
+          Grows an order-<em>n</em> Aztec diamond via Domino Shuffling (Annihilate &rarr; Slide &rarr; Fill). Corners freeze into brick walls outside the inscribed circle/ellipse while the interior stays liquid.
+        </p>
+      </section>
+
+      <!-- Appearance -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Appearance</span>
+        <div class="space-y-1">
+          <label for="select-color" class="block text-[10px] text-slate-400">Color Palette</label>
+          <select id="select-color" class="w-full bg-[#0b0e14] border border-[#263042] rounded px-2 py-1 text-xs text-slate-200">
+            <option value="compass">4-Compass (N / S / E / W)</option>
+            <option value="theme">Theme Accents</option>
+            <option value="frozen">Frozen vs. Temperate</option>
+          </select>
+        </div>
+        <label class="flex items-center justify-between cursor-pointer pt-0.5">
+          <span class="text-[11px] text-slate-400">Arctic Circle Overlay</span>
+          <input id="check-overlay" type="checkbox" checked class="w-4 h-4 rounded accent-cyan-400 bg-[#0b0e14] border-[#263042]" />
+        </label>
+        <label class="flex items-center justify-between cursor-pointer">
+          <span class="text-[11px] text-slate-400">Domino Borders</span>
+          <input id="check-borders" type="checkbox" checked class="w-4 h-4 rounded accent-cyan-400 bg-[#0b0e14] border-[#263042]" />
+        </label>
+      </section>
+    </div>
+  </aside>
+
+  <main id="viewport-container" class="relative flex-1 bg-[#07080b] overflow-hidden">
+    <canvas id="sim-canvas" class="smooth-canvas absolute inset-0 w-full h-full"></canvas>
+    <div id="legend-pill" class="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded bg-[#0d1017]/90 border border-[#263042] flex items-center gap-3 text-[10px] font-mono-code text-slate-300">
+      <span class="flex items-center gap-1"><i id="dot-n" class="inline-block w-2.5 h-2.5 rounded-sm"></i>N</span>
+      <span class="flex items-center gap-1"><i id="dot-s" class="inline-block w-2.5 h-2.5 rounded-sm"></i>S</span>
+      <span class="flex items-center gap-1"><i id="dot-w" class="inline-block w-2.5 h-2.5 rounded-sm"></i>W</span>
+      <span class="flex items-center gap-1"><i id="dot-e" class="inline-block w-2.5 h-2.5 rounded-sm"></i>E</span>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const { cyrb128, mulberry32, generateRandomAlphaSeed, Theme, createSafetyController } = window.ToysRuntime;
+
+      // Domino directions: 1=N (horiz, slides -y), 2=S (horiz, slides +y), 3=W (vert, slides -x), 4=E (vert, slides +x)
+      const DIR_N = 1, DIR_S = 2, DIR_W = 3, DIR_E = 4;
+
+      const state = {
+        n: 0,
+        targetN: 64,
+        biasP: 0.50,
+        speed: 8,
+        running: true,
+        showPhases: false,
+        phase: 'idle', // 'idle' | 'destroy' | 'slide' | 'create'
+        colorMode: 'compass',
+        showOverlay: true,
+        showBorders: true,
+        seedStr: 'LAB-ARCTIC',
+        rng: null,
+        dominoes: [], // { x, y, dir, dead? }
+        lastDrawN: 0
+      };
+
+      const canvas = document.getElementById('sim-canvas');
+      const ctx = canvas.getContext('2d');
+      const container = document.getElementById('viewport-container');
+
+      let cw = 800;
+      let ch = 600;
+      let dpr = 1;
+      let cachedTheme = null;
+
+      // Theme setup & cache
+      const btnTheme = document.getElementById('btn-theme');
+      Theme.initButton(btnTheme);
+
+      function refreshThemeCache() {
+        const tc = Theme.colors();
+        const pal = Theme.palette();
+        cachedTheme = {
+          tc,
+          compass: {
+            [DIR_N]: pal.cyan || tc.accent || '#38bdf8',
+            [DIR_S]: pal.amber || tc.warm || '#f59e0b',
+            [DIR_W]: pal.pink || tc.hot || '#f43f5e',
+            [DIR_E]: pal.lime || tc.secondary || '#a3e635'
+          },
+          theme: {
+            [DIR_N]: tc.accent,
+            [DIR_S]: tc.warm,
+            [DIR_W]: tc.hot,
+            [DIR_E]: tc.secondary
+          }
+        };
+        document.getElementById('dot-n').style.backgroundColor = cachedTheme.compass[DIR_N];
+        document.getElementById('dot-s').style.backgroundColor = cachedTheme.compass[DIR_S];
+        document.getElementById('dot-w').style.backgroundColor = cachedTheme.compass[DIR_W];
+        document.getElementById('dot-e').style.backgroundColor = cachedTheme.compass[DIR_E];
+      }
+
+      const themeObs = new MutationObserver(() => {
+        refreshThemeCache();
+        draw();
+      });
+      themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      refreshThemeCache();
+
+      function inAztec(x, y, n) {
+        return Math.abs(2 * x + 1) + Math.abs(2 * y + 1) <= 2 * n;
+      }
+
+      function markCollidingDominoes() {
+        const n = state.n;
+        const size = 2 * n;
+        const off = n;
+        const grid = new Uint8Array(size * size);
+        const idxMap = new Int32Array(size * size);
+        idxMap.fill(-1);
+
+        for (let i = 0; i < state.dominoes.length; i++) {
+          const d = state.dominoes[i];
+          d.dead = false;
+          const gx = d.x + off;
+          const gy = d.y + off;
+          grid[gy * size + gx] = d.dir;
+          idxMap[gy * size + gx] = i;
+        }
+
+        for (let i = 0; i < state.dominoes.length; i++) {
+          const d = state.dominoes[i];
+          const gx = d.x + off;
+          const gy = d.y + off;
+          if (d.dir === DIR_S && gy + 1 < size && grid[(gy + 1) * size + gx] === DIR_N) {
+            d.dead = true;
+            state.dominoes[idxMap[(gy + 1) * size + gx]].dead = true;
+          } else if (d.dir === DIR_E && gx + 1 < size && grid[gy * size + (gx + 1)] === DIR_W) {
+            d.dead = true;
+            state.dominoes[idxMap[gy * size + (gx + 1)]].dead = true;
+          }
+        }
+      }
+
+      function doDestroyAndSlide() {
+        markCollidingDominoes();
+        const next = [];
+        for (let i = 0; i < state.dominoes.length; i++) {
+          const d = state.dominoes[i];
+          if (d.dead) continue;
+          if (d.dir === DIR_N) d.y -= 1;
+          else if (d.dir === DIR_S) d.y += 1;
+          else if (d.dir === DIR_W) d.x -= 1;
+          else if (d.dir === DIR_E) d.x += 1;
+          next.push(d);
+        }
+        state.dominoes = next;
+        state.n += 1;
+      }
+
+      function doCreate() {
+        const n = state.n;
+        const size = 2 * n;
+        const off = n;
+        const occupied = new Uint8Array(size * size);
+
+        for (let i = 0; i < state.dominoes.length; i++) {
+          const d = state.dominoes[i];
+          const gx = d.x + off;
+          const gy = d.y + off;
+          occupied[gy * size + gx] = 1;
+          if (d.dir === DIR_N || d.dir === DIR_S) {
+            occupied[gy * size + (gx + 1)] = 1;
+          } else {
+            occupied[(gy + 1) * size + gx] = 1;
+          }
+        }
+
+        const p = state.biasP;
+        const rng = state.rng;
+        for (let y = -n; y < n - 1; y++) {
+          const gy = y + off;
+          for (let x = -n; x < n - 1; x++) {
+            if (!inAztec(x, y, n) || !inAztec(x + 1, y, n) || !inAztec(x, y + 1, n) || !inAztec(x + 1, y + 1, n)) {
+              continue;
+            }
+            const gx = x + off;
+            const i00 = gy * size + gx;
+            const i10 = i00 + 1;
+            const i01 = i00 + size;
+            const i11 = i01 + 1;
+            if (occupied[i00] || occupied[i10] || occupied[i01] || occupied[i11]) {
+              continue;
+            }
+            occupied[i00] = occupied[i10] = occupied[i01] = occupied[i11] = 1;
+
+            const parity = ((x + y + n) & 1) !== 0; // 1 => N/W at top-left
+            if (rng() < p) {
+              state.dominoes.push(
+                { x, y, dir: parity ? DIR_N : DIR_S, dead: false },
+                { x, y: y + 1, dir: parity ? DIR_S : DIR_N, dead: false }
+              );
+            } else {
+              state.dominoes.push(
+                { x, y, dir: parity ? DIR_W : DIR_E, dead: false },
+                { x: x + 1, y, dir: parity ? DIR_E : DIR_W, dead: false }
+              );
+            }
+          }
+        }
+      }
+
+      function stepFullOrder() {
+        if (state.n >= state.targetN) return false;
+        doDestroyAndSlide();
+        doCreate();
+        state.phase = 'idle';
+        return true;
+      }
+
+      function stepPhase() {
+        if (state.phase === 'idle' || state.phase === 'create') {
+          if (state.n >= state.targetN) return false;
+          markCollidingDominoes();
+          state.phase = 'destroy';
+          return true;
+        }
+        if (state.phase === 'destroy') {
+          const next = [];
+          for (let i = 0; i < state.dominoes.length; i++) {
+            const d = state.dominoes[i];
+            if (d.dead) continue;
+            if (d.dir === DIR_N) d.y -= 1;
+            else if (d.dir === DIR_S) d.y += 1;
+            else if (d.dir === DIR_W) d.x -= 1;
+            else if (d.dir === DIR_E) d.x += 1;
+            next.push(d);
+          }
+          state.dominoes = next;
+          state.n += 1;
+          state.phase = 'slide';
+          return true;
+        }
+        if (state.phase === 'slide') {
+          doCreate();
+          state.phase = 'create';
+          return true;
+        }
+        return false;
+      }
+
+      function resetSimulation() {
+        const seedParts = cyrb128(state.seedStr || 'LAB-ARCTIC');
+        state.rng = mulberry32(seedParts[0]);
+        state.n = 0;
+        state.dominoes = [];
+        state.phase = 'idle';
+        stepFullOrder(); // Start at order n = 1
+        syncReadouts();
+        draw();
+      }
+
+      function draw() {
+        if (!cachedTheme) refreshThemeCache();
+        const tc = cachedTheme.tc;
+        const n = Math.max(1, state.n);
+
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, cw, ch);
+
+        const pad = 28;
+        const span = Math.min(cw, ch) - pad * 2;
+        const cell = Math.max(1.5, span / (2 * n));
+        const ox = cw * 0.5;
+        const oy = ch * 0.5;
+
+        // Subtle diamond outline
+        ctx.strokeStyle = tc.border;
+        ctx.lineWidth = 1;
+        ctx.globalAlpha = 0.35;
+        ctx.beginPath();
+        ctx.moveTo(ox, oy - n * cell);
+        ctx.lineTo(ox + n * cell, oy);
+        ctx.lineTo(ox, oy + n * cell);
+        ctx.lineTo(ox - n * cell, oy);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        const pal = state.colorMode === 'theme' ? cachedTheme.theme : cachedTheme.compass;
+        const inset = cell > 6 ? 0.5 : 0;
+
+        if (state.colorMode === 'frozen') {
+          // 2 buckets: liquid interior vs frozen exterior, plus colliding highlight
+          const rx = n * Math.sqrt(state.biasP);
+          const ry = n * Math.sqrt(1 - state.biasP);
+          const invRx2 = 1 / Math.max(1e-6, rx * rx);
+          const invRy2 = 1 / Math.max(1e-6, ry * ry);
+          const liquid = [];
+          const frozen = [];
+          const dead = [];
+          for (let i = 0; i < state.dominoes.length; i++) {
+            const d = state.dominoes[i];
+            if (d.dead && state.phase === 'destroy') {
+              dead.push(d);
+              continue;
+            }
+            const cx = d.x + (d.dir <= 2 ? 1.0 : 0.5);
+            const cy = d.y + (d.dir <= 2 ? 0.5 : 1.0);
+            if (cx * cx * invRx2 + cy * cy * invRy2 <= 1.0) liquid.push(d);
+            else frozen.push(d);
+          }
+
+          const drawList = (list, color) => {
+            if (list.length === 0) return;
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            for (let i = 0; i < list.length; i++) {
+              const d = list[i];
+              const px = ox + d.x * cell + inset;
+              const py = oy + d.y * cell + inset;
+              const w = (d.dir <= 2 ? 2 * cell : cell) - inset * 2;
+              const h = (d.dir <= 2 ? cell : 2 * cell) - inset * 2;
+              ctx.rect(px, py, w, h);
+            }
+            ctx.fill();
+          };
+          drawList(frozen, tc.border);
+          drawList(liquid, tc.accent);
+          drawList(dead, tc.hot);
+        } else {
+          // Batch by direction (4 fill calls + optional dead flash)
+          const groups = [null, [], [], [], []];
+          const dead = [];
+          for (let i = 0; i < state.dominoes.length; i++) {
+            const d = state.dominoes[i];
+            if (d.dead && state.phase === 'destroy') dead.push(d);
+            else groups[d.dir].push(d);
+          }
+
+          for (let dir = 1; dir <= 4; dir++) {
+            const list = groups[dir];
+            if (list.length === 0) continue;
+            ctx.fillStyle = pal[dir];
+            ctx.beginPath();
+            const isHoriz = dir <= 2;
+            const bw = (isHoriz ? 2 * cell : cell) - inset * 2;
+            const bh = (isHoriz ? cell : 2 * cell) - inset * 2;
+            for (let i = 0; i < list.length; i++) {
+              const d = list[i];
+              ctx.rect(ox + d.x * cell + inset, oy + d.y * cell + inset, bw, bh);
+            }
+            ctx.fill();
+          }
+
+          if (dead.length > 0) {
+            ctx.fillStyle = '#ffffff';
+            ctx.globalAlpha = 0.85;
+            ctx.beginPath();
+            for (let i = 0; i < dead.length; i++) {
+              const d = dead[i];
+              const isHoriz = d.dir <= 2;
+              ctx.rect(
+                ox + d.x * cell + inset,
+                oy + d.y * cell + inset,
+                (isHoriz ? 2 * cell : cell) - inset * 2,
+                (isHoriz ? cell : 2 * cell) - inset * 2
+              );
+            }
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+        }
+
+        // Optional crisp domino borders (auto-hide when cells are tiny)
+        if (state.showBorders && cell >= 4.5 && state.dominoes.length > 0) {
+          ctx.strokeStyle = tc.bgMain;
+          ctx.lineWidth = Math.min(1.2, cell * 0.08);
+          ctx.beginPath();
+          for (let i = 0; i < state.dominoes.length; i++) {
+            const d = state.dominoes[i];
+            const isHoriz = d.dir <= 2;
+            ctx.rect(ox + d.x * cell, oy + d.y * cell, isHoriz ? 2 * cell : cell, isHoriz ? cell : 2 * cell);
+          }
+          ctx.stroke();
+        }
+
+        // Theoretical Arctic Circle / Ellipse boundary: x^2 / (n^2 * p) + y^2 / (n^2 * (1-p)) = 1
+        if (state.showOverlay && n >= 2) {
+          const rx = n * Math.sqrt(state.biasP) * cell;
+          const ry = n * Math.sqrt(1 - state.biasP) * cell;
+          ctx.strokeStyle = tc.bgMain;
+          ctx.lineWidth = 3.5;
+          ctx.globalAlpha = 0.55;
+          ctx.beginPath();
+          ctx.ellipse(ox, oy, rx, ry, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.5;
+          ctx.globalAlpha = 0.92;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.ellipse(ox, oy, rx, ry, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.globalAlpha = 1;
+        }
+
+        ctx.restore();
+      }
+
+      const telEl = document.getElementById('val-telemetry');
+      const phaseEl = document.getElementById('val-phase');
+      const phaseRowEl = document.getElementById('phase-badge-row');
+      const legendEl = document.getElementById('legend-pill');
+
+      function syncReadouts() {
+        telEl.textContent = `n=${state.n} · ${state.dominoes.length} dominoes`;
+        document.getElementById('val-target').textContent = state.targetN;
+        document.getElementById('val-speed').textContent = `${state.speed} steps/s`;
+        const pLabel = Math.abs(state.biasP - 0.5) < 0.005 ? `${state.biasP.toFixed(2)} (Circle)` : `${state.biasP.toFixed(2)} (Ellipse)`;
+        document.getElementById('val-bias').textContent = pLabel;
+        document.getElementById('slider-bias').value = state.biasP;
+        phaseRowEl.classList.toggle('hidden', !state.showPhases);
+        const phaseNames = { idle: 'Ready', destroy: '1. Annihilate', slide: '2. Slide', create: '3. Fill 2×2' };
+        phaseEl.textContent = phaseNames[state.phase] || 'Ready';
+        legendEl.classList.toggle('hidden', state.colorMode === 'frozen');
+      }
+
+      function updatePlayButton() {
+        const btn = document.getElementById('btn-play');
+        if (state.running) {
+          btn.textContent = 'Pause';
+          btn.className = 'py-1.5 px-2 rounded bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 text-xs font-medium transition';
+        } else {
+          btn.textContent = 'Play';
+          btn.className = 'py-1.5 px-2 rounded bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-200 text-xs font-medium transition';
+        }
+      }
+
+      function resizeCanvas() {
+        const rect = container.getBoundingClientRect();
+        cw = Math.max(200, Math.floor(rect.width));
+        ch = Math.max(200, Math.floor(rect.height));
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+        canvas.width = Math.floor(cw * dpr);
+        canvas.height = Math.floor(ch * dpr);
+        draw();
+      }
+
+      // Bind UI controls
+      document.getElementById('btn-play').addEventListener('click', () => {
+        if (!state.running && state.n >= state.targetN && state.phase !== 'destroy' && state.phase !== 'slide') {
+          resetSimulation();
+        }
+        state.running = !state.running;
+        updatePlayButton();
+      });
+
+      document.getElementById('btn-step').addEventListener('click', () => {
+        state.running = false;
+        updatePlayButton();
+        const advanced = state.showPhases ? stepPhase() : stepFullOrder();
+        if (advanced) {
+          syncReadouts();
+          draw();
+        }
+      });
+
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        resetSimulation();
+      });
+
+      document.getElementById('slider-target').addEventListener('input', (e) => {
+        state.targetN = parseInt(e.target.value, 10);
+        if (state.n > state.targetN) {
+          resetSimulation();
+        } else {
+          syncReadouts();
+        }
+      });
+
+      document.getElementById('slider-speed').addEventListener('input', (e) => {
+        state.speed = parseInt(e.target.value, 10);
+        syncReadouts();
+      });
+
+      document.getElementById('check-phases').addEventListener('change', (e) => {
+        state.showPhases = e.target.checked;
+        if (!state.showPhases && (state.phase === 'destroy' || state.phase === 'slide')) {
+          if (state.phase === 'destroy') stepPhase();
+          if (state.phase === 'slide') stepPhase();
+          state.phase = 'idle';
+          draw();
+        }
+        syncReadouts();
+      });
+
+      document.getElementById('slider-bias').addEventListener('input', (e) => {
+        state.biasP = parseFloat(e.target.value);
+        resetSimulation();
+      });
+
+      document.querySelectorAll('.bias-preset').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.biasP = parseFloat(btn.getAttribute('data-bias'));
+          resetSimulation();
+        });
+      });
+
+      document.getElementById('input-seed').addEventListener('change', (e) => {
+        state.seedStr = e.target.value.trim() || 'LAB-ARCTIC';
+        resetSimulation();
+      });
+
+      document.getElementById('btn-seed-rand').addEventListener('click', () => {
+        state.seedStr = generateRandomAlphaSeed();
+        document.getElementById('input-seed').value = state.seedStr;
+        resetSimulation();
+      });
+
+      document.getElementById('select-color').addEventListener('change', (e) => {
+        state.colorMode = e.target.value;
+        syncReadouts();
+        draw();
+      });
+
+      document.getElementById('check-overlay').addEventListener('change', (e) => {
+        state.showOverlay = e.target.checked;
+        draw();
+      });
+
+      document.getElementById('check-borders').addEventListener('change', (e) => {
+        state.showBorders = e.target.checked;
+        draw();
+      });
+
+      // Safety controller & loop
+      const safety = createSafetyController({
+        maxStepMs: 10.5,
+        getRunning: () => state.running,
+        setRunning: (val) => {
+          state.running = val;
+          updatePlayButton();
+        }
+      });
+
+      let lastTime = performance.now();
+      let accum = 0;
+      let lastUiSync = 0;
+
+      function tick(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+
+        if (state.running) {
+          const t0 = performance.now();
+          accum += dt * state.speed;
+          let changed = false;
+
+          const maxSteps = safety.allowedSteps(4);
+          let steps = 0;
+          while (accum >= 1 && steps < maxSteps) {
+            accum -= 1;
+            steps++;
+            const ok = state.showPhases ? stepPhase() : stepFullOrder();
+            if (!ok) {
+              state.running = false;
+              updatePlayButton();
+              accum = 0;
+              changed = true;
+              break;
+            }
+            changed = true;
+          }
+
+          if (changed) {
+            draw();
+            if (now - lastUiSync >= 90 || !state.running) {
+              syncReadouts();
+              lastUiSync = now;
+            }
+          }
+          safety.recordFrameCost(performance.now() - t0);
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(resizeCanvas).observe(container);
+      }
+      window.addEventListener('resize', resizeCanvas);
+
+      updatePlayButton();
+      resetSimulation();
+      resizeCanvas();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

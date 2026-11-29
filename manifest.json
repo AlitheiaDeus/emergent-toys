@@ -161,6 +161,26 @@
       "category": "continuous",
       "accent": "amber",
       "badges": ["Continuous Graph", "Oat Envelop", "Fusion", "Dormancy"]
+    },
+    {
+      "id": "chord-envelopes",
+      "title": "Chord Envelopes",
+      "subtitle": "Emergent Curves from Straight Lines",
+      "description": "Cardioids, ellipses, hyperbolas, astroids, parabolic stitching, Maurer roses, and square pursuit spirals emerging purely from straight chords.",
+      "path": "./chord_envelopes.html",
+      "category": "continuous",
+      "accent": "violet",
+      "badges": ["Times Table", "Ellipse Fold", "Astroid", "Square Spiral"]
+    },
+    {
+      "id": "arctic-circle",
+      "title": "Arctic Circle Theorem",
+      "subtitle": "Aztec Diamond Domino Shuffling",
+      "description": "Random domino tilings of growing Aztec diamonds where four frozen brick-wall corners crystallize outside an emergent liquid circle or ellipse.",
+      "path": "./arctic_circle.html",
+      "category": "stochastic",
+      "accent": "sky",
+      "badges": ["Domino Shuffling", "Frozen Zones", "Arctic Ellipse", "Deterministic Seed"]
     }
   ]
 }

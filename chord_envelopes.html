@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chord Envelopes // Emergent Toys</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./shared/theme.css" />
+  <script src="./shared/runtime.js"></script>
+</head>
+<body class="flex flex-col md:flex-row h-screen w-screen bg-[#07080b] text-slate-200 overflow-hidden">
+  <aside class="w-full md:w-[310px] md:min-w-[310px] md:max-w-[310px] h-[44vh] md:h-full bg-[#0d1017] border-b md:border-b-0 md:border-r border-[#1f2735] flex flex-col z-20 shrink-0">
+    <div class="px-3.5 py-2.5 border-b border-[#1f2735] flex items-center justify-between bg-[#0a0d13]">
+      <div class="flex items-center gap-2">
+        <a href="./index.html" class="px-2 py-1 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#263042] text-[10px] font-mono-code text-slate-300 transition">&larr; Hub</a>
+        <span class="text-xs font-bold tracking-wider uppercase text-slate-100">Chord Envelopes</span>
+      </div>
+      <button id="btn-theme" class="theme-btn">Theme: Chalk</button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-3.5 space-y-3.5">
+      <!-- Playback -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Playback</span>
+          <span id="val-telemetry" class="text-[10px] font-mono-code text-cyan-300 truncate">0 chords</span>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="btn-play" class="py-1.5 px-2 rounded bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 text-xs font-medium transition">Pause</button>
+          <button id="btn-reset" class="py-1.5 px-2 rounded bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 text-xs font-medium transition">Reset</button>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-speed" class="text-slate-400">Animation Speed</label>
+            <span id="val-speed" class="font-mono-code text-cyan-300">1.0x</span>
+          </div>
+          <input id="slider-speed" type="range" min="0.1" max="4.0" step="0.1" value="1.0" class="w-full" />
+        </div>
+      </section>
+
+      <!-- Pattern Mode -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Pattern Mode</span>
+        <select id="select-mode" class="w-full bg-[#0b0e14] border border-[#263042] rounded px-2 py-1.5 text-xs text-slate-200">
+          <option value="times-table">Times Table Circle (n &rarr; k&middot;n)</option>
+          <option value="conic-fold">Ellipse / Hyperbola Fold</option>
+          <option value="axis-stitch">Astroid &amp; Parabolic Stitch</option>
+          <option value="polygon-square">Square &amp; Polygon Envelopes</option>
+          <option value="maurer-rose">Maurer Rose</option>
+        </select>
+        <p id="mode-desc" class="text-[10px] text-slate-500 leading-relaxed"></p>
+
+        <!-- Mode 1: Times Table Circle -->
+        <div id="ctrl-times-table" class="mode-panel space-y-2.5 pt-1 border-t border-[#1f2735]">
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px]">
+              <label for="tt-n" class="text-slate-400">Points (N)</label>
+              <span id="val-tt-n" class="font-mono-code text-cyan-300">200</span>
+            </div>
+            <input id="tt-n" type="range" min="20" max="400" step="1" value="200" class="w-full" />
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px]">
+              <label for="tt-k" class="text-slate-400">Multiplier (k)</label>
+              <span id="val-tt-k" class="font-mono-code text-cyan-300">2.00</span>
+            </div>
+            <input id="tt-k" type="range" min="1" max="60" step="0.01" value="2.00" class="w-full" />
+          </div>
+          <div class="grid grid-cols-2 gap-1 pt-0.5">
+            <button data-tt-k="2" class="tt-preset py-1 px-1.5 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-[10px] font-mono-code text-slate-300 transition">Cardioid k=2</button>
+            <button data-tt-k="3" class="tt-preset py-1 px-1.5 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-[10px] font-mono-code text-slate-300 transition">Nephroid k=3</button>
+            <button data-tt-k="4" class="tt-preset py-1 px-1.5 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-[10px] font-mono-code text-slate-300 transition">Trefoil k=4</button>
+            <button data-tt-k="51" class="tt-preset py-1 px-1.5 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-[10px] font-mono-code text-slate-300 transition">Web k=51</button>
+          </div>
+        </div>
+
+        <!-- Mode 2: Ellipse / Hyperbola Fold -->
+        <div id="ctrl-conic-fold" class="mode-panel hidden space-y-2.5 pt-1 border-t border-[#1f2735]">
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px]">
+              <label for="cf-n" class="text-slate-400">Chords (N)</label>
+              <span id="val-cf-n" class="font-mono-code text-cyan-300">96</span>
+            </div>
+            <input id="cf-n" type="range" min="24" max="240" step="2" value="96" class="w-full" />
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px]">
+              <label for="cf-dist" class="text-slate-400">Focus Distance (d / R)</label>
+              <span id="val-cf-dist" class="font-mono-code text-cyan-300">0.72</span>
+            </div>
+            <input id="cf-dist" type="range" min="0" max="1.80" step="0.01" value="0.72" class="w-full" />
+          </div>
+          <div class="flex items-center justify-between text-[10px] px-2 py-1 rounded bg-[#0b0e14] border border-[#263042]">
+            <span class="text-slate-400">Envelope Conic</span>
+            <span id="val-cf-type" class="font-mono-code text-emerald-300 font-semibold">Ellipse</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1">
+            <button data-cf-d="0" class="cf-preset py-1 px-1 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-[10px] font-mono-code text-slate-300 transition">Circle</button>
+            <button data-cf-d="0.72" class="cf-preset py-1 px-1 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-[10px] font-mono-code text-slate-300 transition">Ellipse</button>
+            <button data-cf-d="1.35" class="cf-preset py-1 px-1 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-[10px] font-mono-code text-slate-300 transition">Hyperbola</button>
+          </div>
+        </div>
+
+        <!-- Mode 3: Astroid & Parabolic Stitch -->
+        <div id="ctrl-axis-stitch" class="mode-panel hidden space-y-2.5 pt-1 border-t border-[#1f2735]">
+          <div class="grid grid-cols-2 gap-1">
+            <button data-as-sub="astroid" class="as-sub-btn py-1.5 px-1.5 rounded text-[10px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200">Astroid Ladder</button>
+            <button data-as-sub="parabolic" class="as-sub-btn py-1.5 px-1.5 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300">Parabolic Stitch</button>
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px]">
+              <label for="as-n" class="text-slate-400">Chords / Quadrant</label>
+              <span id="val-as-n" class="font-mono-code text-cyan-300">32</span>
+            </div>
+            <input id="as-n" type="range" min="8" max="80" step="1" value="32" class="w-full" />
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px]">
+              <label for="as-sym" class="text-slate-400">Symmetry Axes</label>
+              <span id="val-as-sym" class="font-mono-code text-cyan-300">4</span>
+            </div>
+            <div class="grid grid-cols-4 gap-1">
+              <button data-as-sym="2" class="as-sym-btn py-1 rounded text-[10px] font-mono-code border transition bg-[#171c28] border-[#252f42] text-slate-300">2</button>
+              <button data-as-sym="4" class="as-sym-btn py-1 rounded text-[10px] font-mono-code border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200">4</button>
+              <button data-as-sym="6" class="as-sym-btn py-1 rounded text-[10px] font-mono-code border transition bg-[#171c28] border-[#252f42] text-slate-300">6</button>
+              <button data-as-sym="8" class="as-sym-btn py-1 rounded text-[10px] font-mono-code border transition bg-[#171c28] border-[#252f42] text-slate-300">8</button>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px]">
+              <label for="as-angle" class="text-slate-400">Axis Angle (&alpha;)</label>
+              <span id="val-as-angle" class="font-mono-code text-cyan-300">90&deg;</span>
+            </div>
+            <input id="as-angle" type="range" min="30" max="150" step="1" value="90" class="w-full" />
+          </div>
+        </div>
+
+        <!-- Mode 4: Square & Polygon Envelopes -->
+        <div id="ctrl-polygon-square" class="mode-panel hidden space-y-2.5 pt-1 border-t border-[#1f2735]">
+          <div class="grid grid-cols-2 gap-1">
+            <button data-ps-sub="pursuit" class="ps-sub-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200">Pursuit Spiral</button>
+            <button data-ps-sub="times" class="ps-sub-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300">Times Table</button>
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px]">
+              <label for="ps-sides" class="text-slate-400">Polygon Sides</label>
+              <span id="val-ps-sides" class="font-mono-code text-cyan-300">4 (Square)</span>
+            </div>
+            <input id="ps-sides" type="range" min="3" max="8" step="1" value="4" class="w-full" />
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px]">
+              <label id="lbl-ps-n" for="ps-n" class="text-slate-400">Nested Layers (N)</label>
+              <span id="val-ps-n" class="font-mono-code text-cyan-300">48</span>
+            </div>
+            <input id="ps-n" type="range" min="8" max="240" step="1" value="48" class="w-full" />
+          </div>
+          <div id="row-ps-twist" class="space-y-1">
+            <div class="flex justify-between text-[11px]">
+              <label for="ps-twist" class="text-slate-400">Twist Fraction (t)</label>
+              <span id="val-ps-twist" class="font-mono-code text-cyan-300">0.080</span>
+            </div>
+            <input id="ps-twist" type="range" min="0.01" max="0.50" step="0.002" value="0.080" class="w-full" />
+          </div>
+          <div id="row-ps-k" class="hidden space-y-1">
+            <div class="flex justify-between text-[11px]">
+              <label for="ps-k" class="text-slate-400">Multiplier (k)</label>
+              <span id="val-ps-k" class="font-mono-code text-cyan-300">2.00</span>
+            </div>
+            <input id="ps-k" type="range" min="1" max="40" step="0.01" value="2.00" class="w-full" />
+          </div>
+        </div>
+
+        <!-- Mode 5: Maurer Rose -->
+        <div id="ctrl-maurer-rose" class="mode-panel hidden space-y-2.5 pt-1 border-t border-[#1f2735]">
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px]">
+              <label for="mr-n" class="text-slate-400">Petals (n)</label>
+              <span id="val-mr-n" class="font-mono-code text-cyan-300">6</span>
+            </div>
+            <input id="mr-n" type="range" min="1" max="12" step="1" value="6" class="w-full" />
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px]">
+              <label for="mr-d" class="text-slate-400">Step Angle (d)</label>
+              <span id="val-mr-d" class="font-mono-code text-cyan-300">71&deg;</span>
+            </div>
+            <input id="mr-d" type="range" min="1" max="179" step="0.1" value="71" class="w-full" />
+          </div>
+          <label class="flex items-center justify-between cursor-pointer pt-0.5">
+            <span class="text-[11px] text-slate-400">Show Rose Outline</span>
+            <input id="mr-outline" type="checkbox" checked class="w-4 h-4 rounded accent-cyan-400 bg-[#0b0e14] border-[#263042]" />
+          </label>
+        </div>
+      </section>
+
+      <!-- Appearance -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Appearance</span>
+        <div class="space-y-1">
+          <label for="select-color" class="block text-[10px] text-slate-400">Color Mapping</label>
+          <select id="select-color" class="w-full bg-[#0b0e14] border border-[#263042] rounded px-2 py-1 text-xs text-slate-200">
+            <option value="length">Chord Length</option>
+            <option value="angle">Angle Spectrum</option>
+            <option value="theme">Theme Accent</option>
+            <option value="mono">Chalk Mono</option>
+          </select>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-opacity" class="text-slate-400">Opacity</label>
+            <span id="val-opacity" class="font-mono-code text-cyan-300">0.55</span>
+          </div>
+          <input id="slider-opacity" type="range" min="0.05" max="1.00" step="0.01" value="0.55" class="w-full" />
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-width" class="text-slate-400">Line Width</label>
+            <span id="val-width" class="font-mono-code text-cyan-300">1.0 px</span>
+          </div>
+          <input id="slider-width" type="range" min="0.4" max="2.5" step="0.1" value="1.0" class="w-full" />
+        </div>
+        <label class="flex items-center justify-between cursor-pointer pt-0.5">
+          <span class="text-[11px] text-slate-400">Show Frame &amp; Pins</span>
+          <input id="check-frame" type="checkbox" checked class="w-4 h-4 rounded accent-cyan-400 bg-[#0b0e14] border-[#263042]" />
+        </label>
+        <label class="flex items-center justify-between cursor-pointer">
+          <span class="text-[11px] text-slate-400">Progressive Reveal</span>
+          <input id="check-reveal" type="checkbox" class="w-4 h-4 rounded accent-cyan-400 bg-[#0b0e14] border-[#263042]" />
+        </label>
+      </section>
+    </div>
+  </aside>
+
+  <main id="viewport-container" class="relative flex-1 bg-[#07080b] overflow-hidden">
+    <canvas id="sim-canvas" class="smooth-canvas absolute inset-0 w-full h-full"></canvas>
+    <div id="hint-pill" class="hidden pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded bg-[#0d1017]/90 border border-[#263042] text-[10px] font-mono-code text-slate-300">
+      Drag the focus handle inside or outside the circle
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const { Theme, hslToRgb, createSafetyController } = window.ToysRuntime;
+
+      const MODE_DESCRIPTIONS = {
+        'times-table': 'Connects pin n to (k·n) mod N around a circle. Shifting chord lengths form bright caustic envelopes—cardioid at k=2, nephroid at k=3.',
+        'conic-fold': 'Perpendicular bisectors of focus F to circle pins Pᵢ envelope an ellipse when F is inside the circle, or a hyperbola when F is outside. Drag F on the canvas!',
+        'axis-stitch': 'Astroid traces a fixed-length sliding ladder along axes; Parabolic stitches evenly spaced points in reverse order to form a quadratic Bézier curve.',
+        'polygon-square': 'Nested Pursuit rotates and shrinks a polygon toward edge fraction t into a logarithmic spiral; Times Table wraps modular chords onto polygon edges.',
+        'maurer-rose': 'Connects consecutive points on r = sin(n·θ) separated by step angle d degrees, weaving crystalline star webs inside the rose.'
+      };
+
+      const POLYGON_NAMES = {
+        3: 'Triangle',
+        4: 'Square',
+        5: 'Pentagon',
+        6: 'Hexagon',
+        7: 'Heptagon',
+        8: 'Octagon'
+      };
+
+      const state = {
+        mode: 'times-table',
+        running: true,
+        speed: 1.0,
+        revealProgress: 1.0,
+        // Mode 1: Times Table
+        ttN: 200,
+        ttK: 2.0,
+        // Mode 2: Conic Fold
+        cfN: 96,
+        cfDist: 0.72,
+        cfAngle: -0.45,
+        cfOscPhase: 0.4,
+        cfDragging: false,
+        // Mode 3: Axis Stitch
+        asSub: 'astroid',
+        asN: 32,
+        asSym: 4,
+        asAngle: 90,
+        asPhase: 0,
+        // Mode 4: Polygon / Square
+        psSub: 'pursuit',
+        psSides: 4,
+        psN: 48,
+        psTwist: 0.08,
+        psK: 2.0,
+        // Mode 5: Maurer Rose
+        mrN: 6,
+        mrD: 71,
+        mrOutline: true,
+        // Appearance
+        colorMode: 'length',
+        opacity: 0.55,
+        lineWidth: 1.0,
+        showFrame: true,
+        progressiveReveal: false
+      };
+
+      const canvas = document.getElementById('sim-canvas');
+      const ctx = canvas.getContext('2d');
+      const container = document.getElementById('viewport-container');
+      const hintPill = document.getElementById('hint-pill');
+
+      let cw = 800;
+      let ch = 600;
+      let dpr = 1;
+      let activeR = 220;
+
+      // Theme setup & cached colors (avoid getComputedStyle per frame)
+      const btnTheme = document.getElementById('btn-theme');
+      Theme.initButton(btnTheme);
+
+      let cachedTheme = null;
+      function refreshThemeCache() {
+        const tc = Theme.colors();
+        const cs = getComputedStyle(document.documentElement);
+        const textRgb = hexToRgb(cs.getPropertyValue('--text-main') || '#EAE6DF');
+        cachedTheme = {
+          tc,
+          textRgb,
+          borderRgb: hexToRgb(tc.border),
+          accentRgb: hexToRgb(tc.accent),
+          hotRgb: hexToRgb(tc.hot),
+          themeStops: [
+            hexToRgb(tc.accent),
+            hexToRgb(tc.secondary),
+            hexToRgb(tc.warm),
+            hexToRgb(tc.hot)
+          ]
+        };
+      }
+
+      const themeObs = new MutationObserver(() => {
+        refreshThemeCache();
+        draw();
+      });
+      themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+      function hexToRgb(hex) {
+        const clean = (hex || '').trim().replace('#', '');
+        if (clean.length === 3) {
+          return [
+            parseInt(clean[0] + clean[0], 16),
+            parseInt(clean[1] + clean[1], 16),
+            parseInt(clean[2] + clean[2], 16)
+          ];
+        }
+        if (clean.length >= 6) {
+          return [
+            parseInt(clean.slice(0, 2), 16) || 0,
+            parseInt(clean.slice(2, 4), 16) || 0,
+            parseInt(clean.slice(4, 6), 16) || 0
+          ];
+        }
+        return [0, 245, 212];
+      }
+
+      function lerpRgb(c1, c2, t) {
+        const u = Math.max(0, Math.min(1, t));
+        return [
+          Math.round(c1[0] + (c2[0] - c1[0]) * u),
+          Math.round(c1[1] + (c2[1] - c1[1]) * u),
+          Math.round(c1[2] + (c2[2] - c1[2]) * u)
+        ];
+      }
+
+      const COLOR_BUCKETS = 24;
+      const bucketLists = Array.from({ length: COLOR_BUCKETS }, () => []);
+
+      function bucketColorStyle(bucketIdx) {
+        const t = bucketIdx / (COLOR_BUCKETS - 1);
+        const alpha = state.opacity;
+        if (state.colorMode === 'angle') {
+          const hue = (t * 360) % 360;
+          const [r, g, b] = hslToRgb(hue, 88, 62);
+          return `rgba(${r},${g},${b},${alpha})`;
+        }
+        if (state.colorMode === 'theme') {
+          const [cA, cB, cD, cC] = cachedTheme.themeStops;
+          const p = (t * 3) % 3;
+          let rgb;
+          if (p < 1) rgb = lerpRgb(cA, cB, p);
+          else if (p < 2) rgb = lerpRgb(cB, cD, p - 1);
+          else rgb = lerpRgb(cD, cC, p - 2);
+          return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${alpha})`;
+        }
+        // 'length'
+        const hue = (195 + t * 155) % 360;
+        const light = 48 + t * 20;
+        const [r, g, b] = hslToRgb(hue, 92, light);
+        return `rgba(${r},${g},${b},${alpha})`;
+      }
+
+      refreshThemeCache();
+
+      // Clip infinite line through (mx, my) in unit direction (ux, uy) against [-hw, hw] x [-hh, hh]
+      function clipLineToBox(mx, my, ux, uy, hw, hh) {
+        let tMin = -1e6;
+        let tMax = 1e6;
+        if (Math.abs(ux) < 1e-9) {
+          if (mx < -hw || mx > hw) return null;
+        } else {
+          const t1 = (-hw - mx) / ux;
+          const t2 = (hw - mx) / ux;
+          tMin = Math.max(tMin, Math.min(t1, t2));
+          tMax = Math.min(tMax, Math.max(t1, t2));
+        }
+        if (Math.abs(uy) < 1e-9) {
+          if (my < -hh || my > hh) return null;
+        } else {
+          const t1 = (-hh - my) / uy;
+          const t2 = (hh - my) / uy;
+          tMin = Math.max(tMin, Math.min(t1, t2));
+          tMax = Math.min(tMax, Math.max(t1, t2));
+        }
+        if (tMin >= tMax) return null;
+        return [mx + tMin * ux, my + tMin * uy, mx + tMax * ux, my + tMax * uy];
+      }
+
+      function getPolygonVertices(sides, radius) {
+        const verts = [];
+        const offset = sides === 4 ? -Math.PI * 0.25 : -Math.PI * 0.5;
+        for (let i = 0; i < sides; i++) {
+          const a = offset + (2 * Math.PI * i) / sides;
+          verts.push([radius * Math.cos(a), radius * Math.sin(a)]);
+        }
+        return verts;
+      }
+
+      function samplePolygonPerimeter(verts, tNorm) {
+        const S = verts.length;
+        const wrapped = ((tNorm % 1) + 1) % 1;
+        const scaled = wrapped * S;
+        const idx = Math.floor(scaled) % S;
+        const frac = scaled - Math.floor(scaled);
+        const a = verts[idx];
+        const b = verts[(idx + 1) % S];
+        return [a[0] + (b[0] - a[0]) * frac, a[1] + (b[1] - a[1]) * frac];
+      }
+
+      function buildChords() {
+        const chords = [];
+        const pins = [];
+        const guides = [];
+        const R = activeR;
+
+        if (state.mode === 'times-table') {
+          const N = state.ttN;
+          const k = state.ttK;
+          for (let i = 0; i < N; i++) {
+            const a1 = (2 * Math.PI * i) / N - Math.PI * 0.5;
+            const a2 = (2 * Math.PI * ((k * i) % N)) / N - Math.PI * 0.5;
+            const x1 = R * Math.cos(a1);
+            const y1 = R * Math.sin(a1);
+            const x2 = R * Math.cos(a2);
+            const y2 = R * Math.sin(a2);
+            pins.push([x1, y1]);
+            const len = Math.hypot(x2 - x1, y2 - y1) / (2 * R);
+            chords.push({ x1, y1, x2, y2, len, idxNorm: i / N });
+          }
+          guides.push({ type: 'circle', r: R });
+        } else if (state.mode === 'conic-fold') {
+          const N = state.cfN;
+          const cfR = Math.min(cw, ch) * 0.26;
+          activeR = cfR;
+          const fx = state.cfDist * cfR * Math.cos(state.cfAngle);
+          const fy = state.cfDist * cfR * Math.sin(state.cfAngle);
+          const hw = cw * 0.48;
+          const hh = ch * 0.48;
+
+          for (let i = 0; i < N; i++) {
+            const a = (2 * Math.PI * i) / N - Math.PI * 0.5;
+            const px = cfR * Math.cos(a);
+            const py = cfR * Math.sin(a);
+            pins.push([px, py]);
+
+            const dx = px - fx;
+            const dy = py - fy;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 1e-4) continue;
+
+            const mx = (fx + px) * 0.5;
+            const my = (fy + py) * 0.5;
+            const ux = -dy / dist;
+            const uy = dx / dist;
+            const seg = clipLineToBox(mx, my, ux, uy, hw, hh);
+            if (seg) {
+              const normLen = Math.min(1, dist / (2.5 * cfR));
+              chords.push({ x1: seg[0], y1: seg[1], x2: seg[2], y2: seg[3], len: normLen, idxNorm: i / N });
+            }
+          }
+          guides.push({ type: 'circle', r: cfR });
+          guides.push({ type: 'focus', x: fx, y: fy, r: cfR });
+        } else if (state.mode === 'axis-stitch') {
+          const N = state.asN;
+          const K = state.asSym;
+          const alphaRad = (state.asAngle * Math.PI) / 180;
+          const L = R * 0.96;
+
+          // Build rays around center
+          const rayAngles = [];
+          if (K === 2) {
+            rayAngles.push(0, alphaRad);
+          } else if (K === 4) {
+            rayAngles.push(0, alphaRad, Math.PI, Math.PI + alphaRad);
+          } else {
+            for (let m = 0; m < K; m++) {
+              rayAngles.push((2 * Math.PI * m) / K);
+            }
+          }
+
+          const pairCount = K === 2 ? 1 : rayAngles.length;
+          for (let p = 0; p < pairCount; p++) {
+            const a1 = rayAngles[p] - Math.PI * 0.5 + state.asPhase * 0.15;
+            const a2 = rayAngles[(p + 1) % rayAngles.length] - Math.PI * 0.5 + state.asPhase * 0.15;
+            const dAngle = Math.abs(rayAngles[(p + 1) % rayAngles.length] - rayAngles[p]);
+            const effectiveAlpha = dAngle > Math.PI ? (2 * Math.PI - dAngle) : dAngle;
+
+            const e1x = Math.cos(a1), e1y = Math.sin(a1);
+            const e2x = Math.cos(a2), e2y = Math.sin(a2);
+            guides.push({ type: 'line', x1: 0, y1: 0, x2: L * e1x, y2: L * e1y });
+            if (K === 2) {
+              guides.push({ type: 'line', x1: 0, y1: 0, x2: L * e2x, y2: L * e2y });
+            }
+
+            const cosA = Math.cos(effectiveAlpha);
+            const sinA = Math.sin(effectiveAlpha);
+            for (let i = 0; i <= N; i++) {
+              const t = i / N;
+              let u, v;
+              if (state.asSub === 'astroid') {
+                // Parameterize u smoothly via cos(t * pi/2) so chord density matches classic ladder
+                u = L * Math.cos(t * Math.PI * 0.5);
+                const rad = Math.max(0, L * L - u * u * sinA * sinA);
+                v = u * cosA + Math.sqrt(rad);
+                if (v > L * 1.35 && effectiveAlpha < Math.PI * 0.5) {
+                  // Keep branch smooth; both solutions are valid if v > 0
+                }
+              } else {
+                // Parabolic (Bézier) curve stitching
+                u = L * (1 - t);
+                v = L * t;
+              }
+              const x1 = u * e1x;
+              const y1 = u * e1y;
+              const x2 = v * e2x;
+              const y2 = v * e2y;
+              if (i % Math.max(1, Math.floor(N / 12)) === 0) {
+                pins.push([x1, y1], [x2, y2]);
+              }
+              const len = Math.min(1, Math.hypot(x2 - x1, y2 - y1) / (1.5 * L));
+              chords.push({
+                x1, y1, x2, y2,
+                len,
+                idxNorm: (p + t) / pairCount
+              });
+            }
+          }
+        } else if (state.mode === 'polygon-square') {
+          const S = state.psSides;
+          const baseVerts = getPolygonVertices(S, R * 0.98);
+          guides.push({ type: 'poly', verts: baseVerts });
+
+          if (state.psSub === 'pursuit') {
+            const layers = state.psN;
+            const t = state.psTwist;
+            let cur = baseVerts.map((v) => [v[0], v[1]]);
+            for (let layer = 0; layer < layers; layer++) {
+              const next = [];
+              for (let j = 0; j < S; j++) {
+                const a = cur[j];
+                const b = cur[(j + 1) % S];
+                const len = Math.hypot(b[0] - a[0], b[1] - a[1]) / (2 * R);
+                chords.push({
+                  x1: a[0], y1: a[1], x2: b[0], y2: b[1],
+                  len,
+                  idxNorm: layer / Math.max(1, layers)
+                });
+                next.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+              }
+              cur = next;
+            }
+            for (const v of baseVerts) pins.push(v);
+          } else {
+            const N = state.psN;
+            const k = state.psK;
+            for (let i = 0; i < N; i++) {
+              const p1 = samplePolygonPerimeter(baseVerts, i / N);
+              const p2 = samplePolygonPerimeter(baseVerts, ((k * i) % N) / N);
+              pins.push(p1);
+              const len = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / (2 * R);
+              chords.push({
+                x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1],
+                len,
+                idxNorm: i / N
+              });
+            }
+          }
+        } else if (state.mode === 'maurer-rose') {
+          const n = state.mrN;
+          const d = state.mrD;
+          const steps = 360;
+          const pts = [];
+          for (let i = 0; i <= steps; i++) {
+            const theta = (i * d * Math.PI) / 180;
+            const r = R * 0.94 * Math.sin(n * theta);
+            pts.push([r * Math.cos(theta), r * Math.sin(theta)]);
+          }
+          for (let i = 0; i < steps; i++) {
+            const a = pts[i];
+            const b = pts[i + 1];
+            const len = Math.hypot(b[0] - a[0], b[1] - a[1]) / (2 * R);
+            chords.push({
+              x1: a[0], y1: a[1], x2: b[0], y2: b[1],
+              len,
+              idxNorm: i / steps
+            });
+          }
+          if (state.mrOutline) {
+            const outlinePts = [];
+            for (let i = 0; i <= 720; i++) {
+              const th = (i * Math.PI) / 360;
+              const r = R * 0.94 * Math.sin(n * th);
+              outlinePts.push([r * Math.cos(th), r * Math.sin(th)]);
+            }
+            guides.push({ type: 'rose-outline', pts: outlinePts });
+          }
+          guides.push({ type: 'circle', r: R * 0.94 });
+        }
+
+        return { chords, pins, guides };
+      }
+
+      let lastChordCount = 0;
+
+      function draw() {
+        if (!cachedTheme) refreshThemeCache();
+        const { tc, textRgb, borderRgb, accentRgb, hotRgb } = cachedTheme;
+
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, cw, ch);
+
+        activeR = Math.min(cw, ch) * 0.40;
+        const { chords, pins, guides } = buildChords();
+
+        ctx.translate(cw * 0.5, ch * 0.5);
+
+        // Background guides (circle/polygon/axes)
+        if (state.showFrame) {
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = `rgba(${borderRgb[0]},${borderRgb[1]},${borderRgb[2]},0.55)`;
+          for (const g of guides) {
+            if (g.type === 'circle') {
+              ctx.beginPath();
+              ctx.arc(0, 0, g.r, 0, Math.PI * 2);
+              ctx.stroke();
+            } else if (g.type === 'line') {
+              ctx.beginPath();
+              ctx.moveTo(g.x1, g.y1);
+              ctx.lineTo(g.x2, g.y2);
+              ctx.stroke();
+            } else if (g.type === 'poly') {
+              ctx.beginPath();
+              g.verts.forEach((v, idx) => idx === 0 ? ctx.moveTo(v[0], v[1]) : ctx.lineTo(v[0], v[1]));
+              ctx.closePath();
+              ctx.stroke();
+            } else if (g.type === 'rose-outline') {
+              ctx.save();
+              ctx.strokeStyle = `rgba(${accentRgb[0]},${accentRgb[1]},${accentRgb[2]},0.28)`;
+              ctx.lineWidth = 1.25;
+              ctx.beginPath();
+              g.pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+        }
+
+        // Draw chords (batched by color bucket to minimize Canvas2D stroke calls)
+        const count = state.progressiveReveal
+          ? Math.max(1, Math.floor(chords.length * state.revealProgress))
+          : chords.length;
+        lastChordCount = count;
+
+        ctx.lineWidth = state.lineWidth;
+        if (state.colorMode === 'mono') {
+          ctx.strokeStyle = `rgba(${textRgb[0]},${textRgb[1]},${textRgb[2]},${state.opacity})`;
+          ctx.beginPath();
+          for (let i = 0; i < count; i++) {
+            const c = chords[i];
+            ctx.moveTo(c.x1, c.y1);
+            ctx.lineTo(c.x2, c.y2);
+          }
+          ctx.stroke();
+        } else {
+          for (let b = 0; b < COLOR_BUCKETS; b++) bucketLists[b].length = 0;
+          const useLength = state.colorMode === 'length';
+          for (let i = 0; i < count; i++) {
+            const c = chords[i];
+            const t = useLength ? c.len : c.idxNorm;
+            const b = Math.min(COLOR_BUCKETS - 1, Math.max(0, Math.floor(t * (COLOR_BUCKETS - 1) + 0.5)));
+            bucketLists[b].push(c);
+          }
+          for (let b = 0; b < COLOR_BUCKETS; b++) {
+            const list = bucketLists[b];
+            if (list.length === 0) continue;
+            ctx.strokeStyle = bucketColorStyle(b);
+            ctx.beginPath();
+            for (let i = 0; i < list.length; i++) {
+              const c = list[i];
+              ctx.moveTo(c.x1, c.y1);
+              ctx.lineTo(c.x2, c.y2);
+            }
+            ctx.stroke();
+          }
+        }
+
+        // Draw pins in a single batched fill
+        if (state.showFrame && pins.length > 0 && pins.length <= 420) {
+          ctx.fillStyle = `rgba(${textRgb[0]},${textRgb[1]},${textRgb[2]},0.55)`;
+          ctx.beginPath();
+          for (let i = 0; i < pins.length; i++) {
+            const px = pins[i][0];
+            const py = pins[i][1];
+            ctx.moveTo(px + 1.5, py);
+            ctx.arc(px, py, 1.5, 0, Math.PI * 2);
+          }
+          ctx.fill();
+        }
+
+        // Draw interactive focus handle in conic-fold mode
+        if (state.mode === 'conic-fold') {
+          const focusGuide = guides.find((g) => g.type === 'focus');
+          if (focusGuide) {
+            // Center focus O
+            ctx.fillStyle = `rgba(${accentRgb[0]},${accentRgb[1]},${accentRgb[2]},0.85)`;
+            ctx.beginPath();
+            ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Draggable focus F
+            ctx.fillStyle = `rgba(${hotRgb[0]},${hotRgb[1]},${hotRgb[2]},0.25)`;
+            ctx.beginPath();
+            ctx.arc(focusGuide.x, focusGuide.y, 12, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = `rgb(${hotRgb[0]},${hotRgb[1]},${hotRgb[2]})`;
+            ctx.strokeStyle = tc.bgMain;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(focusGuide.x, focusGuide.y, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+        }
+
+        ctx.restore();
+      }
+
+      const telEl = document.getElementById('val-telemetry');
+      const ttKValEl = document.getElementById('val-tt-k');
+      const ttKInputEl = document.getElementById('tt-k');
+      const cfDistValEl = document.getElementById('val-cf-dist');
+      const cfDistInputEl = document.getElementById('cf-dist');
+      const cfTypeEl = document.getElementById('val-cf-type');
+      const asAngleValEl = document.getElementById('val-as-angle');
+      const asAngleInputEl = document.getElementById('as-angle');
+      const psTwistValEl = document.getElementById('val-ps-twist');
+      const psTwistInputEl = document.getElementById('ps-twist');
+      const psKValEl = document.getElementById('val-ps-k');
+      const psKInputEl = document.getElementById('ps-k');
+      const mrDValEl = document.getElementById('val-mr-d');
+      const mrDInputEl = document.getElementById('mr-d');
+
+      function syncActiveTelemetry() {
+        const count = lastChordCount;
+        if (state.mode === 'times-table') {
+          const kStr = state.ttK.toFixed(2);
+          telEl.textContent = `${count} chords · k=${kStr}`;
+          ttKValEl.textContent = kStr;
+          ttKInputEl.value = state.ttK;
+        } else if (state.mode === 'conic-fold') {
+          const kind = state.cfDist < 0.03 ? 'Circle' : (state.cfDist < 0.99 ? 'Ellipse' : (state.cfDist <= 1.02 ? 'Degenerate' : 'Hyperbola'));
+          telEl.textContent = `${count} chords · ${kind}`;
+          cfDistValEl.textContent = state.cfDist.toFixed(2);
+          cfDistInputEl.value = state.cfDist;
+          cfTypeEl.textContent = state.cfDist > 0.99 && state.cfDist <= 1.02 ? 'Line (d ≈ R)' : kind;
+        } else if (state.mode === 'axis-stitch') {
+          const deg = Math.round(state.asAngle);
+          telEl.textContent = `${count} chords · α=${deg}°`;
+          asAngleValEl.textContent = `${deg}°`;
+          asAngleInputEl.value = deg;
+        } else if (state.mode === 'polygon-square') {
+          if (state.psSub === 'pursuit') {
+            const tStr = state.psTwist.toFixed(3);
+            telEl.textContent = `${count} chords · t=${tStr}`;
+            psTwistValEl.textContent = tStr;
+            psTwistInputEl.value = state.psTwist;
+          } else {
+            const kStr = state.psK.toFixed(2);
+            telEl.textContent = `${count} chords · k=${kStr}`;
+            psKValEl.textContent = kStr;
+            psKInputEl.value = state.psK;
+          }
+        } else {
+          const dStr = state.mrD.toFixed(1);
+          telEl.textContent = `${count} chords · d=${dStr}°`;
+          mrDValEl.textContent = `${dStr}°`;
+          mrDInputEl.value = state.mrD;
+        }
+      }
+
+      // Sync all UI elements to state (only on user actions / init / reset)
+      function syncReadouts() {
+        document.getElementById('val-speed').textContent = `${state.speed.toFixed(1)}x`;
+        document.getElementById('val-tt-n').textContent = state.ttN;
+        document.getElementById('val-cf-n').textContent = state.cfN;
+        document.getElementById('val-as-n').textContent = state.asN;
+        document.getElementById('val-as-sym').textContent = state.asSym;
+        document.getElementById('val-ps-sides').textContent = `${state.psSides} (${POLYGON_NAMES[state.psSides]})`;
+        document.getElementById('val-ps-n').textContent = state.psN;
+        document.getElementById('val-mr-n').textContent = state.mrN;
+        document.getElementById('val-opacity').textContent = state.opacity.toFixed(2);
+        document.getElementById('val-width').textContent = `${state.lineWidth.toFixed(1)} px`;
+        syncActiveTelemetry();
+      }
+
+      function updateModeVisibility() {
+        document.querySelectorAll('.mode-panel').forEach((el) => el.classList.add('hidden'));
+        const activePanel = document.getElementById(`ctrl-${state.mode}`);
+        if (activePanel) activePanel.classList.remove('hidden');
+        document.getElementById('mode-desc').textContent = MODE_DESCRIPTIONS[state.mode] || '';
+        hintPill.classList.toggle('hidden', state.mode !== 'conic-fold');
+        canvas.style.cursor = state.mode === 'conic-fold' ? 'grab' : 'default';
+      }
+
+      function updatePlayButton() {
+        const btn = document.getElementById('btn-play');
+        if (state.running) {
+          btn.textContent = 'Pause';
+          btn.className = 'py-1.5 px-2 rounded bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 text-xs font-medium transition';
+        } else {
+          btn.textContent = 'Play';
+          btn.className = 'py-1.5 px-2 rounded bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-200 text-xs font-medium transition';
+        }
+      }
+
+      function setActiveToggleStyle(selector, matchAttr, activeVal) {
+        document.querySelectorAll(selector).forEach((btn) => {
+          const isMatch = btn.getAttribute(matchAttr) === String(activeVal);
+          btn.className = isMatch
+            ? btn.className.replace(/bg-\[#171c28\].*$/, '') + ' bg-cyan-500/20 border-cyan-400/60 text-cyan-200'
+            : btn.className.replace(/bg-cyan-500\/20.*$/, '') + ' bg-[#171c28] border-[#252f42] text-slate-300';
+        });
+      }
+
+      function resizeCanvas() {
+        const rect = container.getBoundingClientRect();
+        cw = Math.max(200, Math.floor(rect.width));
+        ch = Math.max(200, Math.floor(rect.height));
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+        canvas.width = Math.floor(cw * dpr);
+        canvas.height = Math.floor(ch * dpr);
+        draw();
+      }
+
+      // Wire controls
+      document.getElementById('btn-play').addEventListener('click', () => {
+        state.running = !state.running;
+        updatePlayButton();
+      });
+
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        state.revealProgress = state.progressiveReveal ? 0.01 : 1.0;
+        if (state.mode === 'times-table') { state.ttK = 2.0; }
+        else if (state.mode === 'conic-fold') { state.cfDist = 0.72; state.cfAngle = -0.45; state.cfOscPhase = 0.4; }
+        else if (state.mode === 'axis-stitch') { state.asAngle = 90; state.asPhase = 0; }
+        else if (state.mode === 'polygon-square') { state.psTwist = 0.08; state.psK = 2.0; }
+        else if (state.mode === 'maurer-rose') { state.mrD = 71; }
+        syncReadouts();
+        draw();
+      });
+
+      document.getElementById('slider-speed').addEventListener('input', (e) => {
+        state.speed = parseFloat(e.target.value);
+        syncReadouts();
+      });
+
+      document.getElementById('select-mode').addEventListener('change', (e) => {
+        state.mode = e.target.value;
+        state.revealProgress = state.progressiveReveal ? 0.01 : 1.0;
+        updateModeVisibility();
+        syncReadouts();
+        draw();
+      });
+
+      // Times table controls
+      document.getElementById('tt-n').addEventListener('input', (e) => {
+        state.ttN = parseInt(e.target.value, 10);
+        syncReadouts();
+        draw();
+      });
+      document.getElementById('tt-k').addEventListener('input', (e) => {
+        state.ttK = parseFloat(e.target.value);
+        syncReadouts();
+        draw();
+      });
+      document.querySelectorAll('.tt-preset').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.ttK = parseFloat(btn.getAttribute('data-tt-k'));
+          syncReadouts();
+          draw();
+        });
+      });
+
+      // Conic fold controls
+      document.getElementById('cf-n').addEventListener('input', (e) => {
+        state.cfN = parseInt(e.target.value, 10);
+        syncReadouts();
+        draw();
+      });
+      document.getElementById('cf-dist').addEventListener('input', (e) => {
+        state.cfDist = parseFloat(e.target.value);
+        syncReadouts();
+        draw();
+      });
+      document.querySelectorAll('.cf-preset').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.cfDist = parseFloat(btn.getAttribute('data-cf-d'));
+          syncReadouts();
+          draw();
+        });
+      });
+
+      // Axis stitch controls
+      document.querySelectorAll('.as-sub-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.asSub = btn.getAttribute('data-as-sub');
+          document.querySelectorAll('.as-sub-btn').forEach((b) => {
+            const active = b === btn;
+            b.className = `as-sub-btn py-1.5 px-1.5 rounded text-[10px] font-medium border transition ${active ? 'bg-cyan-500/20 border-cyan-400/60 text-cyan-200' : 'bg-[#171c28] border-[#252f42] text-slate-300'}`;
+          });
+          draw();
+        });
+      });
+      document.getElementById('as-n').addEventListener('input', (e) => {
+        state.asN = parseInt(e.target.value, 10);
+        syncReadouts();
+        draw();
+      });
+      document.querySelectorAll('.as-sym-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.asSym = parseInt(btn.getAttribute('data-as-sym'), 10);
+          document.querySelectorAll('.as-sym-btn').forEach((b) => {
+            const active = b === btn;
+            b.className = `as-sym-btn py-1 rounded text-[10px] font-mono-code border transition ${active ? 'bg-cyan-500/20 border-cyan-400/60 text-cyan-200' : 'bg-[#171c28] border-[#252f42] text-slate-300'}`;
+          });
+          syncReadouts();
+          draw();
+        });
+      });
+      document.getElementById('as-angle').addEventListener('input', (e) => {
+        state.asAngle = parseFloat(e.target.value);
+        syncReadouts();
+        draw();
+      });
+
+      // Polygon / Square controls
+      document.querySelectorAll('.ps-sub-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.psSub = btn.getAttribute('data-ps-sub');
+          document.querySelectorAll('.ps-sub-btn').forEach((b) => {
+            const active = b === btn;
+            b.className = `ps-sub-btn py-1.5 px-1 rounded text-[10px] font-medium border transition ${active ? 'bg-cyan-500/20 border-cyan-400/60 text-cyan-200' : 'bg-[#171c28] border-[#252f42] text-slate-300'}`;
+          });
+          const isPursuit = state.psSub === 'pursuit';
+          document.getElementById('row-ps-twist').classList.toggle('hidden', !isPursuit);
+          document.getElementById('row-ps-k').classList.toggle('hidden', isPursuit);
+          const nSlider = document.getElementById('ps-n');
+          document.getElementById('lbl-ps-n').textContent = isPursuit ? 'Nested Layers (N)' : 'Perimeter Points (N)';
+          if (isPursuit && state.psN > 100) {
+            state.psN = 48;
+            nSlider.value = 48;
+          } else if (!isPursuit && state.psN < 60) {
+            state.psN = 160;
+            nSlider.value = 160;
+          }
+          syncReadouts();
+          draw();
+        });
+      });
+      document.getElementById('ps-sides').addEventListener('input', (e) => {
+        state.psSides = parseInt(e.target.value, 10);
+        syncReadouts();
+        draw();
+      });
+      document.getElementById('ps-n').addEventListener('input', (e) => {
+        state.psN = parseInt(e.target.value, 10);
+        syncReadouts();
+        draw();
+      });
+      document.getElementById('ps-twist').addEventListener('input', (e) => {
+        state.psTwist = parseFloat(e.target.value);
+        syncReadouts();
+        draw();
+      });
+      document.getElementById('ps-k').addEventListener('input', (e) => {
+        state.psK = parseFloat(e.target.value);
+        syncReadouts();
+        draw();
+      });
+
+      // Maurer Rose controls
+      document.getElementById('mr-n').addEventListener('input', (e) => {
+        state.mrN = parseInt(e.target.value, 10);
+        syncReadouts();
+        draw();
+      });
+      document.getElementById('mr-d').addEventListener('input', (e) => {
+        state.mrD = parseFloat(e.target.value);
+        syncReadouts();
+        draw();
+      });
+      document.getElementById('mr-outline').addEventListener('change', (e) => {
+        state.mrOutline = e.target.checked;
+        draw();
+      });
+
+      // Appearance controls
+      document.getElementById('select-color').addEventListener('change', (e) => {
+        state.colorMode = e.target.value;
+        draw();
+      });
+      document.getElementById('slider-opacity').addEventListener('input', (e) => {
+        state.opacity = parseFloat(e.target.value);
+        syncReadouts();
+        draw();
+      });
+      document.getElementById('slider-width').addEventListener('input', (e) => {
+        state.lineWidth = parseFloat(e.target.value);
+        syncReadouts();
+        draw();
+      });
+      document.getElementById('check-frame').addEventListener('change', (e) => {
+        state.showFrame = e.target.checked;
+        draw();
+      });
+      document.getElementById('check-reveal').addEventListener('change', (e) => {
+        state.progressiveReveal = e.target.checked;
+        state.revealProgress = state.progressiveReveal ? 0.01 : 1.0;
+        draw();
+      });
+
+      // Interactive drag for focus F in conic-fold mode
+      function updateFocusFromPointer(e) {
+        const rect = canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left - cw * 0.5;
+        const py = e.clientY - rect.top - ch * 0.5;
+        const cfR = Math.min(cw, ch) * 0.26;
+        state.cfDist = Math.min(1.80, Math.max(0, Math.hypot(px, py) / cfR));
+        state.cfAngle = Math.atan2(py, px);
+        syncReadouts();
+        draw();
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (state.mode !== 'conic-fold') return;
+        state.cfDragging = true;
+        canvas.style.cursor = 'grabbing';
+        canvas.setPointerCapture(e.pointerId);
+        updateFocusFromPointer(e);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!state.cfDragging) return;
+        updateFocusFromPointer(e);
+      });
+      function stopDrag(e) {
+        if (!state.cfDragging) return;
+        state.cfDragging = false;
+        canvas.style.cursor = state.mode === 'conic-fold' ? 'grab' : 'default';
+        if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
+      }
+      canvas.addEventListener('pointerup', stopDrag);
+      canvas.addEventListener('pointercancel', stopDrag);
+
+      // Safety governor + animation loop
+      const safety = createSafetyController({
+        maxStepMs: 10.5,
+        getRunning: () => state.running,
+        setRunning: (val) => {
+          state.running = val;
+          updatePlayButton();
+        }
+      });
+
+      let lastTime = performance.now();
+      let lastUiSync = 0;
+      function tick(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+
+        if (state.running) {
+          const t0 = performance.now();
+          const s = dt * state.speed;
+
+          if (state.progressiveReveal && state.revealProgress < 1.0) {
+            state.revealProgress = Math.min(1.0, state.revealProgress + s * 0.35);
+          }
+
+          if (state.mode === 'times-table') {
+            state.ttK += s * 0.32;
+            if (state.ttK > 60) state.ttK = 1.0;
+          } else if (state.mode === 'conic-fold' && !state.cfDragging) {
+            state.cfOscPhase += s * 0.65;
+            state.cfDist = 0.72 + 0.68 * Math.sin(state.cfOscPhase);
+            if (state.cfDist < 0) state.cfDist = Math.abs(state.cfDist);
+            state.cfAngle += s * 0.35;
+          } else if (state.mode === 'axis-stitch') {
+            state.asPhase += s * 0.85;
+            state.asAngle = 90 + 38 * Math.sin(state.asPhase * 0.65);
+          } else if (state.mode === 'polygon-square') {
+            if (state.psSub === 'pursuit') {
+              state.psTwist += s * 0.045;
+              if (state.psTwist > 0.50) state.psTwist = 0.01;
+            } else {
+              state.psK += s * 0.30;
+              if (state.psK > 40) state.psK = 1.0;
+            }
+          } else if (state.mode === 'maurer-rose') {
+            state.mrD += s * 2.4;
+            if (state.mrD > 179) state.mrD = 1;
+          }
+
+          draw();
+          if (now - lastUiSync >= 100) {
+            syncActiveTelemetry();
+            lastUiSync = now;
+          }
+          safety.recordFrameCost(performance.now() - t0);
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(resizeCanvas).observe(container);
+      }
+      window.addEventListener('resize', resizeCanvas);
+
+      updateModeVisibility();
+      updatePlayButton();
+      resizeCanvas();
+      syncReadouts();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
