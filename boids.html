@@ -99,11 +99,13 @@
         <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Topology</span>
         <div class="grid grid-cols-2 gap-1.5">
           <button data-boundary="terrarium" class="boundary-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Terrarium</button>
-          <button data-boundary="infinite3x3" class="boundary-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200">Toroidal Wrap</button>
-          <button data-boundary="cubenet" class="boundary-btn col-span-2 py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Cube Net (6 Faces)</button>
+          <button data-boundary="open" class="boundary-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Open World</button>
+          <button data-boundary="infinite3x3" class="boundary-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200">3x3 Infinite</button>
+          <button data-boundary="cross5" class="boundary-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">5-Tile Cross</button>
+          <button data-boundary="cubenet" class="boundary-btn col-span-2 py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Cube Net</button>
         </div>
         <label id="row-cube-3d" class="hidden flex items-center justify-between pt-1 cursor-pointer">
-          <span class="text-[11px] text-cyan-300">3D Orbit Cube</span>
+          <span class="text-[11px] text-cyan-300">3D Cube View</span>
           <input id="check-cube-3d" type="checkbox" class="w-4 h-4 rounded accent-cyan-400 bg-[#0b0e14] border-[#263042]" />
         </label>
       </section>
@@ -172,7 +174,7 @@
     const camera = createCamera(
       canvas,
       () => { if (!state.running) renderBoids(); },
-      () => state.boundary === 'infinite3x3' ? { ox: 0, oy: 0, w: viewW, h: viewH } : null
+      () => (state.boundary === 'infinite3x3' || state.boundary === 'cross5') ? { ox: 0, oy: 0, w: viewW, h: viewH } : null
     );
     const cube3d = createCube3DViewer(document.getElementById('viewport-container'), { pixelated: false });
     let useCube3D = false;
@@ -211,6 +213,8 @@
       const N = state.count;
       const isCube = state.boundary === 'cubenet';
       const isTerrarium = state.boundary === 'terrarium';
+      const isOpen = state.boundary === 'open';
+      const isCross = state.boundary === 'cross5';
       const W = isCube ? CUBE_FACE_SIZE : viewW;
       const H = isCube ? CUBE_FACE_SIZE : viewH;
       const R = state.radius;
@@ -255,7 +259,7 @@
         } else if (isTerrarium) {
           if (h.x < 10 || h.x > W - 10) h.vx = -h.vx;
           if (h.y < 10 || h.y > H - 10) h.vy = -h.vy;
-        } else {
+        } else if (!isOpen) {
           h.x = ((h.x % W) + W) % W;
           h.y = ((h.y % H) + H) % H;
         }
@@ -406,7 +410,7 @@
         } else if (isTerrarium) {
           if (nx < 2) { nx = 2; nvx = Math.abs(nvx); } else if (nx > W - 2) { nx = W - 2; nvx = -Math.abs(nvx); }
           if (ny < 2) { ny = 2; nvy = Math.abs(nvy); } else if (ny > H - 2) { ny = H - 2; nvy = -Math.abs(nvy); }
-        } else {
+        } else if (!isOpen) {
           nx = ((nx % W) + W) % W;
           ny = ((ny % H) + H) % H;
         }
@@ -438,7 +442,8 @@
 
       camera.applyTransform(ctx);
       const isCube = state.boundary === 'cubenet';
-      const isTorus = state.boundary === 'infinite3x3';
+      const isTorus = state.boundary === 'infinite3x3' || state.boundary === 'cross5';
+      const isCross = state.boundary === 'cross5';
       const N = state.count;
 
       if (isCube) {
@@ -521,6 +526,7 @@
       } else if (isTorus) {
         for (let ty = -1; ty <= 1; ty++) {
           for (let tx = -1; tx <= 1; tx++) {
+            if (isCross && tx !== 0 && ty !== 0) continue;
             const ox = tx * viewW;
             const oy = ty * viewH;
             const isPrimary = tx === 0 && ty === 0;
@@ -610,7 +616,7 @@
         }
         return null;
       }
-      if (state.boundary === 'infinite3x3') {
+      if (state.boundary === 'infinite3x3' || state.boundary === 'cross5') {
         return { x: ((px % viewW) + viewW) % viewW, y: ((py % viewH) + viewH) % viewH, face: 2 };
       }
       return { x: px, y: py, face: 2 };

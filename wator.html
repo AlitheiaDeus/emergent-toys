@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wa-Tor Ocean // Emergent Toys</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./shared/theme.css" />
+  <script src="./shared/runtime.js"></script>
+</head>
+<body class="flex flex-col md:flex-row h-screen w-screen bg-[#07080b] text-slate-200 overflow-hidden">
+  <aside class="w-full md:w-[310px] md:min-w-[310px] md:max-w-[310px] h-[44vh] md:h-full bg-[#0d1017] border-b md:border-b-0 md:border-r border-[#1f2735] flex flex-col z-20 shrink-0">
+    <div class="px-3.5 py-2.5 border-b border-[#1f2735] flex items-center justify-between bg-[#0a0d13]">
+      <div class="flex items-center gap-2">
+        <a href="./index.html" class="px-2 py-1 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#263042] text-[10px] font-mono-code text-slate-300 transition">&larr; Hub</a>
+        <span class="text-xs font-bold tracking-wider uppercase text-slate-100">Wa-Tor Ocean</span>
+      </div>
+      <button id="btn-theme" class="theme-btn">Theme: Chalk</button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-3.5 space-y-3.5">
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Simulation</span>
+          <span id="val-ticks" class="text-[11px] font-mono-code text-cyan-300">Tick 0</span>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button id="btn-play" class="py-1.5 px-2 rounded bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 text-xs font-medium transition">Pause</button>
+          <button id="btn-step" class="py-1.5 px-2 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-slate-200 text-xs font-medium transition">Step</button>
+          <button id="btn-reset" class="py-1.5 px-2 rounded bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 text-xs font-medium transition">Reset</button>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-speed" class="text-slate-400">Speed</label>
+            <span id="val-speed" class="font-mono-code text-cyan-300">1x</span>
+          </div>
+          <input id="slider-speed" type="range" min="-2" max="3" step="1" value="0" class="w-full" />
+        </div>
+      </section>
+
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-3">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Ecosystem Rules</span>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-fish-breed" class="text-slate-400">Fish Breed Age</label>
+            <span id="val-fish-breed" class="font-mono-code text-emerald-300">3</span>
+          </div>
+          <input id="slider-fish-breed" type="range" min="1" max="12" value="3" class="w-full" />
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-shark-breed" class="text-slate-400">Shark Breed Age</label>
+            <span id="val-shark-breed" class="font-mono-code text-rose-300">10</span>
+          </div>
+          <input id="slider-shark-breed" type="range" min="3" max="24" value="10" class="w-full" />
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-shark-starve" class="text-slate-400">Shark Start Energy</label>
+            <span id="val-shark-starve" class="font-mono-code text-amber-300">4</span>
+          </div>
+          <input id="slider-shark-starve" type="range" min="2" max="12" value="4" class="w-full" />
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-shark-gain" class="text-slate-400">Energy per Fish</label>
+            <span id="val-shark-gain" class="font-mono-code text-cyan-300">+3</span>
+          </div>
+          <input id="slider-shark-gain" type="range" min="1" max="8" value="3" class="w-full" />
+        </div>
+      </section>
+
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Topology</span>
+        <div class="space-y-1">
+          <label for="select-grid" class="block text-[10px] text-slate-400">Grid Size</label>
+          <select id="select-grid" class="w-full bg-[#0b0e14] border border-[#263042] rounded px-2 py-1 text-xs font-mono-code text-slate-200">
+            <option value="64">64 &times; 64</option>
+            <option value="96" selected>96 &times; 96</option>
+            <option value="128">128 &times; 128</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-1">
+          <button data-boundary="terrarium" class="boundary-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Terrarium</button>
+          <button data-boundary="open" class="boundary-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Open World</button>
+          <button data-boundary="infinite3x3" class="boundary-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">3x3 Infinite</button>
+          <button data-boundary="cross5" class="boundary-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200">5-Tile Cross</button>
+          <button data-boundary="cubenet" class="boundary-btn col-span-2 py-1.5 px-1 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Cube Net</button>
+        </div>
+        <label id="row-cube-3d" class="hidden flex items-center justify-between cursor-pointer pt-1">
+          <span class="text-[11px] text-slate-400">3D Cube View</span>
+          <input id="check-cube-3d" type="checkbox" class="w-4 h-4 rounded accent-cyan-400 bg-[#0b0e14] border-[#263042]" />
+        </label>
+      </section>
+
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2">
+        <div class="flex items-center justify-between text-[11px]">
+          <span class="flex items-center gap-1.5 text-emerald-300 font-mono-code"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500 inline-block"></span>Fish: <b id="count-fish">0</b></span>
+          <span class="flex items-center gap-1.5 text-rose-300 font-mono-code"><span class="w-2.5 h-2.5 rounded-xs bg-rose-500 inline-block"></span>Sharks: <b id="count-sharks">0</b></span>
+        </div>
+        <div class="grid grid-cols-3 gap-1 pt-1">
+          <button data-brush="1" class="brush-btn py-1.5 px-1 rounded text-[10px] font-medium border bg-emerald-500/20 border-emerald-400/60 text-emerald-200">Fish</button>
+          <button data-brush="2" class="brush-btn py-1.5 px-1 rounded text-[10px] font-medium border bg-[#171c28] border-[#252f42] text-slate-300">Shark</button>
+          <button data-brush="0" class="brush-btn py-1.5 px-1 rounded text-[10px] font-medium border bg-[#171c28] border-[#252f42] text-slate-300">Water</button>
+        </div>
+        <p class="text-[10px] text-slate-500 leading-relaxed pt-1">
+          Fish swim to empty water &amp; breed. Sharks chase adjacent fish to eat, wander if none, breed, or starve.
+        </p>
+      </section>
+    </div>
+  </aside>
+
+  <main id="viewport-container" class="relative flex-1 bg-[#07080b] overflow-hidden">
+    <canvas id="sim-canvas" class="absolute inset-0 w-full h-full"></canvas>
+  </main>
+
+  <script>
+    const { cyrb128, mulberry32, packRGBA, CubeNet, Theme, createCamera, createCube3DViewer, createSafetyController, computeTopologyLayout } = window.ToysRuntime;
+
+    const state = {
+      gridSize: 96,
+      boundary: 'cross5',
+      fishBreed: 3,
+      sharkBreed: 10,
+      sharkStarve: 4,
+      sharkGain: 3,
+      speed: 3,
+      running: true,
+      ticks: 0,
+      brush: 1,
+      planes: [],
+      openCells: new Map(), // "x,y" -> { type, age, energy, stamp }
+      openBounds: { minX: -48, maxX: 47, minY: -48, maxY: 47 }
+    };
+
+    const DIRS = [[0,-1],[1,0],[0,1],[-1,0]];
+    let rng = mulberry32(cyrb128('WATOR-01')[0]);
+
+    const mainCanvas = document.getElementById('sim-canvas');
+    const mainCtx = mainCanvas.getContext('2d');
+    const offscreen = document.createElement('canvas');
+    const offCtx = offscreen.getContext('2d');
+    let imgData = null, buf32 = null;
+    const openCanvas = document.createElement('canvas');
+    const openCtx = openCanvas.getContext('2d');
+    let openImg = null, openBuf32 = null;
+
+    const cube3d = createCube3DViewer(document.getElementById('viewport-container'), { pixelated: true });
+    let useCube3D = false;
+    const cubeCanvases = Array.from({ length: 6 }, () => document.createElement('canvas'));
+    let tileLayout = { tileSize: 0, tiles: [], centerRect: null };
+
+    const camera = createCamera(
+      mainCanvas,
+      () => render(),
+      () => (state.boundary === 'infinite3x3' || state.boundary === 'cross5') && tileLayout.centerRect
+        ? { ox: tileLayout.centerRect.x, oy: tileLayout.centerRect.y, w: tileLayout.tileSize, h: tileLayout.tileSize }
+        : null
+    );
+    const safety = createSafetyController({ onAutoPause: () => setRunning(false) });
+
+    function makePlane(N) {
+      return {
+        type: new Uint8Array(N),
+        age: new Uint16Array(N),
+        energy: new Int16Array(N),
+        stamp: new Uint32Array(N)
+      };
+    }
+
+    function allocate() {
+      const N = state.gridSize * state.gridSize;
+      state.planes = Array.from({ length: 6 }, () => makePlane(N));
+      offscreen.width = state.gridSize;
+      offscreen.height = state.gridSize;
+      imgData = offCtx.createImageData(state.gridSize, state.gridSize);
+      buf32 = new Uint32Array(imgData.data.buffer);
+      cubeCanvases.forEach(c => { c.width = state.gridSize; c.height = state.gridSize; });
+    }
+
+    function setOpenCell(x, y, cell) {
+      const k = `${x},${y}`;
+      if (!cell) { state.openCells.delete(k); return; }
+      state.openCells.set(k, cell);
+      if (x < state.openBounds.minX) state.openBounds.minX = x;
+      if (x > state.openBounds.maxX) state.openBounds.maxX = x;
+      if (y < state.openBounds.minY) state.openBounds.minY = y;
+      if (y > state.openBounds.maxY) state.openBounds.maxY = y;
+    }
+
+    function getOpenViewport() {
+      const b = state.openBounds;
+      const span = Math.max(state.gridSize, Math.max(b.maxX - b.minX + 1, b.maxY - b.minY + 1) + 12);
+      const half = Math.ceil(span / 2);
+      const cx = Math.floor((b.minX + b.maxX) / 2), cy = Math.floor((b.minY + b.maxY) / 2);
+      return { x0: cx - half, y0: cy - half, size: half * 2 };
+    }
+
+    function seedOcean() {
+      rng = mulberry32(cyrb128(`WATOR-${Date.now()}-${Math.random()}`)[0]);
+      state.ticks = 0;
+      if (state.boundary === 'open') {
+        const S = state.gridSize, half = Math.floor(S / 2);
+        state.openCells.clear();
+        state.openBounds = { minX: -half, maxX: half - 1, minY: -half, maxY: half - 1 };
+        for (let y = -half; y < half; y++) {
+          for (let x = -half; x < half; x++) {
+            const r = rng();
+            if (r < 0.25) setOpenCell(x, y, { type: 1, age: Math.floor(rng() * state.fishBreed), energy: 0, stamp: 0 });
+            else if (r < 0.285) setOpenCell(x, y, { type: 2, age: Math.floor(rng() * state.sharkBreed), energy: state.sharkStarve, stamp: 0 });
+          }
+        }
+        updateCounts();
+        render();
+        return;
+      }
+      const faces = state.boundary === 'cubenet' ? 6 : 1;
+      for (let f = 0; f < faces; f++) {
+        const p = state.planes[f];
+        p.stamp.fill(0);
+        for (let i = 0; i < p.type.length; i++) {
+          const r = rng();
+          if (r < 0.25) {
+            p.type[i] = 1;
+            p.age[i] = Math.floor(rng() * state.fishBreed);
+            p.energy[i] = 0;
+          } else if (r < 0.285) {
+            p.type[i] = 2;
+            p.age[i] = Math.floor(rng() * state.sharkBreed);
+            p.energy[i] = state.sharkStarve;
+          } else {
+            p.type[i] = 0;
+            p.age[i] = 0;
+            p.energy[i] = 0;
+          }
+        }
+      }
+      updateCounts();
+      render();
+    }
+
+    function stepWator() {
+      state.ticks++;
+      const stamp = state.ticks;
+      if (state.boundary === 'open') {
+        const entries = Array.from(state.openCells.entries());
+        const emptyC = [], fishC = [];
+        for (let i = 0; i < entries.length; i++) {
+          const [key, cell] = entries[i];
+          if (state.openCells.get(key) !== cell || cell.stamp === stamp) continue;
+          const sep = key.indexOf(',');
+          const x = parseInt(key.slice(0, sep), 10), y = parseInt(key.slice(sep + 1), 10);
+          emptyC.length = 0; fishC.length = 0;
+          for (let d = 0; d < 4; d++) {
+            const nx = x + DIRS[d][0], ny = y + DIRS[d][1];
+            if (Math.abs(nx) > 320 || Math.abs(ny) > 320) continue;
+            const nc = state.openCells.get(`${nx},${ny}`);
+            if (!nc) emptyC.push([nx, ny]);
+            else if (nc.type === 1) fishC.push([nx, ny]);
+          }
+          if (cell.type === 1) {
+            const nextAge = cell.age + 1;
+            if (emptyC.length > 0) {
+              const [dx, dy] = emptyC[Math.floor(rng() * emptyC.length)];
+              if (nextAge >= state.fishBreed) {
+                setOpenCell(dx, dy, { type: 1, age: 0, energy: 0, stamp });
+                cell.age = 0; cell.stamp = stamp;
+              } else {
+                state.openCells.delete(key);
+                setOpenCell(dx, dy, { type: 1, age: nextAge, energy: 0, stamp });
+              }
+            } else { cell.age = nextAge; cell.stamp = stamp; }
+          } else {
+            const nextAge = cell.age + 1;
+            let nextEnergy = cell.energy - 1, dest = null, ate = false;
+            if (fishC.length > 0) { dest = fishC[Math.floor(rng() * fishC.length)]; nextEnergy = Math.min(24, nextEnergy + state.sharkGain); ate = true; }
+            else if (emptyC.length > 0) dest = emptyC[Math.floor(rng() * emptyC.length)];
+            if (nextEnergy <= 0 && !ate) { state.openCells.delete(key); continue; }
+            if (dest) {
+              const [dx, dy] = dest;
+              if (nextAge >= state.sharkBreed) {
+                setOpenCell(dx, dy, { type: 2, age: 0, energy: nextEnergy, stamp });
+                cell.age = 0; cell.energy = state.sharkStarve; cell.stamp = stamp;
+              } else {
+                state.openCells.delete(key);
+                setOpenCell(dx, dy, { type: 2, age: nextAge, energy: nextEnergy, stamp });
+              }
+            } else { cell.age = nextAge; cell.energy = nextEnergy; cell.stamp = stamp; }
+          }
+        }
+        return;
+      }
+      const S = state.gridSize;
+      const isCube = state.boundary === 'cubenet';
+      const isBox = state.boundary === 'terrarium';
+      const faces = isCube ? 6 : 1;
+
+      const emptyCandidates = [];
+      const fishCandidates = [];
+
+      for (let f = 0; f < faces; f++) {
+        const p = state.planes[f];
+        for (let y = 0; y < S; y++) {
+          for (let x = 0; x < S; x++) {
+            const idx = y * S + x;
+            const kind = p.type[idx];
+            if (kind === 0 || p.stamp[idx] === stamp) continue;
+
+            emptyCandidates.length = 0;
+            fishCandidates.length = 0;
+
+            for (let d = 0; d < 4; d++) {
+              const nx = x + DIRS[d][0], ny = y + DIRS[d][1];
+              if (isCube) {
+                const m = CubeNet.mapCell(f, nx, ny, S, false);
+                if (!m) continue;
+                const nt = state.planes[m.face].type[m.y * S + m.x];
+                if (nt === 0) emptyCandidates.push(m);
+                else if (nt === 1) fishCandidates.push(m);
+              } else {
+                if (isBox && (nx < 0 || nx >= S || ny < 0 || ny >= S)) continue;
+                const wx = (nx + S) % S, wy = (ny + S) % S;
+                const nt = p.type[wy * S + wx];
+                if (nt === 0) emptyCandidates.push({ face: 0, x: wx, y: wy });
+                else if (nt === 1) fishCandidates.push({ face: 0, x: wx, y: wy });
+              }
+            }
+
+            if (kind === 1) {
+              // Fish: move to random empty neighbor, breed if age >= fishBreed
+              const nextAge = p.age[idx] + 1;
+              if (emptyCandidates.length > 0) {
+                const dest = emptyCandidates[Math.floor(rng() * emptyCandidates.length)];
+                const dp = state.planes[dest.face];
+                const dIdx = dest.y * S + dest.x;
+                dp.type[dIdx] = 1;
+                dp.stamp[dIdx] = stamp;
+                if (nextAge >= state.fishBreed) {
+                  dp.age[dIdx] = 0;
+                  p.type[idx] = 1;
+                  p.age[idx] = 0;
+                  p.stamp[idx] = stamp;
+                } else {
+                  dp.age[dIdx] = nextAge;
+                  p.type[idx] = 0;
+                  p.age[idx] = 0;
+                }
+              } else {
+                p.age[idx] = nextAge;
+                p.stamp[idx] = stamp;
+              }
+            } else {
+              // Shark: eat adjacent fish if available, else move to empty; lose 1 energy, starve if <= 0
+              const nextAge = p.age[idx] + 1;
+              let nextEnergy = p.energy[idx] - 1;
+              let dest = null;
+              let ate = false;
+              if (fishCandidates.length > 0) {
+                dest = fishCandidates[Math.floor(rng() * fishCandidates.length)];
+                nextEnergy = Math.min(24, nextEnergy + state.sharkGain);
+                ate = true;
+              } else if (emptyCandidates.length > 0) {
+                dest = emptyCandidates[Math.floor(rng() * emptyCandidates.length)];
+              }
+
+              if (nextEnergy <= 0 && !ate) {
+                p.type[idx] = 0;
+                p.age[idx] = 0;
+                p.energy[idx] = 0;
+                continue;
+              }
+
+              if (dest) {
+                const dp = state.planes[dest.face];
+                const dIdx = dest.y * S + dest.x;
+                dp.type[dIdx] = 2;
+                dp.energy[dIdx] = nextEnergy;
+                dp.stamp[dIdx] = stamp;
+                if (nextAge >= state.sharkBreed) {
+                  dp.age[dIdx] = 0;
+                  p.type[idx] = 2;
+                  p.age[idx] = 0;
+                  p.energy[idx] = state.sharkStarve;
+                  p.stamp[idx] = stamp;
+                } else {
+                  dp.age[dIdx] = nextAge;
+                  p.type[idx] = 0;
+                  p.age[idx] = 0;
+                  p.energy[idx] = 0;
+                }
+              } else {
+                p.age[idx] = nextAge;
+                p.energy[idx] = nextEnergy;
+                p.stamp[idx] = stamp;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    function updateCounts() {
+      let fish = 0, sharks = 0;
+      if (state.boundary === 'open') {
+        for (const c of state.openCells.values()) {
+          if (c.type === 1) fish++;
+          else if (c.type === 2) sharks++;
+        }
+      } else {
+        const faces = state.boundary === 'cubenet' ? 6 : 1;
+        for (let f = 0; f < faces; f++) {
+          const t = state.planes[f].type;
+          for (let i = 0; i < t.length; i++) {
+            if (t[i] === 1) fish++;
+            else if (t[i] === 2) sharks++;
+          }
+        }
+      }
+      document.getElementById('val-ticks').textContent = `Tick ${state.ticks.toLocaleString()}`;
+      document.getElementById('count-fish').textContent = fish.toLocaleString();
+      document.getElementById('count-sharks').textContent = sharks.toLocaleString();
+    }
+
+    function computeLayout() {
+      tileLayout = computeTopologyLayout(state.boundary, mainCanvas.width, mainCanvas.height, 20);
+    }
+
+    function fillBuf(plane) {
+      const cWater = packRGBA(8, 16, 28, 255);
+      const cFish = packRGBA(16, 185, 129, 255);  // Emerald fish
+      const cShark = packRGBA(244, 63, 94, 255);  // Rose shark
+      const t = plane.type;
+      for (let i = 0; i < t.length; i++) {
+        buf32[i] = t[i] === 1 ? cFish : t[i] === 2 ? cShark : cWater;
+      }
+      offCtx.putImageData(imgData, 0, 0);
+    }
+
+    function render() {
+      const cw = mainCanvas.width, ch = mainCanvas.height;
+      mainCtx.fillStyle = '#07080b';
+      mainCtx.fillRect(0, 0, cw, ch);
+
+      if (state.boundary === 'cubenet' && useCube3D) {
+        for (let f = 0; f < 6; f++) {
+          fillBuf(state.planes[f]);
+          cubeCanvases[f].getContext('2d').drawImage(offscreen, 0, 0);
+        }
+        cube3d.render(cubeCanvases);
+        return;
+      }
+
+      mainCtx.save();
+      camera.applyTransform(mainCtx);
+      mainCtx.imageSmoothingEnabled = false;
+      const { tileSize, tiles } = tileLayout;
+      if (state.boundary === 'open') {
+        const vp = getOpenViewport();
+        const dim = Math.min(320, vp.size);
+        if (openCanvas.width !== dim || openCanvas.height !== dim) {
+          openCanvas.width = dim; openCanvas.height = dim;
+          openImg = openCtx.createImageData(dim, dim);
+          openBuf32 = new Uint32Array(openImg.data.buffer);
+        }
+        const cWater = packRGBA(8, 16, 28, 255), cFish = packRGBA(16, 185, 129, 255), cShark = packRGBA(244, 63, 94, 255);
+        openBuf32.fill(cWater);
+        const step = vp.size / dim;
+        for (const [key, cell] of state.openCells.entries()) {
+          const sep = key.indexOf(',');
+          const px = Math.floor((parseInt(key.slice(0, sep), 10) - vp.x0) / step);
+          const py = Math.floor((parseInt(key.slice(sep + 1), 10) - vp.y0) / step);
+          if (px >= 0 && px < dim && py >= 0 && py < dim) openBuf32[py * dim + px] = cell.type === 1 ? cFish : cShark;
+        }
+        openCtx.putImageData(openImg, 0, 0);
+        const t = tiles[0];
+        mainCtx.drawImage(openCanvas, t.x, t.y, tileSize, tileSize);
+        mainCtx.strokeStyle = 'rgba(16, 185, 129, 0.35)';
+        mainCtx.lineWidth = 1 / camera.zoom;
+        mainCtx.strokeRect(t.x, t.y, tileSize, tileSize);
+      } else if (state.boundary === 'cubenet') {
+        for (const t of tiles) {
+          fillBuf(state.planes[t.face]);
+          mainCtx.drawImage(offscreen, t.x, t.y, tileSize, tileSize);
+          mainCtx.strokeStyle = 'rgba(16, 185, 129, 0.35)';
+          mainCtx.lineWidth = 1 / camera.zoom;
+          mainCtx.strokeRect(t.x, t.y, tileSize, tileSize);
+        }
+      } else {
+        fillBuf(state.planes[0]);
+        const isWrap = state.boundary === 'infinite3x3' || state.boundary === 'cross5';
+        for (const t of tiles) {
+          mainCtx.globalAlpha = (isWrap && !t.isCenter) ? 0.35 : 1.0;
+          mainCtx.drawImage(offscreen, t.x, t.y, tileSize, tileSize);
+        }
+        mainCtx.globalAlpha = 1.0;
+        const borderTile = tileLayout.centerRect || tiles[0];
+        if (borderTile) {
+          mainCtx.strokeStyle = 'rgba(16, 185, 129, 0.4)';
+          mainCtx.lineWidth = 1 / camera.zoom;
+          mainCtx.strokeRect(borderTile.x, borderTile.y, tileSize, tileSize);
+        }
+      }
+      mainCtx.restore();
+    }
+
+    function setRunning(v) {
+      state.running = v;
+      const btn = document.getElementById('btn-play');
+      btn.textContent = v ? 'Pause' : 'Play';
+      btn.className = v
+        ? 'py-1.5 px-2 rounded bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 text-xs font-medium transition'
+        : 'py-1.5 px-2 rounded bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-200 text-xs font-medium transition';
+    }
+
+    let painting = false;
+    function paintAt(cx, cy) {
+      if (state.boundary === 'cubenet' && useCube3D) return;
+      const w = camera.screenToWorld(cx, cy);
+      const { tileSize, tiles } = tileLayout;
+      const S = state.gridSize;
+      for (const t of tiles) {
+        if (w.x >= t.x && w.x < t.x + tileSize && w.y >= t.y && w.y < t.y + tileSize) {
+          if (state.boundary === 'open') {
+            const vp = getOpenViewport();
+            const gx = vp.x0 + Math.floor(((w.x - t.x) / tileSize) * vp.size);
+            const gy = vp.y0 + Math.floor(((w.y - t.y) / tileSize) * vp.size);
+            for (let dy = -2; dy <= 2; dy++) {
+              for (let dx = -2; dx <= 2; dx++) {
+                if (dx * dx + dy * dy > 5) continue;
+                setOpenCell(gx + dx, gy + dy, state.brush === 0 ? null : { type: state.brush, age: 0, energy: state.brush === 2 ? state.sharkStarve : 0, stamp: 0 });
+              }
+            }
+          } else {
+            const gx = Math.floor(((w.x - t.x) / tileSize) * S);
+            const gy = Math.floor(((w.y - t.y) / tileSize) * S);
+            const p = state.planes[state.boundary === 'cubenet' ? t.face : 0];
+            for (let dy = -2; dy <= 2; dy++) {
+              for (let dx = -2; dx <= 2; dx++) {
+                if (dx * dx + dy * dy > 5) continue;
+                const px = (gx + dx + S) % S, py = (gy + dy + S) % S;
+                const idx = py * S + px;
+                p.type[idx] = state.brush;
+                p.age[idx] = 0;
+                p.energy[idx] = state.brush === 2 ? state.sharkStarve : 0;
+              }
+            }
+          }
+          updateCounts();
+          render();
+          break;
+        }
+      }
+    }
+
+    mainCanvas.addEventListener('pointerdown', (e) => { if (e.button === 0 && !e.altKey) { painting = true; paintAt(e.clientX, e.clientY); } });
+    mainCanvas.addEventListener('pointermove', (e) => { if (painting) paintAt(e.clientX, e.clientY); });
+    window.addEventListener('pointerup', () => { painting = false; });
+
+    document.getElementById('btn-play').addEventListener('click', () => setRunning(!state.running));
+    document.getElementById('btn-step').addEventListener('click', () => { setRunning(false); stepWator(); updateCounts(); render(); });
+    document.getElementById('btn-reset').addEventListener('click', seedOcean);
+    document.getElementById('slider-speed').addEventListener('input', (e) => {
+      const exp = parseInt(e.target.value, 10);
+      const mult = Math.pow(2, exp);
+      state.speed = 3 * mult;
+      const label = exp < 0 ? `1/${1 << (-exp)}x` : `${mult}x`;
+      document.getElementById('val-speed').textContent = label;
+    });
+    document.getElementById('slider-fish-breed').addEventListener('input', (e) => {
+      state.fishBreed = parseInt(e.target.value, 10);
+      document.getElementById('val-fish-breed').textContent = state.fishBreed;
+    });
+    document.getElementById('slider-shark-breed').addEventListener('input', (e) => {
+      state.sharkBreed = parseInt(e.target.value, 10);
+      document.getElementById('val-shark-breed').textContent = state.sharkBreed;
+    });
+    document.getElementById('slider-shark-starve').addEventListener('input', (e) => {
+      state.sharkStarve = parseInt(e.target.value, 10);
+      document.getElementById('val-shark-starve').textContent = state.sharkStarve;
+    });
+    document.getElementById('slider-shark-gain').addEventListener('input', (e) => {
+      state.sharkGain = parseInt(e.target.value, 10);
+      document.getElementById('val-shark-gain').textContent = `+${state.sharkGain}`;
+    });
+    document.getElementById('select-grid').addEventListener('change', (e) => {
+      state.gridSize = parseInt(e.target.value, 10);
+      allocate();
+      computeLayout();
+      seedOcean();
+    });
+    document.querySelectorAll('.boundary-btn').forEach(btn => btn.addEventListener('click', () => {
+      state.boundary = btn.dataset.boundary;
+      document.querySelectorAll('.boundary-btn').forEach(b => {
+        const active = b.dataset.boundary === state.boundary;
+        b.className = active
+          ? 'boundary-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200' + (b.dataset.boundary === 'cubenet' ? ' col-span-2' : '')
+          : 'boundary-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500' + (b.dataset.boundary === 'cubenet' ? ' col-span-2' : '');
+      });
+      document.getElementById('row-cube-3d').classList.toggle('hidden', state.boundary !== 'cubenet');
+      cube3d.setVisible(state.boundary === 'cubenet' && useCube3D);
+      computeLayout();
+      seedOcean();
+    }));
+    document.getElementById('check-cube-3d').addEventListener('change', (e) => {
+      useCube3D = e.target.checked;
+      cube3d.setVisible(state.boundary === 'cubenet' && useCube3D);
+      render();
+    });
+    document.querySelectorAll('.brush-btn').forEach(btn => btn.addEventListener('click', () => {
+      state.brush = parseInt(btn.dataset.brush, 10);
+      document.querySelectorAll('.brush-btn').forEach(b => {
+        const active = parseInt(b.dataset.brush, 10) === state.brush;
+        b.className = active
+          ? 'brush-btn py-1.5 px-1 rounded text-[10px] font-medium border bg-cyan-500/20 border-cyan-400/60 text-cyan-200'
+          : 'brush-btn py-1.5 px-1 rounded text-[10px] font-medium border bg-[#171c28] border-[#252f42] text-slate-300';
+      });
+    }));
+
+    function handleResize() {
+      const vp = document.getElementById('viewport-container');
+      const rect = vp.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      mainCanvas.width = Math.floor(rect.width);
+      mainCanvas.height = Math.floor(rect.height);
+      computeLayout();
+      camera.reset(mainCanvas.width * 0.5, mainCanvas.height * 0.5, 1.0);
+      render();
+    }
+    window.addEventListener('resize', handleResize);
+    if (window.ResizeObserver) new ResizeObserver(handleResize).observe(document.getElementById('viewport-container'));
+    window.addEventListener('keydown', (e) => { if (e.key === '0') camera.reset(mainCanvas.width * 0.5, mainCanvas.height * 0.5, 1.0); });
+
+    let lastTime = performance.now();
+    let accum = 0;
+    function loop(now) {
+      const dt = Math.min(0.1, (now - lastTime) / 1000);
+      lastTime = now;
+      if (state.running) {
+        accum += dt * state.speed;
+        const requested = Math.floor(accum);
+        accum -= requested;
+        if (requested > 0) {
+          const t0 = performance.now();
+          const steps = safety.allowedSteps(requested);
+          for (let i = 0; i < steps; i++) stepWator();
+          updateCounts();
+          render();
+          safety.recordFrameCost(performance.now() - t0);
+        } else if (state.boundary === 'cubenet' && useCube3D) {
+          cube3d.render(cubeCanvases);
+        }
+      } else if (state.boundary === 'cubenet' && useCube3D) {
+        cube3d.render(cubeCanvases);
+      }
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      Theme.initButton(document.getElementById('btn-theme'));
+      allocate();
+      handleResize();
+      seedOcean();
+      requestAnimationFrame(loop);
+    });
+  </script>
+</body>
+</html>

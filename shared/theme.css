@@ -1,5 +1,32 @@
-/* Emergent Toys Hub — Utilitarian Multi-Theme System (Chalk, Plum, Slate, Forge, Ramapillar) */
+/* Emergent Toys Hub — Material Themes synced with ThePuzzleLaw v2:
+   Chalk, Midnight Plum, Electric Slate, ChromaForge, Ramapillar */
 
+:root {
+  --font-ui: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "Cascadia Code", "Consolas", "Source Code Pro", ui-monospace, monospace;
+
+  --radius-sm: 3px;
+  --radius-md: 6px;
+  --radius-pill: 4px;
+  --panel-bg: var(--bg-panel);
+  --surface-bg: var(--bg-surface);
+  --frame-bg: var(--bg-panel);
+  --frame-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --btn-shadow: none;
+  --stage-tex: none;
+  --stage-tex-size: auto;
+  --grid-line: rgba(255, 255, 255, 0.16);
+  --grid-line-faint: rgba(255, 255, 255, 0.06);
+
+  /* Crafted vector SVG overlays */
+  --svg-slate-veins: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='120'%3E%3Cpath d='M-6,84 L32,64 L58,72 L104,36 L138,40 L166,18' fill='none' stroke='%23DADFDD' stroke-opacity='0.14' stroke-width='1.1' stroke-linecap='round'/%3E%3Cpath d='M58,72 L76,98 L114,108' fill='none' stroke='%23DADFDD' stroke-opacity='0.09' stroke-width='0.85'/%3E%3Cpath d='M104,36 L90,10 L66,-4' fill='none' stroke='%23C3CAF7' stroke-opacity='0.09' stroke-width='0.8'/%3E%3Cpath d='M12,24 L42,16 L62,28' fill='none' stroke='%2365443D' stroke-opacity='0.24' stroke-width='1'/%3E%3C/svg%3E");
+  --svg-rama-charms: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cpath d='M36,24 L38.5,31.5 L46,34 L38.5,36.5 L36,44 L33.5,36.5 L26,34 L33.5,31.5 Z' fill='%23DEBBF5' fill-opacity='0.14'/%3E%3Cpath d='M138,118 L140,124 L146,126 L140,128 L138,134 L136,128 L130,126 L136,124 Z' fill='%23CBDCF4' fill-opacity='0.14'/%3E%3Cpath d='M86,146 L87.5,150.5 L92,152 L87.5,153.5 L86,158 L84.5,153.5 L80,152 L84.5,150.5 Z' fill='%23F6BECC' fill-opacity='0.13'/%3E%3Ccircle cx='122' cy='42' r='2.2' fill='%23F6BECC' fill-opacity='0.14'/%3E%3Ccircle cx='44' cy='112' r='1.8' fill='%23CBDCF4' fill-opacity='0.14'/%3E%3Cpath d='M146,34 Q153,28 158,36 Q151,42 146,34 Z' fill='%23DF5088' fill-opacity='0.12'/%3E%3Cpath d='M22,148 Q29,142 34,150 Q27,156 22,148 Z' fill='%23F6BECC' fill-opacity='0.12'/%3E%3C/svg%3E");
+  --svg-rama-crest: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 28'%3E%3Cpath d='M8,15 C3,12 2,5 8,4 C13,3 15,8 12,11 C10,13 7,11 8,9' fill='%23F6BECC' stroke='%236E4A7E' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M28,15 C33,12 34,5 28,4 C23,3 21,8 24,11 C26,13 29,11 28,9' fill='%23F6BECC' stroke='%236E4A7E' stroke-width='2' stroke-linecap='round'/%3E%3Cellipse cx='18' cy='16' rx='10' ry='8.5' fill='%23FDE4E1' stroke='%236E4A7E' stroke-width='2'/%3E%3Cpath d='M12,15 Q13.5,13 15,15 M21,15 Q22.5,13 24,15' fill='none' stroke='%23180C1E' stroke-width='1.7' stroke-linecap='round'/%3E%3Cpath d='M15.5,18 Q17,19.8 18,18 Q19,19.8 20.5,18' fill='none' stroke='%23180C1E' stroke-width='1.5' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='17.5' r='1.7' fill='%23DF5088' fill-opacity='0.55'/%3E%3Ccircle cx='24' cy='17.5' r='1.7' fill='%23DF5088' fill-opacity='0.55'/%3E%3C/svg%3E");
+}
+
+/* ============================================================================
+   1. CHALK — Matte Slate Blackboard, Chalk-Smudge Wipes & Dry Chalk Strokes
+   ============================================================================ */
 :root,
 :root[data-theme="chalk"] {
   --bg-main: #0F1412;
@@ -13,8 +40,46 @@
   --accent-secondary: #B5FF4D;
   --accent-hot: #FF4D80;
   --accent-warm: #FFB800;
+
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-pill: 3px;
+  --panel-bg: #16211D;
+  --surface-bg: #1E2D27;
+  --frame-bg: #141D1A;
+  --frame-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  --btn-shadow: none;
+  --stage-tex:
+    radial-gradient(ellipse 46% 36% at 24% 30%, rgba(234, 230, 223, 0.055) 0%, transparent 72%),
+    radial-gradient(ellipse 38% 32% at 74% 68%, rgba(234, 230, 223, 0.04) 0%, transparent 70%),
+    radial-gradient(ellipse 28% 24% at 54% 44%, rgba(150, 168, 160, 0.035) 0%, transparent 65%);
+  --stage-tex-size: 100% 100%;
+  --grid-line: rgba(234, 230, 223, 0.34);
+  --grid-line-faint: rgba(234, 230, 223, 0.12);
+
+  --pal-red: #E86F7A;
+  --pal-orange: #EEA066;
+  --pal-yellow: #EED974;
+  --pal-lime: #B7E86E;
+  --pal-green: #5ED48D;
+  --pal-teal: #52CEB8;
+  --pal-cyan: #5CE4D8;
+  --pal-blue: #6AA7E8;
+  --pal-indigo: #8890E8;
+  --pal-purple: #B88AE8;
+  --pal-pink: #E87EB5;
+  --pal-brown: #A98267;
+  --pal-white: #EAE6DF;
+  --pal-gray: #8A9A93;
+  --pal-empty: #1E2D27;
+  --pal-wall: #1a2420;
+  --pal-ink-dark: #0F1412;
+  --pal-ink-light: #EAE6DF;
 }
 
+/* ============================================================================
+   2. MIDNIGHT PLUM — Ripe Plum Fruit Skin, Waxy Bloom & Juicy Rim Depth
+   ============================================================================ */
 :root[data-theme="plum"] {
   --bg-main: #210C2D;
   --bg-panel: #210C2D;
@@ -27,8 +92,50 @@
   --accent-secondary: #69E6D0;
   --accent-hot: #B7016B;
   --accent-warm: #B3472C;
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-pill: 14px;
+  --panel-bg: linear-gradient(180deg, rgba(138, 88, 144, 0.14) 0%, rgba(33, 12, 45, 0.96) 100%), #210C2D;
+  --surface-bg: linear-gradient(180deg, rgba(231, 108, 143, 0.16) 0%, rgba(98, 29, 25, 0.95) 100%), #621D19;
+  --frame-bg: radial-gradient(circle at 28% 18%, rgba(185, 167, 227, 0.14) 0%, rgba(33, 12, 45, 0.95) 68%), #210C2D;
+  --frame-shadow:
+    0 14px 32px rgba(10, 2, 16, 0.65),
+    inset 0 2px 8px rgba(185, 167, 227, 0.18),
+    inset 0 -8px 16px rgba(12, 3, 20, 0.72);
+  --btn-shadow:
+    inset 0 1px 2px rgba(231, 108, 143, 0.25),
+    0 3px 6px rgba(10, 2, 16, 0.45);
+  --stage-tex:
+    radial-gradient(ellipse 64% 52% at 32% 24%, rgba(185, 167, 227, 0.12) 0%, rgba(138, 88, 144, 0.05) 45%, transparent 75%),
+    radial-gradient(ellipse 55% 48% at 78% 82%, rgba(98, 29, 25, 0.28) 0%, transparent 68%);
+  --stage-tex-size: 100% 100%;
+  --grid-line: rgba(185, 167, 227, 0.26);
+  --grid-line-faint: rgba(185, 167, 227, 0.09);
+
+  --pal-red: #DF4B60;
+  --pal-orange: #E57A44;
+  --pal-yellow: #F2C957;
+  --pal-lime: #8EE058;
+  --pal-green: #1CD47C;
+  --pal-teal: #34D4BA;
+  --pal-cyan: #69E6D0;
+  --pal-blue: #5B8BE8;
+  --pal-indigo: #7F6BE8;
+  --pal-purple: #B987E8;
+  --pal-pink: #E76C9C;
+  --pal-brown: #B35A42;
+  --pal-white: #E8DFF5;
+  --pal-gray: #8C7CA8;
+  --pal-empty: #2A1238;
+  --pal-wall: #461310;
+  --pal-ink-dark: #180822;
+  --pal-ink-light: #F4EEFF;
 }
 
+/* ============================================================================
+   3. ELECTRIC SLATE — Cleaved Stone Slates, Fracture Veins & Shingle Ledges
+   ============================================================================ */
 :root[data-theme="slate"] {
   --bg-main: #426588;
   --bg-panel: #65443D;
@@ -41,8 +148,50 @@
   --accent-secondary: #2BB6BF;
   --accent-hot: #B914BD;
   --accent-warm: #993758;
+
+  --radius-sm: 1px;
+  --radius-md: 2px;
+  --radius-pill: 2px;
+  --panel-bg: linear-gradient(180deg, rgba(192, 153, 112, 0.14) 0%, rgba(16, 10, 8, 0.22) 100%), #65443D;
+  --surface-bg: linear-gradient(180deg, rgba(218, 223, 221, 0.1) 0%, rgba(24, 38, 54, 0.25) 100%), #426588;
+  --frame-bg: var(--svg-slate-veins), linear-gradient(170deg, rgba(218, 223, 221, 0.08) 0%, rgba(20, 32, 46, 0.28) 100%), #426588;
+  --frame-shadow:
+    5px 6px 0 rgba(20, 30, 42, 0.62),
+    inset 1px 1px 0 rgba(218, 223, 221, 0.28),
+    inset -2px -2px 0 rgba(20, 30, 42, 0.45);
+  --btn-shadow:
+    2px 2px 0 rgba(20, 30, 42, 0.55),
+    inset 1px 1px 0 rgba(218, 223, 221, 0.22);
+  --stage-tex:
+    var(--svg-slate-veins),
+    linear-gradient(165deg, rgba(218, 223, 221, 0.06) 0%, transparent 45%, rgba(20, 30, 42, 0.22) 100%);
+  --stage-tex-size: 160px 120px, 100% 100%;
+  --grid-line: rgba(218, 223, 221, 0.34);
+  --grid-line-faint: rgba(218, 223, 221, 0.14);
+
+  --pal-red: #D65A6A;
+  --pal-orange: #D98C54;
+  --pal-yellow: #E0C862;
+  --pal-lime: #98DF38;
+  --pal-green: #45C87E;
+  --pal-teal: #2BB6BF;
+  --pal-cyan: #5CD4E0;
+  --pal-blue: #5E92E0;
+  --pal-indigo: #7A72E6;
+  --pal-purple: #B572D8;
+  --pal-pink: #D86A9C;
+  --pal-brown: #A87A5C;
+  --pal-white: #E4EAE8;
+  --pal-gray: #95A6B5;
+  --pal-empty: #355270;
+  --pal-wall: #49302B;
+  --pal-ink-dark: #141E2A;
+  --pal-ink-light: #EEF2F0;
 }
 
+/* ============================================================================
+   4. CHROMAFORGE — Dressed Basalt, Recessed Caverns & Incandescent Magma
+   ============================================================================ */
 :root[data-theme="forge"] {
   --bg-main: #0B090A;
   --bg-panel: #120E0D;
@@ -55,8 +204,43 @@
   --accent-secondary: #FEF08A;
   --accent-hot: #EA580C;
   --accent-warm: #FEF08A;
+
+  --radius-sm: 0px;
+  --radius-md: 1px;
+  --radius-pill: 0px;
+  --panel-bg: linear-gradient(180deg, #1c1513 0%, #130e0d 100%);
+  --surface-bg: linear-gradient(180deg, #241b18 0%, #17110f 100%);
+  --frame-bg: linear-gradient(180deg, #110d0c 0%, #0d0a09 100%);
+  --frame-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 190, 120, 0.06);
+  --btn-shadow: 0 2px 0 #050404;
+  --stage-tex: radial-gradient(ellipse 85% 42% at 50% 104%, rgba(234, 88, 12, 0.14) 0%, rgba(154, 52, 18, 0.04) 48%, transparent 78%);
+  --stage-tex-size: 100% 100%;
+  --grid-line: rgba(166, 149, 136, 0.24);
+  --grid-line-faint: rgba(166, 149, 136, 0.09);
+
+  --pal-red: #E04838;
+  --pal-orange: #EA7224;
+  --pal-yellow: #F5CE52;
+  --pal-lime: #9AD444;
+  --pal-green: #44B86E;
+  --pal-teal: #3AB0A2;
+  --pal-cyan: #54C4D4;
+  --pal-blue: #4E86D4;
+  --pal-indigo: #766CD4;
+  --pal-purple: #A868CC;
+  --pal-pink: #DC5C8C;
+  --pal-brown: #9E6846;
+  --pal-white: #EFE7DC;
+  --pal-gray: #8C7D72;
+  --pal-empty: #1C1513;
+  --pal-wall: #18110d;
+  --pal-ink-dark: #0D0908;
+  --pal-ink-light: #F7F0E6;
 }
 
+/* ============================================================================
+   5. RAMAPILLAR — Mascot Theme: Bold Ink Outlines, Ribbon Capsules & Starlight
+   ============================================================================ */
 :root[data-theme="ramapillar"] {
   --bg-main: #180C1E;
   --bg-panel: #22112B;
@@ -69,6 +253,41 @@
   --accent-secondary: #CBDCF4;
   --accent-hot: #F6BECC;
   --accent-warm: #DEBBF5;
+
+  --radius-sm: 11px;
+  --radius-md: 16px;
+  --radius-pill: 999px;
+  --panel-bg: linear-gradient(180deg, rgba(222, 187, 245, 0.06) 0%, transparent 100%), #22112B;
+  --surface-bg: linear-gradient(180deg, rgba(253, 228, 225, 0.07) 0%, transparent 100%), #2E183A;
+  --frame-bg: #22112B;
+  --frame-shadow: 0 5px 0 #100516, 0 12px 26px rgba(10, 4, 14, 0.55);
+  --btn-shadow: 0 3px 0 #100516, inset 0 1px 0 rgba(253, 228, 225, 0.16);
+  --stage-tex:
+    var(--svg-rama-charms),
+    radial-gradient(ellipse 60% 45% at 20% 25%, rgba(222, 187, 245, 0.07) 0%, transparent 65%),
+    radial-gradient(ellipse 55% 45% at 82% 75%, rgba(203, 220, 244, 0.07) 0%, transparent 65%);
+  --stage-tex-size: 180px 180px, 100% 100%, 100% 100%;
+  --grid-line: rgba(203, 220, 244, 0.26);
+  --grid-line-faint: rgba(203, 220, 244, 0.09);
+
+  --pal-red: #F27990;
+  --pal-orange: #F7A876;
+  --pal-yellow: #F9E086;
+  --pal-lime: #BBE884;
+  --pal-green: #7CE0A6;
+  --pal-teal: #74DACB;
+  --pal-cyan: #8BE2F4;
+  --pal-blue: #8EB8F6;
+  --pal-indigo: #A69BF6;
+  --pal-purple: #D2A4F6;
+  --pal-pink: #F6A2C4;
+  --pal-brown: #C89684;
+  --pal-white: #FDECE9;
+  --pal-gray: #B89CC8;
+  --pal-empty: #291536;
+  --pal-wall: #1f1028;
+  --pal-ink-dark: #180C1E;
+  --pal-ink-light: #FFF4F2;
 }
 
 * {
@@ -89,24 +308,30 @@ body {
   width: 100%;
   height: 100%;
   background-color: var(--bg-main) !important;
+  background-image: var(--stage-tex);
+  background-size: var(--stage-tex-size);
   color: var(--text-main) !important;
-  font-family: "Consolas", "Cascadia Code", "Source Code Pro", ui-monospace, monospace !important;
+  font-family: var(--font-mono) !important;
 }
 
 .font-mono-code {
-  font-family: "Consolas", "Cascadia Code", "Source Code Pro", ui-monospace, monospace;
+  font-family: var(--font-mono);
 }
 
-/* Map legacy utility backgrounds/borders to active theme tokens */
-.bg-\[\#07080b\] { background-color: var(--bg-main) !important; }
+/* Map utility backgrounds/borders to active material theme tokens */
+.bg-\[\#07080b\] {
+  background-color: var(--bg-main) !important;
+  background-image: var(--stage-tex);
+  background-size: var(--stage-tex-size);
+}
 .bg-\[\#0a0d13\],
 .bg-\[\#0d1017\],
 .bg-\[\#0d1017\]\/90,
-.bg-\[\#0d1017\]\/85 { background-color: var(--bg-panel) !important; }
+.bg-\[\#0d1017\]\/85 { background: var(--panel-bg) !important; }
 .bg-\[\#121620\],
 .bg-\[\#171c28\],
 .bg-\[\#1a202c\],
-.bg-\[\#1b2333\] { background-color: var(--bg-surface) !important; }
+.bg-\[\#1b2333\] { background: var(--surface-bg) !important; }
 .bg-\[\#0b0e14\] { background-color: var(--bg-input) !important; }
 
 .border-\[\#1f2735\],
@@ -117,13 +342,36 @@ body {
 .border-\[\#2d3a52\],
 .border-\[\#1a2230\] { border-color: var(--border) !important; }
 
-/* Remove AI-slop glow, blur, and pill softness */
+/* Theme-driven material geometry */
 .backdrop-blur-sm { backdrop-filter: none !important; }
 .rounded-xl,
-.rounded-lg,
+.rounded-lg { border-radius: var(--radius-md) !important; }
 .rounded-md,
-.rounded-full { border-radius: 3px !important; }
+.rounded { border-radius: var(--radius-sm) !important; }
+.rounded-full { border-radius: var(--radius-pill) !important; }
 [class*="shadow-["] { box-shadow: none !important; }
+
+button {
+  box-shadow: var(--btn-shadow);
+}
+
+/* Theme-specific structural accents (matching ThePuzzleLaw v2) */
+:root[data-theme="slate"] button,
+:root[data-theme="slate"] section {
+  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+}
+:root[data-theme="forge"] aside {
+  border-right-color: #281d18 !important;
+  box-shadow: inset -1px 0 0 rgba(255, 190, 120, 0.04);
+}
+:root[data-theme="forge"] button {
+  border-top-color: rgba(255, 195, 120, 0.2) !important;
+  border-bottom-width: 2px !important;
+  border-bottom-color: #070505 !important;
+}
+:root[data-theme="ramapillar"] section {
+  box-shadow: var(--frame-shadow);
+}
 
 /* Accent mappings */
 .text-cyan-300,
@@ -147,20 +395,21 @@ body {
 .bg-sky-500\/20,
 .bg-amber-500\/20,
 .bg-rose-500\/20 {
-  background-color: var(--bg-input) !important;
+  background: var(--bg-input) !important;
   border-color: var(--accent-primary) !important;
   color: var(--accent-primary) !important;
 }
 
 .theme-btn {
-  background: var(--bg-surface);
+  background: var(--surface-bg);
   border: 1px solid var(--border);
   color: var(--text-main);
   font-size: 11px;
   padding: 4px 8px;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   white-space: nowrap;
+  box-shadow: var(--btn-shadow);
 }
 .theme-btn:hover {
   border-color: var(--accent-primary);
@@ -189,7 +438,7 @@ input[type="range"]::-webkit-slider-thumb {
   appearance: none;
   width: 12px;
   height: 12px;
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   background: var(--accent-primary);
   border: 1px solid var(--bg-main);
   margin-top: -4px;

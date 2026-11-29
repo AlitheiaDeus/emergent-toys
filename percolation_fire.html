@@ -177,13 +177,15 @@
           <button data-neighbor="4way" class="nbr-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200">4-Way (pc 0.59)</button>
           <button data-neighbor="8way" class="nbr-btn py-1.5 px-1 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">8-Way (pc 0.41)</button>
         </div>
-        <div class="grid grid-cols-3 gap-1.5">
+        <div class="grid grid-cols-2 gap-1.5">
           <button data-boundary="terrarium" class="boundary-btn py-1.5 px-1 rounded text-[11px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200">Terrarium</button>
-          <button data-boundary="infinite3x3" class="boundary-btn py-1.5 px-1 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">3x3 Wrap</button>
-          <button data-boundary="cubenet" class="boundary-btn py-1.5 px-1 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Cube Net</button>
+          <button data-boundary="open" class="boundary-btn py-1.5 px-1 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Open World</button>
+          <button data-boundary="infinite3x3" class="boundary-btn py-1.5 px-1 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">3x3 Infinite</button>
+          <button data-boundary="cross5" class="boundary-btn py-1.5 px-1 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">5-Tile Cross</button>
+          <button data-boundary="cubenet" class="boundary-btn col-span-2 py-1.5 px-1 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Cube Net</button>
         </div>
         <label id="row-cube-3d" class="hidden flex items-center justify-between pt-1 cursor-pointer">
-          <span class="text-[11px] text-cyan-300">3D Orbit Cube</span>
+          <span class="text-[11px] text-cyan-300">3D Cube View</span>
           <input id="check-cube-3d" type="checkbox" class="w-4 h-4 rounded accent-cyan-400 bg-[#0b0e14] border-[#263042]" />
         </label>
       </section>
@@ -277,7 +279,7 @@
     const camera = createCamera(
       mainCanvas,
       () => renderSimulation(),
-      () => state.boundary === 'infinite3x3' && tileLayout.tiles.length >= 5
+      () => (state.boundary === 'infinite3x3' || state.boundary === 'cross5') && tileLayout.tiles.length >= 5
         ? { ox: tileLayout.tiles[4].x, oy: tileLayout.tiles[4].y, w: tileLayout.tileSize, h: tileLayout.tileSize }
         : null
     );
@@ -344,7 +346,8 @@
       }
 
       const isCube = state.boundary === 'cubenet';
-      const isWrap = state.boundary === 'infinite3x3';
+      const isWrap = state.boundary === 'infinite3x3' || state.boundary === 'cross5';
+      const isCross = state.boundary === 'cross5';
       const is8Way = state.neighborMode === '8way';
 
       for (let f = 0; f < faceCount; f++) {
@@ -359,6 +362,8 @@
               if (nx >= 0 && nx < W && ny >= 0 && ny < W) {
                 if (g[ny * W + nx] > 0) union(idA, base + ny * W + nx);
               } else if (isWrap) {
+                const wxOut = nx < 0 || nx >= W, wyOut = ny < 0 || ny >= W;
+                if (isCross && wxOut && wyOut) return;
                 const wx = (nx + W) % W, wy = (ny + W) % W;
                 if (g[wy * W + wx] > 0) union(idA, base + wy * W + wx);
               } else if (isCube) {
@@ -651,7 +656,8 @@
       const isDensityMode = state.mode === 'density';
       const faceCount = (!isDensityMode && state.boundary === 'cubenet') ? 6 : 1;
       const isCube = !isDensityMode && state.boundary === 'cubenet';
-      const isWrap = !isDensityMode && state.boundary === 'infinite3x3';
+      const isWrap = !isDensityMode && (state.boundary === 'infinite3x3' || state.boundary === 'cross5');
+      const isCross = state.boundary === 'cross5';
       const dirs = state.neighborMode === '8way'
         ? [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]]
         : [[0, -1], [1, 0], [0, 1], [-1, 0]];
@@ -679,6 +685,8 @@
                 if (nx >= 0 && nx < W && ny >= 0 && ny < H) {
                   if (cur[ny * W + nx] === 2) { burningNeighbor = true; break; }
                 } else if (isWrap) {
+                  const wxOut = nx < 0 || nx >= W, wyOut = ny < 0 || ny >= H;
+                  if (isCross && wxOut && wyOut) continue;
                   if (cur[((ny + H) % H) * W + ((nx + W) % W)] === 2) { burningNeighbor = true; break; }
                 } else if (isCube) {
                   const t = CubeNet.mapCell(f, nx, ny, W, false);
@@ -778,7 +786,7 @@
         if (th > availH) { th = availH; tw = Math.floor(th * aspect); }
         tileSize = tw;
         tiles.push({ x: Math.floor((cw - tw) / 2), y: Math.floor((ch - th) / 2), w: tw, h: th, size: tw, face: 0 });
-      } else if (state.boundary === 'terrarium') {
+      } else if (state.boundary === 'terrarium' || state.boundary === 'open') {
         tileSize = Math.floor(Math.min(availW, availH));
         tiles.push({ x: Math.floor((cw - tileSize) / 2), y: Math.floor((ch - tileSize) / 2), w: tileSize, h: tileSize, size: tileSize, face: 0 });
       } else if (state.boundary === 'cubenet') {
@@ -791,6 +799,7 @@
         tileSize = Math.floor(Math.min(availW, availH));
         const sx = Math.floor((cw - tileSize) / 2) - tileSize, sy = Math.floor((ch - tileSize) / 2) - tileSize;
         for (let gy = 0; gy < 3; gy++) for (let gx = 0; gx < 3; gx++) {
+          if (state.boundary === 'cross5' && (gx === 0 || gx === 2) && (gy === 0 || gy === 2)) continue;
           tiles.push({ x: sx + gx * tileSize, y: sy + gy * tileSize, w: tileSize, h: tileSize, size: tileSize, face: 0 });
         }
       }
@@ -1104,8 +1113,8 @@
           document.querySelectorAll('.boundary-btn').forEach(b => {
             const active = b.dataset.boundary === state.boundary;
             b.className = active
-              ? 'boundary-btn py-1.5 px-1 rounded text-[11px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200'
-              : 'boundary-btn py-1.5 px-1 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500';
+              ? 'boundary-btn py-1.5 px-1 rounded text-[11px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200' + (b.dataset.boundary === 'cubenet' ? ' col-span-2' : '')
+              : 'boundary-btn py-1.5 px-1 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500' + (b.dataset.boundary === 'cubenet' ? ' col-span-2' : '');
           });
           document.getElementById('row-cube-3d').classList.toggle('hidden', state.boundary !== 'cubenet');
           cube3d.setVisible(state.boundary === 'cubenet' && useCube3D);

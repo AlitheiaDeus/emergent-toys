@@ -308,9 +308,9 @@
 
   const THEMES = [
     { id: 'chalk', label: 'Theme: Chalk' },
-    { id: 'plum', label: 'Theme: Plum' },
-    { id: 'slate', label: 'Theme: Slate' },
-    { id: 'forge', label: 'Theme: Forge' },
+    { id: 'plum', label: 'Theme: Midnight Plum' },
+    { id: 'slate', label: 'Theme: Electric Slate' },
+    { id: 'forge', label: 'Theme: ChromaForge' },
     { id: 'ramapillar', label: 'Theme: Ramapillar' }
   ];
 
@@ -352,6 +352,15 @@
       hot: cs.getPropertyValue('--accent-hot').trim() || '#FF4D80',
       warm: cs.getPropertyValue('--accent-warm').trim() || '#FFB800'
     };
+  }
+
+  function getThemePalette() {
+    const keys = ['red', 'orange', 'yellow', 'lime', 'green', 'teal', 'cyan', 'blue', 'indigo', 'purple', 'pink', 'brown', 'white', 'gray', 'empty', 'wall', 'ink-dark', 'ink-light'];
+    const out = {};
+    if (typeof document === 'undefined' || typeof getComputedStyle === 'undefined') return out;
+    const cs = getComputedStyle(document.documentElement);
+    for (const k of keys) out[k] = cs.getPropertyValue(`--pal-${k}`).trim();
+    return out;
   }
 
   function initThemeButton(btnEl) {
@@ -479,10 +488,27 @@
       return {
         supported: false,
         setVisible: () => {},
+        setSide: () => {},
+        getSide: () => 'inside',
         render: () => {},
         resetView: () => {}
       };
     }
+
+    let viewSide = (options && options.side === 'outside') ? 'outside' : 'inside';
+    const sideBtn = document.createElement('button');
+    sideBtn.type = 'button';
+    sideBtn.className = 'hidden absolute top-3 right-3 z-20 px-2.5 py-1 rounded text-[11px] font-mono-code border border-[#2a3447] bg-[#0d1017]/90 text-slate-200 hover:border-cyan-400/70 transition shadow-lg backdrop-blur-sm';
+    function syncSideBtn() {
+      sideBtn.textContent = viewSide === 'outside' ? '3D: Outside (Globe)' : '3D: Inside (Room)';
+    }
+    syncSideBtn();
+    sideBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      viewSide = viewSide === 'inside' ? 'outside' : 'inside';
+      syncSideBtn();
+    });
+    containerEl.appendChild(sideBtn);
 
     const vsSrc = `
       attribute vec3 aPos;
@@ -595,6 +621,16 @@
     function setVisible(v) {
       visible = v;
       glCanvas.classList.toggle('hidden', !v);
+      sideBtn.classList.toggle('hidden', !v);
+    }
+
+    function setSide(side) {
+      viewSide = side === 'outside' ? 'outside' : 'inside';
+      syncSideBtn();
+    }
+
+    function getSide() {
+      return viewSide;
     }
 
     function resetView() {
@@ -619,6 +655,7 @@
       gl.clearColor(br, bgc, bb, 1.0);
       gl.enable(gl.DEPTH_TEST);
       gl.enable(gl.CULL_FACE);
+      gl.cullFace(viewSide === 'outside' ? gl.FRONT : gl.BACK);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
       const aspect = w / h, fov = 0.78, near = 0.1, far = 30.0;
@@ -656,7 +693,106 @@
       }
     }
 
-    return { supported: true, setVisible, render, resetView };
+    return { supported: true, setVisible, setSide, getSide, render, resetView };
+  }
+
+  /**
+   * Sparse 32x32 Chunk Grid for unbounded Open World discrete simulations
+   */
+  function createSparseGrid(chunkSize = 32) {
+    const chunks = new Map();
+    let minX = -16, maxX = 15, minY = -16, maxY = 15;
+
+    function get(x, y) {
+      const cx = Math.floor(x / chunkSize);
+      const cy = Math.floor(y / chunkSize);
+      const chunk = chunks.get(`${cx},${cy}`);
+      if (!chunk) return 0;
+      return chunk[(y - cy * chunkSize) * chunkSize + (x - cx * chunkSize)];
+    }
+
+    function set(x, y, val) {
+      const cx = Math.floor(x / chunkSize);
+      const cy = Math.floor(y / chunkSize);
+      const key = `${cx},${cy}`;
+      let chunk = chunks.get(key);
+      if (!chunk) {
+        if (val === 0) return;
+        chunk = new Uint8Array(chunkSize * chunkSize);
+        chunks.set(key, chunk);
+      }
+      chunk[(y - cy * chunkSize) * chunkSize + (x - cx * chunkSize)] = val;
+      if (val !== 0) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+
+    function clear(initialSpan = 32) {
+      chunks.clear();
+      const half = Math.max(8, Math.floor(initialSpan / 2));
+      minX = -half; maxX = half - 1;
+      minY = -half; maxY = half - 1;
+    }
+
+    function bounds() {
+      return { minX, maxX, minY, maxY };
+    }
+
+    function viewport(minSpan = 64) {
+      const span = Math.max(minSpan, Math.max(maxX - minX + 1, maxY - minY + 1) + 12);
+      const half = Math.ceil(span / 2);
+      const cx = Math.floor((minX + maxX) / 2);
+      const cy = Math.floor((minY + maxY) / 2);
+      return { x0: cx - half, y0: cy - half, size: half * 2 };
+    }
+
+    return { chunks, get, set, clear, bounds, viewport };
+  }
+
+  /**
+   * Unified 5-topology tile layout ('terrarium' | 'open' | 'infinite3x3' | 'cross5' | 'cubenet')
+   */
+  function computeTopologyLayout(boundary, cw, ch, pad = 20) {
+    const aw = Math.max(64, cw - pad * 2);
+    const ah = Math.max(64, ch - pad * 2);
+    const tiles = [];
+    let tileSize = 0;
+    let centerRect = null;
+
+    if (boundary === 'cubenet') {
+      tileSize = Math.floor(Math.min(aw / 4, ah / 3));
+      const ox = Math.floor((cw - tileSize * 4) * 0.5);
+      const oy = Math.floor((ch - tileSize * 3) * 0.5);
+      for (const c of CUBE_NET_CELLS) {
+        const rect = { face: c.face, x: ox + c.gx * tileSize, y: oy + c.gy * tileSize, size: tileSize, label: c.label, isCenter: c.face === 2 };
+        tiles.push(rect);
+        if (c.face === 2) centerRect = rect;
+      }
+    } else if (boundary === 'infinite3x3' || boundary === 'cross5' || boundary === 'wrap') {
+      tileSize = Math.floor(Math.min(aw, ah) * 0.36);
+      const ox = Math.floor((cw - tileSize * 3) * 0.5);
+      const oy = Math.floor((ch - tileSize * 3) * 0.5);
+      for (let gy = 0; gy < 3; gy++) {
+        for (let gx = 0; gx < 3; gx++) {
+          const isCorner = (gx === 0 || gx === 2) && (gy === 0 || gy === 2);
+          if (boundary === 'cross5' && isCorner) continue;
+          const isCenter = gx === 1 && gy === 1;
+          const rect = { face: -1, x: ox + gx * tileSize, y: oy + gy * tileSize, size: tileSize, isCenter };
+          tiles.push(rect);
+          if (isCenter) centerRect = rect;
+        }
+      }
+    } else {
+      tileSize = Math.floor(Math.min(aw, ah));
+      const rect = { face: -1, x: Math.floor((cw - tileSize) * 0.5), y: Math.floor((ch - tileSize) * 0.5), size: tileSize, isCenter: true };
+      tiles.push(rect);
+      centerRect = rect;
+    }
+
+    return { tileSize, tiles, centerRect };
   }
 
   global.ToysRuntime = {
@@ -676,10 +812,13 @@
       THEMES,
       apply: applyTheme,
       colors: getThemeColors,
+      palette: getThemePalette,
       initButton: initThemeButton
     },
     createCamera,
     createCube3DViewer,
-    createSafetyController
+    createSafetyController,
+    createSparseGrid,
+    computeTopologyLayout
   };
 })(window);

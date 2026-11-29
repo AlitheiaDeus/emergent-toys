@@ -6,7 +6,7 @@
       "id": "pixel-automata",
       "title": "Pixel Automata Lab",
       "subtitle": "Discrete Grid & Turtle Rules",
-      "description": "Langton's Ant, Multi-Color / Forward Turmite (R/L/F/U), Conway's Game of Life, and Dragon Curve fractals.",
+      "description": "Langton's Ant, Multi-Color / Forward Turmite (R/L/F/U), and Conway's Game of Life across Terrarium, Open World, 3x3 Infinite, and Cube Net.",
       "path": "./pixel_automata.html",
       "category": "discrete",
       "accent": "cyan",
@@ -91,6 +91,66 @@
       "category": "stochastic",
       "accent": "sky",
       "badges": ["2–5 Colors", "Ternary Triangle", "Yule Limit", "Var(M)"]
+    },
+    {
+      "id": "bml-traffic",
+      "title": "BML Traffic Jam",
+      "subtitle": "Local-Step Gridlock Phase Transition",
+      "description": "Red cars step East and Blue cars step North when the tile ahead is clear—watch a single bottleneck snap free-flowing traffic into city-wide diagonal gridlock.",
+      "path": "./bml_traffic.html",
+      "category": "discrete",
+      "accent": "rose",
+      "badges": ["East / North", "Flow Rate %", "Cube Net", "Paintable"]
+    },
+    {
+      "id": "termite-clustering",
+      "title": "Termite Chip Piles",
+      "subtitle": "Decentralized Foraging & Sorting",
+      "description": "Blind termites pick up lone woodchips and drop them when they bump into another chip—organizing scattered clutter into neat islands with zero central plan.",
+      "path": "./termite_clustering.html",
+      "category": "discrete",
+      "accent": "amber",
+      "badges": ["Pick / Drop", "Cube Net", "3x3 Wrap", "Up to 600"]
+    },
+    {
+      "id": "excitable-media",
+      "title": "Excitable Media",
+      "subtitle": "Greenberg–Hastings Spiral Waves",
+      "description": "Resting cells fire when touching an excited neighbor and cool down through a refractory tail—forming self-sustaining spiral waves and rotating cores.",
+      "path": "./excitable_media.html",
+      "category": "discrete",
+      "accent": "cyan",
+      "badges": ["4-Way / 8-Way", "Spiral Cores", "Cube Net", "Walls"]
+    },
+    {
+      "id": "wator-ocean",
+      "title": "Wa-Tor Ocean",
+      "subtitle": "Sharks & Fish Local Predation",
+      "description": "Fish swim and breed in empty water while sharks hunt adjacent fish, breed, or starve—creating chasing boom-and-bust waves across the ocean.",
+      "path": "./wator.html",
+      "category": "discrete",
+      "accent": "emerald",
+      "badges": ["Predator-Prey", "Energy & Breed", "Cube Net", "Brush"]
+    },
+    {
+      "id": "rps-grid",
+      "title": "RPS / Cyclic Grid",
+      "subtitle": "Random Walk Predation",
+      "description": "Rock, Paper, Scissors (or up to 8 cyclic species) random-walk through empty space and convert prey on contact across Terrarium, 3x3 Infinite, and Cube Net.",
+      "path": "./rps_grid.html",
+      "category": "discrete",
+      "accent": "violet",
+      "badges": ["3–8 Species", "4-Way / 8-Way", "3x3 Infinite", "Cube Net"]
+    },
+    {
+      "id": "dragon-curve",
+      "title": "Dragon Curve Fractals",
+      "subtitle": "Paper-Folding L-System Walkers",
+      "description": "Heighway, Twin, and Terdragon fractal walkers tracing self-similar folding curves across Terrarium, 3x3 Infinite, and Cube Net.",
+      "path": "./dragon_curve.html",
+      "category": "discrete",
+      "accent": "cyan",
+      "badges": ["Heighway", "Twin Dragon", "Terdragon", "Cube Net"]
     }
   ]
 }

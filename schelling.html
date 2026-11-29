@@ -36,7 +36,7 @@
         <div class="grid grid-cols-3 gap-1.5">
           <button id="btn-play" class="py-1.5 px-2 rounded bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 text-xs font-medium transition">Pause</button>
           <button id="btn-step" class="py-1.5 px-2 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-slate-200 text-xs font-medium transition">Step</button>
-          <button id="btn-reset" class="py-1.5 px-2 rounded bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 text-xs font-medium transition">Reshuffle</button>
+          <button id="btn-reset" class="py-1.5 px-2 rounded bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 text-xs font-medium transition">Reset</button>
         </div>
         <div class="space-y-1">
           <div class="flex justify-between text-[11px]">
@@ -87,24 +87,29 @@
           </div>
           <input id="slider-vacancy" type="range" min="5" max="50" step="1" value="15" class="w-full" />
         </div>
-        <div class="grid grid-cols-2 gap-2">
-          <div class="space-y-1">
-            <label for="select-grid" class="block text-[10px] text-slate-400">Grid Size</label>
-            <select id="select-grid" class="w-full bg-[#0b0e14] border border-[#263042] rounded px-2 py-1 text-xs font-mono-code text-slate-200 focus:outline-none focus:border-cyan-400">
-              <option value="32">32 &times; 32</option>
-              <option value="48">48 &times; 48</option>
-              <option value="64" selected>64 &times; 64</option>
-              <option value="96">96 &times; 96</option>
-              <option value="128">128 &times; 128</option>
-            </select>
+        <div class="space-y-1.5">
+          <label for="select-grid" class="block text-[10px] text-slate-400">Grid Size</label>
+          <select id="select-grid" class="w-full bg-[#0b0e14] border border-[#263042] rounded px-2 py-1 text-xs font-mono-code text-slate-200 focus:outline-none focus:border-cyan-400">
+            <option value="32">32 &times; 32</option>
+            <option value="48">48 &times; 48</option>
+            <option value="64" selected>64 &times; 64</option>
+            <option value="96">96 &times; 96</option>
+            <option value="128">128 &times; 128</option>
+          </select>
+        </div>
+        <div class="space-y-1">
+          <label class="block text-[10px] text-slate-400">Topology</label>
+          <div class="grid grid-cols-2 gap-1">
+            <button data-boundary="terrarium" class="boundary-btn py-1 px-1 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Terrarium</button>
+            <button data-boundary="open" class="boundary-btn py-1 px-1 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Open World</button>
+            <button data-boundary="wrap" class="boundary-btn py-1 px-1 rounded text-[10px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200">3x3 Infinite</button>
+            <button data-boundary="cross5" class="boundary-btn py-1 px-1 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">5-Tile Cross</button>
+            <button data-boundary="cubenet" class="boundary-btn col-span-2 py-1 px-1 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Cube Net</button>
           </div>
-          <div class="space-y-1">
-            <label class="block text-[10px] text-slate-400">Boundary</label>
-            <div class="grid grid-cols-2 gap-1">
-              <button data-boundary="terrarium" class="boundary-btn py-1 px-1 rounded text-[10px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200">Box</button>
-              <button data-boundary="wrap" class="boundary-btn py-1 px-1 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">3&times;3 Wrap</button>
-            </div>
-          </div>
+          <label id="row-cube-3d" class="hidden flex items-center justify-between cursor-pointer pt-1">
+            <span class="text-[11px] text-slate-400">3D Cube View</span>
+            <input id="check-cube-3d" type="checkbox" class="w-4 h-4 rounded accent-cyan-400 bg-[#0b0e14] border-[#263042]" />
+          </label>
         </div>
       </section>
 
@@ -154,7 +159,7 @@
   </main>
 
   <script>
-    const { cyrb128, mulberry32, packRGBA, Theme, createCamera, createSafetyController } = window.ToysRuntime;
+    const { cyrb128, mulberry32, packRGBA, CubeNet, Theme, createCamera, createCube3DViewer, createSafetyController } = window.ToysRuntime;
 
     const COMMUNITY_HEX = ['#000000', '#00E5C3', '#FF5378', '#FFB800', '#A78BFA'];
     const COMMUNITY_RGB = [
@@ -172,7 +177,7 @@
       tolerance: 3,       // n in n/8
       ruleMode: 'total8', // 'total8' | 'occupied'
       movePolicy: 'random', // 'random' | 'nearest' | 'adjacent'
-      boundary: 'terrarium', // 'terrarium' | 'wrap'
+      boundary: 'wrap', // 'terrarium' | 'open' | 'wrap' | 'cross5' | 'cubenet'
       highlightUnhappy: true,
       brush: 1,
       running: true,
@@ -208,10 +213,13 @@
     const camera = createCamera(
       mainCanvas,
       () => render(),
-      () => state.boundary === 'wrap' && boardRect.size > 0
+      () => (state.boundary === 'wrap' || state.boundary === 'cross5') && boardRect.size > 0
         ? { ox: -boardRect.size * 0.5, oy: -boardRect.size * 0.5, w: boardRect.size, h: boardRect.size }
         : null
     );
+    const cube3d = createCube3DViewer(viewport, { pixelated: true });
+    let useCube3D = false;
+    const cubeCanvases = Array.from({ length: 6 }, () => document.createElement('canvas'));
 
     function hexToRgb(hex) {
       const h = (hex || '#0F1412').replace('#', '');
@@ -230,18 +238,21 @@
       offscreen.height = W;
       imgData = offCtx.createImageData(W, W);
       buf32 = new Uint32Array(imgData.data.buffer);
+      cubeCanvases.forEach(c => { c.width = W; c.height = W; });
     }
 
     function isSatisfiedAt(x, y, type) {
       const W = state.gridSize;
       const g = state.grid;
-      const wrap = state.boundary === 'wrap';
+      const wrap = state.boundary === 'wrap' || state.boundary === 'cross5';
+      const isCross = state.boundary === 'cross5';
       let same = 0;
       let occ = 0;
 
       for (let dy = -1; dy <= 1; dy++) {
         let ny = y + dy;
-        if (ny < 0 || ny >= W) {
+        const wyOut = ny < 0 || ny >= W;
+        if (wyOut) {
           if (!wrap) continue;
           ny = (ny + W) % W;
         }
@@ -249,8 +260,9 @@
         for (let dx = -1; dx <= 1; dx++) {
           if (dx === 0 && dy === 0) continue;
           let nx = x + dx;
-          if (nx < 0 || nx >= W) {
-            if (!wrap) continue;
+          const wxOut = nx < 0 || nx >= W;
+          if (wxOut) {
+            if (!wrap || (isCross && wyOut)) continue;
             nx = (nx + W) % W;
           }
           const nb = g[rowOff + nx];
@@ -558,14 +570,35 @@
       mainCtx.fillRect(0, 0, vw, vh);
 
       const pad = 36;
-      const isWrap = state.boundary === 'wrap';
+      const isWrap = state.boundary === 'wrap' || state.boundary === 'cross5';
+      const isCross = state.boundary === 'cross5';
+      const isCube = state.boundary === 'cubenet';
       const baseSize = Math.max(80, Math.min(vw - pad * 2, vh - pad * 2));
-      const size = isWrap ? Math.floor(baseSize / 3) : baseSize;
+      const size = isCube ? Math.floor(Math.min((vw - pad * 2) / 4, (vh - pad * 2) / 3)) : (isWrap ? Math.floor(baseSize / 3) : baseSize);
       boardRect = { x: -size * 0.5, y: -size * 0.5, size };
+
+      if (isCube && useCube3D && cube3d.supported) {
+        for (let f = 0; f < 6; f++) cubeCanvases[f].getContext('2d').drawImage(offscreen, 0, 0);
+        cube3d.render(cubeCanvases);
+        return;
+      }
 
       mainCtx.save();
       camera.applyTransform(mainCtx);
       mainCtx.imageSmoothingEnabled = false;
+
+      if (isCube) {
+        const sx = -size * 2, sy = -size * 1.5;
+        for (const c of CubeNet.CELLS) {
+          const ox = sx + c.gx * size, oy = sy + c.gy * size;
+          mainCtx.drawImage(offscreen, ox, oy, size, size);
+          mainCtx.strokeStyle = tc.accent;
+          mainCtx.lineWidth = 1 / camera.zoom;
+          mainCtx.strokeRect(ox, oy, size, size);
+        }
+        mainCtx.restore();
+        return;
+      }
 
       const tileOffsets = isWrap
         ? [-1, 0, 1]
@@ -577,6 +610,7 @@
 
       for (const ty of tileOffsets) {
         for (const tx of tileOffsets) {
+          if (isCross && tx !== 0 && ty !== 0) continue;
           const ox = boardRect.x + tx * size;
           const oy = boardRect.y + ty * size;
           mainCtx.drawImage(offscreen, ox, oy, size, size);
@@ -832,8 +866,8 @@
           document.querySelectorAll(selector).forEach((b) => {
             const on = b.dataset[activeKey] === val;
             b.className = on
-              ? `${selector.slice(1)} py-1.5 px-1 rounded text-[10px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200`
-              : `${selector.slice(1)} py-1.5 px-1 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500`;
+              ? `${selector.slice(1)} py-1.5 px-1 rounded text-[10px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200` + (b.dataset.boundary === 'cubenet' ? ' col-span-2' : '')
+              : `${selector.slice(1)} py-1.5 px-1 rounded text-[10px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500` + (b.dataset.boundary === 'cubenet' ? ' col-span-2' : '');
           });
           onPick(val);
         });
@@ -860,12 +894,19 @@
     });
     wireGroup('.boundary-btn', 'boundary', (v) => {
       state.boundary = v;
+      document.getElementById('row-cube-3d').classList.toggle('hidden', v !== 'cubenet');
+      cube3d.setVisible(v === 'cubenet' && useCube3D);
       state.stagnant = false;
       state.stagnantRounds = 0;
       evaluateBoard();
       state.bestUnhappy = state.unhappyCount;
       camera.reset(0, 0, 1);
       syncUI();
+      render();
+    });
+    document.getElementById('check-cube-3d').addEventListener('change', (e) => {
+      useCube3D = e.target.checked;
+      cube3d.setVisible(state.boundary === 'cubenet' && useCube3D);
       render();
     });
 

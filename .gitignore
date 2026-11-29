@@ -9,6 +9,7 @@ __pycache__/
 
 # --- Standard Agentic Hygiene & Privacy (Added by git_sanitize_check) ---
 # --- Agent & Developer Scratchpads ---
+AGENTS.md
 internal/
 scratch/
 ideas/

@@ -20,7 +20,7 @@ Or pass a specific port (`python serve.py 8000`) / skip auto-open (`python serve
 
 | Lab | Highlights | Topologies | Sample |
 | :--- | :--- | :--- | :---: |
-| **[Pixel Automata Lab](./pixel_automata.html)** | Langton's Ant, Multi-Color / Forward Turmite (`R/L/F/U`), Conway's Game of Life (`B.../S...`), Dragon Curve (`Heighway`, `Twin`, `Terdragon`) | Terrarium, Open World (`32×32` sparse chunks), 3x3 Infinite, Cube Net | ![Pixel Automata](./assets/pixel_automata.png) |
+| **[Pixel Automata Lab](./pixel_automata.html)** | Langton's Ant, Multi-Color / Forward Turmite (`R/L/F/U`), Conway's Game of Life (`B.../S...`) | Terrarium, Open World (`32×32` sparse chunks), 3x3 Infinite, Cube Net | ![Pixel Automata](./assets/pixel_automata.png) |
 | **[Physarum Slime Mold](./slime_mold.html)** | Continuous chemoattractant-sensing agents, disintegrating golden oats (`0..255` nutrient), exploratory empty-space wandering | Terrarium, Open World, 3x3 Infinite, 5-Tile Cross, Cube Net (`6×96` cap) | ![Slime Mold](./assets/slime_mold.png) |
 | **[Particle Life](./particle_life.html)** | Spatial-hash multi-species attraction/repulsion, interactive 3-layer `N×N` coupling matrix (`FORCES`, `MIN_RAD`, `MAX_RAD`), 6 presets | Torus 3x3, 5-Tile Cross, Cube Net, Open Plane | ![Particle Life](./assets/particle_life.png) |
 | **[2D Boids Flocking](./boids.html)** | Spatial-hash Reynolds flocking (Separation, Alignment, Cohesion), paintable obstacles, attract/predator probes, autonomous hawk | Terrarium, Toroidal Wrap, Cube Net | ![2D Boids](./assets/boids.png) |
@@ -29,6 +29,12 @@ Or pass a specific port (`python serve.py 8000`) / skip auto-open (`python serve
 | **[Pólya's Urn](./polya_urn.html)** | Self-reinforcing Green/White urn, spotlight trial ratio convergence with `±Δ` step-weight decay, multi-trial histogram + exact Beta/Binomial PDF overlay | Stochastic Lab | — |
 | **[Smith–Truchet Tiles](./truchet_tiles.html)** | Randomized quarter-circle arc tilings, exact internal closed loops vs. external strands tracer, non-mixing 2-color alternating zone fills, click-to-flip | Interactive Plane | — |
 | **[Branching Coins](./branching_coins.html)** | Parallel Galton–Watson coin duplication (2–5 colors), live Heads probability $p$ knob morphing 50/50 spike &harr; wide dome &harr; Yule/Pólya Uniform, 3-color Ternary Triangle simplex | Stochastic Lab | — |
+| **[BML Traffic Jam](./bml_traffic.html)** | East/North local-step cars, live Flow Rate %, diagonal gridlock phase transition, paintable roadblocks | Terrarium, 3x3 Infinite, Cube Net | — |
+| **[Termite Chip Piles](./termite_clustering.html)** | Blind foraging termites picking up & dropping woodchips on contact to form emergent islands | Terrarium, 3x3 Infinite, Cube Net | — |
+| **[Excitable Media](./excitable_media.html)** | Greenberg–Hastings spiral waves with firing/refractory cooldowns, 4-Way/8-Way neighborhoods, spark & wall brushes | Terrarium, 3x3 Infinite, Cube Net | — |
+| **[Wa-Tor Ocean](./wator.html)** | Sharks & Fish local predation, breeding ages, starvation energy, and chasing population waves | Terrarium, 3x3 Infinite, Cube Net | — |
+| **[RPS / Cyclic Grid](./rps_grid.html)** | 3–8 species random-walking in empty space and converting prey on contact (`4-Way` / `8-Way`) | Terrarium, 3x3 Infinite, Cube Net | — |
+| **[Dragon Curve Fractals](./dragon_curve.html)** | Heighway, Twin, and Terdragon paper-folding fractal walkers with click-to-spawn | Terrarium, 3x3 Infinite, Cube Net | — |
 
 ---
 

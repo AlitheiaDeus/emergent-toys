@@ -64,11 +64,8 @@
           <button data-engine="turmite" class="engine-btn py-1.5 px-2 rounded text-left text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">
             Multi-Color / Turmite
           </button>
-          <button data-engine="life" class="engine-btn py-1.5 px-2 rounded text-left text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">
+          <button data-engine="life" class="engine-btn col-span-2 py-1.5 px-2 rounded text-left text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">
             Game of Life
-          </button>
-          <button data-engine="dragon" class="engine-btn py-1.5 px-2 rounded text-left text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">
-            Dragon Curve
           </button>
         </div>
       </section>
@@ -147,18 +144,6 @@
             </select>
           </div>
         </div>
-
-        <!-- 4. Dragon Curve Controls -->
-        <div id="params-dragon" class="space-y-2.5 hidden">
-          <div class="space-y-1">
-            <label for="select-dragon-variant" class="block text-[11px] text-slate-400">Variant</label>
-            <select id="select-dragon-variant" class="w-full bg-[#0b0e14] border border-[#263042] rounded px-2 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-cyan-400">
-              <option value="heighway">Heighway Dragon</option>
-              <option value="twindragon">Twin Dragon</option>
-              <option value="terdragon">Terdragon</option>
-            </select>
-          </div>
-        </div>
       </section>
 
       <!-- Topology Section -->
@@ -187,10 +172,13 @@
             <button data-boundary="open" class="boundary-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">
               Open World
             </button>
-            <button data-boundary="infinite3x3" class="boundary-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200">
+            <button data-boundary="infinite3x3" class="boundary-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">
               3x3 Infinite
             </button>
-            <button data-boundary="cubenet" class="boundary-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">
+            <button data-boundary="cross5" class="boundary-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200">
+              5-Tile Cross
+            </button>
+            <button data-boundary="cubenet" class="boundary-btn col-span-2 py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">
               Cube Net
             </button>
           </div>
@@ -201,7 +189,7 @@
           <input id="check-seams" type="checkbox" checked class="w-4 h-4 rounded accent-cyan-400 bg-[#0b0e14] border-[#263042]" />
         </label>
         <label id="row-cube-3d" class="hidden flex items-center justify-between pt-1 cursor-pointer">
-          <span class="text-[11px] text-cyan-300">3D Orbit Cube</span>
+          <span class="text-[11px] text-cyan-300">3D Cube View</span>
           <input id="check-cube-3d" type="checkbox" class="w-4 h-4 rounded accent-cyan-400 bg-[#0b0e14] border-[#263042]" />
         </label>
       </section>
@@ -288,7 +276,7 @@
 
     const state = {
       engine: 'langton', // 'langton' | 'turmite' | 'life' | 'dragon'
-      boundary: 'infinite3x3', // 'terrarium' | 'open' | 'infinite3x3' | 'cubenet'
+      boundary: 'cross5', // 'terrarium' | 'open' | 'infinite3x3' | 'cross5' | 'cubenet'
       gridSize: 128,
       running: true,
       stepsPerFrame: 12,
@@ -304,6 +292,9 @@
       lifeBirth: [3],
       lifeSurvive: [2, 3],
       dragonVariant: 'heighway',
+      rpsStates: 3,
+      rpsThresh: 1,
+      rpsNbr: 4,
 
       grid: null,
       gridNext: null,
@@ -335,7 +326,7 @@
     const camera = createCamera(
       mainCanvas,
       () => renderSimulation(),
-      () => state.boundary === 'infinite3x3' && tileLayout.centerRect
+      () => (state.boundary === 'infinite3x3' || state.boundary === 'cross5') && tileLayout.centerRect
         ? { ox: tileLayout.centerRect.x, oy: tileLayout.centerRect.y, w: tileLayout.tileSize, h: tileLayout.tileSize }
         : null
     );
@@ -396,7 +387,9 @@
     }
 
     function initSimulation(blank = false) {
-      state.lastModeWasBlank = blank;
+      if (state.engine !== 'life' && state.engine !== 'rps') {
+        state.lastModeWasBlank = blank;
+      }
       state.ticks = 0;
       const W = state.gridSize;
       const H = state.gridSize;
@@ -516,6 +509,24 @@
             state.dragons.push({ x: sx, y: sy, dir: 3, step: 1, parity: 1, face: 2 });
           } else {
             state.dragons.push({ x: sx, y: sy, dir: 1, step: 1, parity: 1, face: 2 });
+          }
+        }
+      } else if (state.engine === 'rps') {
+        if (!blank) {
+          const nStates = state.rpsStates;
+          const p = Math.max(0.25, state.density);
+          if (isOpenWorld) {
+            for (let y = -20; y < 20; y++) {
+              for (let x = -20; x < 20; x++) {
+                if (rng() < p) setOpenCell(state.openChunks, x, y, 1 + Math.floor(rng() * nStates));
+              }
+            }
+          } else if (isCube) {
+            for (let f = 0; f < 6; f++) {
+              for (let i = 0; i < N; i++) state.cubeGrids[f][i] = rng() < p ? (1 + Math.floor(rng() * nStates)) : 0;
+            }
+          } else {
+            for (let i = 0; i < N; i++) state.grid[i] = rng() < p ? (1 + Math.floor(rng() * nStates)) : 0;
           }
         }
       }
@@ -688,6 +699,9 @@
               if (isTerrarium) {
                 if (nx < 0 || nx >= W || ny < 0 || ny >= H) continue;
               } else {
+                const wx = nx < 0 || nx >= W;
+                const wy = ny < 0 || ny >= H;
+                if (state.boundary === 'cross5' && wx && wy) continue;
                 nx = (nx + W) % W;
                 ny = (ny + H) % H;
               }
@@ -736,6 +750,131 @@
       }
     }
 
+    const RPS_DX4 = [0, 1, 0, -1];
+    const RPS_DY4 = [-1, 0, 1, 0];
+    const RPS_DX8 = [0, 1, 1, 1, 0, -1, -1, -1];
+    const RPS_DY8 = [-1, -1, 0, 1, 1, 1, 0, -1];
+
+    function stepRps() {
+      const W = state.gridSize;
+      const H = state.gridSize;
+      const isTerrarium = state.boundary === 'terrarium';
+      const isOpenWorld = state.boundary === 'open';
+      const isCube = state.boundary === 'cubenet';
+      const nStates = state.rpsStates;
+      const is8 = state.rpsNbr === 8;
+      const dxArr = is8 ? RPS_DX8 : RPS_DX4;
+      const dyArr = is8 ? RPS_DY8 : RPS_DY4;
+      const dirCount = is8 ? 8 : 4;
+      const rng = mulberry32(cyrb128(`RPS-${state.seed}-${state.ticks}`)[0]);
+
+      if (isOpenWorld) {
+        const moved = new Set();
+        const sweepMinX = Math.max(state.openBounds.minX, -320);
+        const sweepMaxX = Math.min(state.openBounds.maxX, 320);
+        const sweepMinY = Math.max(state.openBounds.minY, -320);
+        const sweepMaxY = Math.min(state.openBounds.maxY, 320);
+        for (let y = sweepMinY; y <= sweepMaxY; y++) {
+          for (let x = sweepMinX; x <= sweepMaxX; x++) {
+            const key = `${x},${y}`;
+            if (moved.has(key)) continue;
+            const s = getOpenCell(state.openChunks, x, y);
+            if (s === 0) continue;
+            const d = Math.floor(rng() * dirCount);
+            const nx = x + dxArr[d], ny = y + dyArr[d];
+            const nKey = `${nx},${ny}`;
+            const target = getOpenCell(state.openChunks, nx, ny);
+            const prey = s === 1 ? nStates : s - 1;
+            if (target === 0) {
+              setOpenCell(state.openChunks, x, y, 0);
+              setOpenCell(state.openChunks, nx, ny, s);
+              moved.add(nKey);
+            } else if (target === prey) {
+              setOpenCell(state.openChunks, nx, ny, s);
+              moved.add(nKey);
+              moved.add(key);
+            }
+          }
+        }
+        return;
+      }
+
+      if (isCube) {
+        for (let f = 0; f < 6; f++) state.cubeGridsNext[f].fill(0);
+        const yRev = (state.ticks & 1) !== 0;
+        const xRev = (state.ticks & 2) !== 0;
+        for (let f = 0; f < 6; f++) {
+          const cur = state.cubeGrids[f];
+          const moved = state.cubeGridsNext[f];
+          for (let yi = 0; yi < H; yi++) {
+            const y = yRev ? (H - 1 - yi) : yi;
+            const rowOffset = y * W;
+            for (let xi = 0; xi < W; xi++) {
+              const x = xRev ? (W - 1 - xi) : xi;
+              const idx = rowOffset + x;
+              if (moved[idx]) continue;
+              const s = cur[idx];
+              if (s === 0) continue;
+              const d = Math.floor(rng() * dirCount);
+              const t = CubeNet.mapCell(f, x + dxArr[d], y + dyArr[d], W, false);
+              if (!t) continue;
+              const nIdx = t.y * W + t.x;
+              const target = state.cubeGrids[t.face][nIdx];
+              const prey = s === 1 ? nStates : s - 1;
+              if (target === 0) {
+                cur[idx] = 0;
+                state.cubeGrids[t.face][nIdx] = s;
+                state.cubeGridsNext[t.face][nIdx] = 1;
+              } else if (target === prey) {
+                state.cubeGrids[t.face][nIdx] = s;
+                state.cubeGridsNext[t.face][nIdx] = 1;
+                moved[idx] = 1;
+              }
+            }
+          }
+        }
+        return;
+      }
+
+      const cur = state.grid;
+      const moved = state.gridNext;
+      moved.fill(0);
+      const yRev = (state.ticks & 1) !== 0;
+      const xRev = (state.ticks & 2) !== 0;
+      for (let yi = 0; yi < H; yi++) {
+        const y = yRev ? (H - 1 - yi) : yi;
+        const rowOffset = y * W;
+        for (let xi = 0; xi < W; xi++) {
+          const x = xRev ? (W - 1 - xi) : xi;
+          const idx = rowOffset + x;
+          if (moved[idx]) continue;
+          const s = cur[idx];
+          if (s === 0) continue;
+          const d = Math.floor(rng() * dirCount);
+          let nx = x + dxArr[d];
+          let ny = y + dyArr[d];
+          if (isTerrarium) {
+            if (nx < 0 || nx >= W || ny < 0 || ny >= H) continue;
+          } else {
+            nx = (nx + W) % W;
+            ny = (ny + H) % H;
+          }
+          const nIdx = ny * W + nx;
+          const target = cur[nIdx];
+          const prey = s === 1 ? nStates : s - 1;
+          if (target === 0) {
+            cur[idx] = 0;
+            cur[nIdx] = s;
+            moved[nIdx] = 1;
+          } else if (target === prey) {
+            cur[nIdx] = s;
+            moved[nIdx] = 1;
+            moved[idx] = 1;
+          }
+        }
+      }
+    }
+
     function advanceTick() {
       state.ticks++;
       switch (state.engine) {
@@ -743,11 +882,12 @@
         case 'turmite': stepTurmite(); break;
         case 'life': stepLife(); break;
         case 'dragon': stepDragon(); break;
+        case 'rps': stepRps(); break;
       }
     }
 
     function fillBufferFromArray(buf, N, grid) {
-      if (state.engine === 'langton' || state.engine === 'turmite') {
+      if (state.engine === 'langton' || state.engine === 'turmite' || state.engine === 'rps') {
         for (let i = 0; i < N; i++) buf[i] = STATE_PALETTE_U32[grid[i] % 12];
       } else if (state.engine === 'life') {
         for (let i = 0; i < N; i++) {
@@ -785,7 +925,7 @@
         for (let px = 0; px < renderDim; px++) {
           const wx = vp.x0 + Math.floor(px * step);
           const idx = row + px;
-          if (state.engine === 'langton' || state.engine === 'turmite') {
+          if (state.engine === 'langton' || state.engine === 'turmite' || state.engine === 'rps') {
             buf[idx] = STATE_PALETTE_U32[getOpenCell(state.openChunks, wx, wy) % 12];
           } else if (state.engine === 'life') {
             const age = getOpenCell(state.openChunks, wx, wy);
@@ -836,6 +976,8 @@
         const startY = cy - tileSize;
         for (let gy = 0; gy < 3; gy++) {
           for (let gx = 0; gx < 3; gx++) {
+            const isCorner = (gx === 0 || gx === 2) && (gy === 0 || gy === 2);
+            if (state.boundary === 'cross5' && isCorner) continue;
             const isCenter = gx === 1 && gy === 1;
             const rect = { x: startX + gx * tileSize, y: startY + gy * tileSize, size: tileSize, isCenter, face: 2 };
             tiles.push(rect);
@@ -934,7 +1076,7 @@
         mainCtx.strokeStyle = '#253044';
         mainCtx.lineWidth = 1;
         mainCtx.strokeRect(centerRect.x - 0.5, centerRect.y - 0.5, centerRect.size + 1, centerRect.size + 1);
-      } else if (state.boundary === 'infinite3x3' && state.showSeams && centerRect) {
+      } else if ((state.boundary === 'infinite3x3' || state.boundary === 'cross5') && state.showSeams && centerRect) {
         mainCtx.save();
         mainCtx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
         mainCtx.lineWidth = 1;
@@ -955,9 +1097,10 @@
     function handleResize() {
       const container = document.getElementById('viewport-container');
       const rect = container.getBoundingClientRect();
-      mainCanvas.width = Math.max(100, Math.floor(rect.width));
-      mainCanvas.height = Math.max(100, Math.floor(rect.height));
-      if (camera.x === 0 && camera.y === 0) camera.reset(mainCanvas.width * 0.5, mainCanvas.height * 0.5, 1.0);
+      if (rect.width < 10 || rect.height < 10) return;
+      mainCanvas.width = Math.floor(rect.width);
+      mainCanvas.height = Math.floor(rect.height);
+      camera.reset(mainCanvas.width * 0.5, mainCanvas.height * 0.5, camera.zoom || 1.0);
       computeTileLayout();
       renderSimulation();
     }
@@ -1035,6 +1178,21 @@
       } else if (state.engine === 'dragon' && isInitialClick) {
         state.dragons.push({ x: gx, y: gy, dir: state.dragons.length % 4, step: 1, parity: state.dragons.length % 2 === 0 ? 1 : -1, face });
         updateMetrics();
+      } else if (state.engine === 'rps') {
+        const nextVal = 1 + (state.ticks % state.rpsStates);
+        for (let dy = -2; dy <= 2; dy++) {
+          for (let dx = -2; dx <= 2; dx++) {
+            if (dx * dx + dy * dy > 5) continue;
+            if (isOpenWorld) {
+              setOpenCell(state.openChunks, gx + dx, gy + dy, nextVal);
+            } else if (isCube) {
+              const target = CubeNet.mapCell(face, gx + dx, gy + dy, W, false);
+              if (target) state.cubeGrids[target.face][target.y * W + target.x] = nextVal;
+            } else {
+              state.grid[((gy + dy + H) % H) * W + ((gx + dx + W) % W)] = nextVal;
+            }
+          }
+        }
       }
       renderSimulation();
     }
@@ -1064,6 +1222,19 @@
         badge.innerHTML = `<span class="w-2 h-2 rounded-xs inline-block" style="background:${STATE_PALETTE_HEX[i % 12]}"></span><span class="text-slate-300">${i}:${state.turmiteRule[i]}</span>`;
         container.appendChild(badge);
       }
+      const rpsContainer = document.getElementById('swatches-rps');
+      if (rpsContainer) {
+        rpsContainer.innerHTML = '';
+        const names3 = ['Rock', 'Paper', 'Scissors'];
+        for (let i = 1; i <= state.rpsStates; i++) {
+          const prey = i === 1 ? state.rpsStates : i - 1;
+          const label = state.rpsStates === 3 ? `${names3[i - 1]} > ${names3[prey - 1]}` : `${i} > ${prey}`;
+          const badge = document.createElement('div');
+          badge.className = 'flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#0b0e14] border border-[#242e40] text-[10px] font-mono-code';
+          badge.innerHTML = `<span class="w-2 h-2 rounded-xs inline-block" style="background:${STATE_PALETTE_HEX[i % 12]}"></span><span class="text-slate-300">${label}</span>`;
+          rpsContainer.appendChild(badge);
+        }
+      }
     }
 
     function updateMetrics() {
@@ -1080,7 +1251,7 @@
       let agentCount = 0;
       if (state.engine === 'langton' || state.engine === 'turmite') agentCount = state.ants.length;
       else if (state.engine === 'dragon') agentCount = state.dragons.length;
-      else if (state.engine === 'life') {
+      else if (state.engine === 'life' || state.engine === 'rps') {
         if (state.boundary === 'open') {
           for (const chunk of state.openChunks.values()) for (let i = 0; i < chunk.length; i++) if (chunk[i] > 0) agentCount++;
         } else if (state.boundary === 'cubenet') {
@@ -1097,7 +1268,8 @@
         langton: 'Click or drag on any tile to flip cell states',
         turmite: 'Click or drag on any tile to cycle state commands',
         life: 'Click or drag on any tile to paint live cells',
-        dragon: 'Click on any tile to spawn a new dragon walker'
+        dragon: 'Click on any tile to spawn a new dragon walker',
+        rps: 'Click or drag to paint predator patches'
       };
       document.getElementById('hint-text').textContent = hints[state.engine];
     }
@@ -1107,10 +1279,10 @@
       document.querySelectorAll('.engine-btn').forEach(btn => {
         const active = btn.dataset.engine === newEngine;
         btn.className = active
-          ? 'engine-btn py-1.5 px-2 rounded text-left text-[11px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200'
-          : 'engine-btn py-1.5 px-2 rounded text-left text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500';
+          ? 'engine-btn py-1.5 px-2 rounded text-left text-[11px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200' + (btn.dataset.engine === 'life' ? ' col-span-2' : '')
+          : 'engine-btn py-1.5 px-2 rounded text-left text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500' + (btn.dataset.engine === 'life' ? ' col-span-2' : '');
       });
-      ['langton', 'turmite', 'life', 'dragon'].forEach(id => {
+      ['langton', 'turmite', 'life'].forEach(id => {
         document.getElementById(`params-${id}`).classList.toggle('hidden', id !== newEngine);
       });
       const shouldBlank = newEngine === 'life' ? false : state.lastModeWasBlank;
@@ -1124,8 +1296,8 @@
       document.querySelectorAll('.boundary-btn').forEach(btn => {
         const active = btn.dataset.boundary === newBoundary;
         btn.className = active
-          ? 'boundary-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200'
-          : 'boundary-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500';
+          ? 'boundary-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200' + (btn.dataset.boundary === 'cubenet' ? ' col-span-2' : '')
+          : 'boundary-btn py-1.5 px-1.5 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500' + (btn.dataset.boundary === 'cubenet' ? ' col-span-2' : '');
       });
       document.getElementById('row-cube-3d').classList.toggle('hidden', newBoundary !== 'cubenet');
       cube3d.setVisible(newBoundary === 'cubenet' && useCube3D);
@@ -1222,10 +1394,6 @@
       });
 
       document.getElementById('select-life-preset').addEventListener('change', (e) => parseLifeRule(e.target.value));
-      document.getElementById('select-dragon-variant').addEventListener('change', (e) => {
-        state.dragonVariant = e.target.value;
-        initSimulation(state.lastModeWasBlank);
-      });
 
       document.getElementById('select-grid-size').addEventListener('change', (e) => {
         state.gridSize = parseInt(e.target.value, 10);
@@ -1264,11 +1432,16 @@
       document.getElementById('btn-blank').addEventListener('click', () => initSimulation(true));
       window.addEventListener('keydown', (e) => { if (e.key === '0') camera.reset(mainCanvas.width * 0.5, mainCanvas.height * 0.5, 1.0); });
       window.addEventListener('resize', handleResize);
+      if (window.ResizeObserver) new ResizeObserver(handleResize).observe(document.getElementById('viewport-container'));
     }
 
     let frameCounter = 0;
     let lastFpsTime = performance.now();
+    let gridLastTime = performance.now();
+    let gridAccum = 0;
     function animationLoop(now) {
+      const dt = Math.min(0.1, (now - gridLastTime) / 1000);
+      gridLastTime = now;
       frameCounter++;
       if (now - lastFpsTime >= 500) {
         const fps = Math.round((frameCounter * 1000) / (now - lastFpsTime));
@@ -1279,17 +1452,25 @@
 
       if (state.running) {
         const t0 = performance.now();
-        let requested = state.stepsPerFrame;
-        if (state.engine === 'life' && (state.gridSize >= 384 || state.boundary === 'cubenet')) {
-          requested = Math.min(requested, state.gridSize >= 384 ? 3 : 6);
-        } else if (state.engine === 'life') {
-          requested = Math.min(requested, 16);
+        let steps = 0;
+        if (state.engine === 'life' || state.engine === 'rps') {
+          // Pace full-grid automata in ticks/sec (1x = 4 t/s, up to 48 t/s) regardless of monitor Hz
+          const tps = Math.min(48, Math.max(2, state.stepsPerFrame * 2));
+          gridAccum += dt * tps;
+          const requested = Math.floor(gridAccum);
+          gridAccum -= requested;
+          steps = requested > 0 ? safety.allowedSteps(Math.min(requested, 4)) : 0;
+        } else {
+          steps = safety.allowedSteps(state.stepsPerFrame);
         }
-        const steps = safety.allowedSteps(requested);
-        for (let s = 0; s < steps; s++) advanceTick();
-        updateMetrics();
-        renderSimulation();
-        safety.recordFrameCost(performance.now() - t0);
+        if (steps > 0) {
+          for (let s = 0; s < steps; s++) advanceTick();
+          updateMetrics();
+          renderSimulation();
+          safety.recordFrameCost(performance.now() - t0);
+        } else if (state.boundary === 'cubenet' && useCube3D) {
+          cube3d.render(cubeFaceCanvases);
+        }
       } else if (state.boundary === 'cubenet' && useCube3D) {
         cube3d.render(cubeFaceCanvases);
       }
