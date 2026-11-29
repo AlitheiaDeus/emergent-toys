@@ -113,6 +113,13 @@
           </div>
           <input id="slider-dormant-vol" type="range" min="8" max="45" value="18" class="w-full" />
         </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-branching" class="text-slate-400">Fractal Branching</label>
+            <span id="val-branching" class="font-mono-code text-slate-200">3-way</span>
+          </div>
+          <input id="slider-branching" type="range" min="2" max="4" value="3" class="w-full" />
+        </div>
         <label class="flex items-center gap-2 pt-0.5 cursor-pointer text-[11px] text-slate-400">
           <input id="check-scent" type="checkbox" checked class="rounded bg-[#171c28] border-[#252f42]" />
           <span>Show Faint Oat Scent Halo</span>
@@ -221,7 +228,7 @@
     } = window.ToysRuntime;
 
     const WORLD = 512; // Continuous world coordinate span per tile
-    const MAX_NODES = 1100;
+    const MAX_NODES = 1800;
 
     const state = {
       boundary: 'infinite3x3', // 'terrarium' | 'open' | 'infinite3x3' | 'cross5' | 'cubenet'
@@ -238,6 +245,7 @@
       stretchCost: 0.04,
       shrinkRate: 0.0020,
       dormantVol: 18,
+      branching: 3,
 
       nextNodeId: 1,
       nextOatId: 1,
@@ -544,6 +552,22 @@
       return comps;
     }
 
+    function segmentsIntersect(ax, ay, bx, by, cx, cy, dx, dy) {
+      const ccw = (p1x, p1y, p2x, p2y, p3x, p3y) => (p3y - p1y) * (p2x - p1x) > (p2y - p1y) * (p3x - p1x);
+      return ccw(ax, ay, cx, cy, dx, dy) !== ccw(bx, by, cx, cy, dx, dy) &&
+             ccw(ax, ay, bx, by, cx, cy) !== ccw(ax, ay, bx, by, dx, dy);
+    }
+
+    function crossesOwnEdge(u, mx, my) {
+      for (let i = 0; i < state.edges.length; i++) {
+        const e = state.edges[i];
+        if (e.crossSeam || e.a === u || e.b === u) continue;
+        if (e.a.compId !== u.compId || e.b.compId !== u.compId) continue;
+        if (segmentsIntersect(u.x, u.y, mx, my, e.a.x, e.a.y, e.b.x, e.b.y)) return true;
+      }
+      return false;
+    }
+
     function stepPlasmodium() {
       state.ticks++;
       const nodes = state.nodes;
@@ -685,10 +709,10 @@
           const e = u.edges[0];
           const parent = e.a === u ? e.b : e.a;
           if (toRemove.includes(parent)) continue;
-          const isColdLeaf = !comp.feeding && comp.maxScent > 0.03 && u.scent < comp.maxScent * 0.45;
-          const isOffPathLeaf = comp.feeding && u.foodSignal < 0.18;
+          const isColdLeaf = !comp.feeding && comp.maxScent > 0.015 && u.scent < comp.maxScent * 0.65;
+          const isOffPathLeaf = comp.feeding && u.foodSignal < 0.25;
           const isHuddling = comp.goDormant || (comp.hungry && !comp.salvationPulse);
-          const isStarvedTip = u.mass < 0.12 && u.scent < 0.015 && u.depth > 3;
+          const isStarvedTip = u.mass < 0.55 && u.depth > 2;
 
           if (isHuddling || isColdLeaf || isOffPathLeaf || isStarvedTip) {
             // Pull leaf smoothly back into parent before absorbing 100% of its mass!
@@ -717,7 +741,20 @@
         if (comp.goDormant) {
           const alive = comp.members.filter(n => n.mass > 0);
           const leafCount = alive.filter(n => n.edges.length === 1).length;
-          if (leafCount === 0 || alive.length <= 4) {
+          if (leafCount === 0 && alive.length > 4) {
+            // Collapse any remaining thin cycle nodes into their thickest neighbor so it huddles instead of freezing as a giant web
+            let thinnest = null;
+            for (let i = 0; i < alive.length; i++) {
+              if (!thinnest || alive[i].mass < thinnest.mass) thinnest = alive[i];
+            }
+            if (thinnest && thinnest.edges.length > 0) {
+              const e = thinnest.edges[0];
+              const nbr = e.a === thinnest ? e.b : e.a;
+              nbr.mass += thinnest.mass;
+              thinnest.mass = 0;
+              removeNode(thinnest);
+            }
+          } else if (leafCount === 0 || alive.length <= 4) {
             for (let i = 0; i < alive.length; i++) alive[i].dormant = true;
           }
         }
@@ -792,9 +829,7 @@
           const moved = advanceCoord(u.x, u.y, u.face, growAngle, stepLen);
           if (!moved) continue;
 
-          // Rule 3: Check nearby nodes at target position!
-          // - Connect with HIGH-VALUE neighbors (other colony, dormant blob, or distant food/core hub!)
-          // - IGNORE loose tendrils from own nearby body (skip immediate parent/siblings within 2 hops)!
+          // Rule 3: Connect ONLY with OTHER colonies or DORMANT blobs (never merge into own colony -> zero closed loops!)
           let connectTarget = null;
           let tooCloseOwnLoose = false;
           for (let k = 0; k < state.nodes.length; k++) {
@@ -802,15 +837,12 @@
             if (v === u || v.mass <= 0) continue;
             const dv = deltaVec(moved.x, moved.y, moved.face, v.x, v.y, v.face);
             if (!dv) continue;
-            if (dv.dist2 < 196) { // within 14px
-              const isOtherOrDormant = v.dormant || v.compId !== u.compId;
-              const hops = isOtherOrDormant ? 999 : graphHops(u, v, 7);
-              const isHighValSelf = v.compId === u.compId && (v.feedingOatId !== -1 || v.mass > 9.0) && hops > 6;
-              if (isOtherOrDormant || isHighValSelf) {
+            if (dv.dist2 < 196) {
+              if (v.dormant || v.compId !== u.compId) {
                 connectTarget = v;
                 break;
-              } else if (dv.dist2 < 25 && hops > 2) {
-                // Direct overlap with own loose tendril: gently deflect without deadlocking!
+              } else if (dv.dist2 < 64) {
+                // Own colony tendril: ignore / deflect so it never crosses or loops into itself!
                 tooCloseOwnLoose = true;
               }
             }
@@ -830,8 +862,11 @@
             }
             continue;
           }
+          if (!moved.crossSeam && crossesOwnEdge(u, moved.x, moved.y)) {
+            tooCloseOwnLoose = true;
+          }
           if (tooCloseOwnLoose) {
-            // Gently deflect angle away from own loose tendril so feathers stay lacy
+            // Gently deflect angle away from own loose tendril/edge so feathers stay lacy without crossing paths
             u.angle += (Math.random() < 0.5 ? 1 : -1) * 0.7;
             continue;
           }
@@ -848,17 +883,23 @@
           const initThick = Math.max(0.55, Math.min(3.5, Math.sqrt(arrive) * 0.75));
           connectNodes(u, child, initThick, moved.crossSeam);
 
-          // Occasional organic Y-fork when tip has healthy surplus mass (keeps tips reaching food cleanly!)
-          if (isLeafTip && u.mass > 0.85 && state.nodes.length < MAX_NODES && Math.random() < (u.scent > 0.015 ? 0.14 : 0.09)) {
-            const forkAng = growAngle + (Math.random() < 0.5 ? 1 : -1) * (0.48 + Math.random() * 0.25);
-            const fMoved = advanceCoord(u.x, u.y, u.face, forkAng, stepLen * 0.9);
-            const fSpent = u.mass * 0.45;
-            const fArrive = fSpent * (1.0 - state.stretchCost);
-            if (fMoved && fArrive >= 0.08) {
-              u.mass -= fSpent;
-              const forkChild = createNode(fMoved.x, fMoved.y, fMoved.face, fArrive, fMoved.angle, u.depth + 1, false);
-              forkChild.compId = u.compId;
-              connectNodes(u, forkChild, Math.max(0.5, initThick * 0.8), fMoved.crossSeam);
+          // Multi-branch fractal burst at healthy shallow-to-mid tips (each ray checked against crossesOwnEdge)
+          if (isLeafTip && u.mass > 1.2 && u.depth < 14 && state.nodes.length < MAX_NODES && Math.random() < (u.scent > 0.015 ? 0.24 : 0.14)) {
+            const extraRays = Math.max(1, state.branching - 1);
+            for (let r = 0; r < extraRays; r++) {
+              if (state.nodes.length >= MAX_NODES || u.mass < 0.45) break;
+              const side = r % 2 === 0 ? 1 : -1;
+              const spread = 0.45 + Math.floor(r / 2) * 0.40 + (Math.random() - 0.5) * 0.18;
+              const fMoved = advanceCoord(u.x, u.y, u.face, growAngle + side * spread, stepLen * Math.pow(0.86, 1 + Math.floor(r / 2)));
+              if (!fMoved || (!fMoved.crossSeam && crossesOwnEdge(u, fMoved.x, fMoved.y))) continue;
+              const fSpent = u.mass * (0.42 / extraRays);
+              const fArrive = fSpent * (1.0 - state.stretchCost);
+              if (fArrive >= 0.08) {
+                u.mass -= fSpent;
+                const forkChild = createNode(fMoved.x, fMoved.y, fMoved.face, fArrive, fMoved.angle, u.depth + 1, false);
+                forkChild.compId = u.compId;
+                connectNodes(u, forkChild, Math.max(0.45, initThick * 0.72), fMoved.crossSeam);
+              }
             }
           }
         }
@@ -879,6 +920,18 @@
       state.totalActiveVol = aVol;
       state.totalDormantVol = dVol;
       state.colonyCount = seen.size;
+    }
+
+    const COLONY_COLORS = [
+      '#fde047', // 1: Classic Yellow
+      '#fb923c', // 2: Amber Orange
+      '#a3e635', // 3: Chartreuse
+      '#2dd4bf', // 4: Teal
+      '#f472b6', // 5: Rose
+      '#60a5fa'  // 6: Sky
+    ];
+    function colonyColor(compId) {
+      return COLONY_COLORS[Math.abs(compId - 1) % COLONY_COLORS.length];
     }
 
     // Draw a single continuous face/tile onto ctx (with optional offset/scale for open world)
@@ -920,25 +973,23 @@
       ctx.lineCap = 'round';
       for (let i = 0; i < state.edges.length; i++) {
         const e = state.edges[i];
-        if (e.crossSeam) continue; // Seam-crossing edges wrap smoothly via neighbor tiles
         if (faceFilter !== -1 && (e.a.face !== faceFilter || e.b.face !== faceFilter)) continue;
+        if (state.boundary !== 'open' && (Math.abs(e.a.x - e.b.x) > WORLD * 0.45 || Math.abs(e.a.y - e.b.y) > WORLD * 0.45)) continue;
 
         const dormant = e.a.dormant && e.b.dormant;
         const thick = e.thickness;
         if (dormant) {
           ctx.strokeStyle = 'rgba(148, 163, 184, 0.75)';
-        } else if (thick > 3.2) {
-          ctx.strokeStyle = '#fde047';
-        } else if (thick > 1.6) {
-          ctx.strokeStyle = '#facc15';
         } else {
-          ctx.strokeStyle = 'rgba(245, 158, 11, 0.85)';
+          ctx.strokeStyle = colonyColor(e.a.compId || 1);
+          ctx.globalAlpha = thick > 2.2 ? 0.95 : 0.78;
         }
         ctx.lineWidth = Math.max(0.7, thick);
         ctx.beginPath();
         ctx.moveTo(e.a.x, e.a.y);
         ctx.lineTo(e.b.x, e.b.y);
         ctx.stroke();
+        ctx.globalAlpha = 1.0;
       }
 
       // 4. Colony nodes / blobs / huddles
@@ -955,7 +1006,7 @@
           ctx.lineWidth = 1.2 / scale;
           ctx.stroke();
         } else {
-          ctx.fillStyle = u.mass > 4.0 ? '#fef08a' : u.mass > 1.5 ? '#facc15' : '#f59e0b';
+          ctx.fillStyle = colonyColor(u.compId || 1);
           ctx.beginPath();
           ctx.arc(u.x, u.y, r, 0, Math.PI * 2);
           ctx.fill();
@@ -1222,6 +1273,10 @@
       document.getElementById('slider-dormant-vol').addEventListener('input', (e) => {
         state.dormantVol = parseInt(e.target.value, 10);
         document.getElementById('val-dormant-vol').textContent = `${state.dormantVol}`;
+      });
+      document.getElementById('slider-branching').addEventListener('input', (e) => {
+        state.branching = parseInt(e.target.value, 10);
+        document.getElementById('val-branching').textContent = `${state.branching}-way`;
       });
       document.getElementById('check-scent').addEventListener('change', (e) => { state.showScent = e.target.checked; render(); });
 
