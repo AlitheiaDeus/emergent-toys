@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diffusion-Limited Aggregation // Emergent Toys</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../shared/theme.css" />
+  <script src="../shared/runtime.js"></script>
+</head>
+<body class="flex flex-col md:flex-row h-screen w-screen bg-[#07080b] text-slate-200 overflow-hidden">
+
+  <aside class="w-full md:w-[320px] md:min-w-[320px] md:max-w-[320px] h-[44vh] md:h-full bg-[#0d1017] border-b md:border-b-0 md:border-r border-[#1f2735] flex flex-col z-20 shrink-0">
+    <div class="px-3.5 py-2.5 border-b border-[#1f2735] flex items-center justify-between bg-[#0a0d13]">
+      <div class="flex items-center gap-2">
+        <a href="../index.html" class="px-2 py-1 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#263042] text-[10px] font-mono-code text-slate-300 transition">&larr; Hub</a>
+        <span class="text-xs font-bold tracking-wider uppercase text-slate-100">DLA Dendrites</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="btn-theme" class="theme-btn">Theme: Chalk</button>
+        <span id="status-badge" class="px-2 py-0.5 text-[10px] font-mono-code uppercase tracking-wider rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Running</span>
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-3.5 space-y-3.5">
+      <!-- Playback -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Aggregate</span>
+          <span id="particle-counter" class="text-[11px] font-mono-code text-sky-300">1 frozen</span>
+        </div>
+        <div class="flex gap-1.5">
+          <button id="btn-play" class="flex-1 py-1.5 px-2.5 rounded bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-200 text-xs font-medium transition">Pause</button>
+          <button id="btn-step" class="py-1.5 px-2.5 rounded bg-[#1a202c] hover:bg-[#242c3d] border border-[#2d3748] text-slate-200 text-xs font-medium transition">Step</button>
+          <button id="btn-reset" class="py-1.5 px-2.5 rounded bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 text-xs font-medium transition">Reset</button>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-speed" class="text-slate-400">Walk Steps / Frame</label>
+            <span id="val-speed" class="font-mono-code text-slate-200">8,000</span>
+          </div>
+          <input id="slider-speed" type="range" min="500" max="25000" step="500" value="8000" class="w-full" />
+        </div>
+      </section>
+
+      <!-- Physics & Geometry -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Parameters</span>
+        <div class="space-y-1">
+          <label for="select-seed-geom" class="block text-[11px] text-slate-400">Seed Geometry</label>
+          <select id="select-seed-geom" class="w-full bg-[#0b0e14] border border-[#263042] rounded px-2 py-1.5 text-xs text-slate-200">
+            <option value="center" selected>Center Point</option>
+            <option value="line">Horizontal Baseline</option>
+            <option value="ring">Central Ring</option>
+            <option value="multi">Multi-Seed Constellation</option>
+          </select>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-stick" class="text-slate-400">Stickiness Probability</label>
+            <span id="val-stick" class="font-mono-code text-cyan-300">1.00</span>
+          </div>
+          <input id="slider-stick" type="range" min="0.05" max="1.0" step="0.05" value="1.0" class="w-full" />
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-walkers" class="text-slate-400">Concurrent Walkers</label>
+            <span id="val-walkers" class="font-mono-code text-slate-200">12</span>
+          </div>
+          <input id="slider-walkers" type="range" min="1" max="32" step="1" value="12" class="w-full" />
+        </div>
+        <div class="space-y-1">
+          <label for="select-nbr" class="block text-[11px] text-slate-400">Contact Neighborhood</label>
+          <select id="select-nbr" class="w-full bg-[#0b0e14] border border-[#263042] rounded px-2 py-1.5 text-xs text-slate-200">
+            <option value="8" selected>8-Way (Moore)</option>
+            <option value="4">4-Way (von Neumann)</option>
+          </select>
+        </div>
+        <div class="space-y-1">
+          <label for="select-palette" class="block text-[11px] text-slate-400">Arrival Palette</label>
+          <select id="select-palette" class="w-full bg-[#0b0e14] border border-[#263042] rounded px-2 py-1.5 text-xs text-slate-200">
+            <option value="frost" selected>Arctic Frost</option>
+            <option value="spectrum">Spectrum Cycle</option>
+            <option value="thermal">Molten Thermal</option>
+          </select>
+        </div>
+        <label class="flex items-center justify-between cursor-pointer pt-1">
+          <span class="text-[11px] text-slate-400">Show Active Walkers &amp; Spawn Ring</span>
+          <input id="check-overlay" type="checkbox" checked class="w-4 h-4 rounded accent-sky-400 bg-[#0b0e14] border-[#263042]" />
+        </label>
+      </section>
+
+      <!-- Seed -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Seed</span>
+        <div class="flex gap-1.5">
+          <input id="input-seed" type="text" value="DLA-SEED-01" class="flex-1 bg-[#0b0e14] border border-[#263042] rounded px-2 py-1 text-xs font-mono-code text-slate-200" />
+          <button id="btn-rand-seed" class="px-2.5 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-[11px] text-emerald-300">Random</button>
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <main id="viewport-container" class="flex-1 h-[56vh] md:h-full relative bg-[#07080b] flex items-center justify-center overflow-hidden">
+    <canvas id="sim-canvas" class="block pixel-canvas"></canvas>
+    <div class="absolute top-3 right-3 flex items-center gap-2 pointer-events-none">
+      <div class="px-2.5 py-1 rounded bg-[#0d1017]/90 border border-[#1f2735] flex items-center gap-1.5">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400">R<sub>max</sub></span>
+        <span id="badge-rmax" class="text-xs font-mono-code text-cyan-300">0</span>
+      </div>
+      <div class="px-2.5 py-1 rounded bg-[#0d1017]/90 border border-[#1f2735] flex items-center gap-1.5">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400">Grid</span>
+        <span class="text-xs font-mono-code text-slate-200">320&times;320</span>
+      </div>
+    </div>
+    <div class="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-[#0d1017]/85 border border-[#1f2735] text-[11px] text-slate-400 pointer-events-none whitespace-nowrap">
+      Click or drag to paint attractor seeds &bull; Scroll to zoom &bull; Right-drag to pan
+    </div>
+  </main>
+
+  <script>
+    const { cyrb128, mulberry32, generateRandomAlphaSeed, packRGBA, hslToRgb, Theme, createCamera, createSafetyController } = window.ToysRuntime;
+
+    const SIZE = 320;
+    const CX = SIZE >> 1;
+    const CY = SIZE >> 1;
+    const MAX_R = (SIZE >> 1) - 4;
+    const DX4 = [0, 1, 0, -1];
+    const DY4 = [-1, 0, 1, 0];
+    const DX8 = [0, 1, 1, 1, 0, -1, -1, -1];
+    const DY8 = [-1, -1, 0, 1, 1, 1, 0, -1];
+
+    const grid = new Int32Array(SIZE * SIZE);
+    const offscreen = document.createElement('canvas');
+    offscreen.width = SIZE;
+    offscreen.height = SIZE;
+    const offCtx = offscreen.getContext('2d');
+    const imgData = offCtx.createImageData(SIZE, SIZE);
+    const buf32 = new Uint32Array(imgData.data.buffer);
+
+    const state = {
+      running: true,
+      stepsPerFrame: 8000,
+      seedGeom: 'center',
+      stickiness: 1.0,
+      walkerCount: 12,
+      nbr: 8,
+      palette: 'frost',
+      showOverlay: true,
+      seedStr: 'DLA-SEED-01',
+      frozenCount: 0,
+      rMax: 2,
+      walkers: [],
+      rng: mulberry32(1)
+    };
+
+    const viewport = document.getElementById('viewport-container');
+    const canvas = document.getElementById('sim-canvas');
+    const ctx = canvas.getContext('2d');
+    const camera = createCamera(canvas, () => render());
+    let boardRect = { x: 0, y: 0, size: 100 };
+
+    const btnTheme = document.getElementById('btn-theme');
+    const statusBadge = document.getElementById('status-badge');
+    const btnPlay = document.getElementById('btn-play');
+    const particleCounter = document.getElementById('particle-counter');
+    const badgeRmax = document.getElementById('badge-rmax');
+
+    Theme.initButton(btnTheme);
+    btnTheme.addEventListener('click', () => render());
+
+    function syncPlayUI() {
+      btnPlay.textContent = state.running ? 'Pause' : 'Play';
+      statusBadge.textContent = state.running ? 'Running' : 'Paused';
+      statusBadge.className = state.running
+        ? 'px-2 py-0.5 text-[10px] font-mono-code uppercase tracking-wider rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+        : 'px-2 py-0.5 text-[10px] font-mono-code uppercase tracking-wider rounded bg-amber-500/15 text-amber-300 border border-amber-500/30';
+    }
+
+    const safety = createSafetyController({
+      maxStepMs: 10.5,
+      getRunning: () => state.running,
+      setRunning: (v) => { state.running = v; syncPlayUI(); }
+    });
+
+    function getSpawnRadius() {
+      return Math.min(MAX_R, state.rMax + 12);
+    }
+
+    function getKillRadius() {
+      return Math.min(MAX_R + 12, state.rMax * 2 + 24);
+    }
+
+    function spawnWalker(w) {
+      const r = getSpawnRadius();
+      const theta = state.rng() * Math.PI * 2;
+      w.x = Math.max(1, Math.min(SIZE - 2, Math.round(CX + r * Math.cos(theta))));
+      w.y = Math.max(1, Math.min(SIZE - 2, Math.round(CY + r * Math.sin(theta))));
+    }
+
+    function freezeCell(x, y) {
+      const idx = y * SIZE + x;
+      if (grid[idx] > 0) return;
+      state.frozenCount++;
+      grid[idx] = state.frozenCount;
+      const dist = Math.hypot(x - CX, y - CY);
+      if (dist > state.rMax) state.rMax = Math.min(MAX_R - 14, Math.ceil(dist));
+    }
+
+    function initSimulation() {
+      grid.fill(0);
+      state.frozenCount = 0;
+      state.rMax = 2;
+      state.rng = mulberry32(cyrb128(state.seedStr || 'DLA-SEED-01')[0]);
+
+      if (state.seedGeom === 'center') {
+        freezeCell(CX, CY);
+      } else if (state.seedGeom === 'line') {
+        const y = SIZE - 20;
+        for (let x = 24; x < SIZE - 24; x++) freezeCell(x, y);
+        state.rMax = Math.min(MAX_R - 14, Math.ceil(Math.hypot(CX - 24, y - CY)));
+      } else if (state.seedGeom === 'ring') {
+        const rad = 36;
+        for (let a = 0; a < 180; a++) {
+          const th = (a / 180) * Math.PI * 2;
+          freezeCell(Math.round(CX + rad * Math.cos(th)), Math.round(CY + rad * Math.sin(th)));
+        }
+      } else if (state.seedGeom === 'multi') {
+        for (let i = 0; i < 9; i++) {
+          const th = (i / 9) * Math.PI * 2;
+          const r = i === 0 ? 0 : 48;
+          freezeCell(Math.round(CX + r * Math.cos(th)), Math.round(CY + r * Math.sin(th)));
+        }
+      }
+
+      state.walkers = [];
+      for (let i = 0; i < state.walkerCount; i++) {
+        const w = { x: CX, y: CY };
+        spawnWalker(w);
+        state.walkers.push(w);
+      }
+      render();
+    }
+
+    function hasFrozenNeighbor(x, y) {
+      const dx = state.nbr === 8 ? DX8 : DX4;
+      const dy = state.nbr === 8 ? DY8 : DY4;
+      for (let i = 0; i < dx.length; i++) {
+        const nx = x + dx[i];
+        const ny = y + dy[i];
+        if (nx >= 0 && nx < SIZE && ny >= 0 && ny < SIZE && grid[ny * SIZE + nx] > 0) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function stepWalkers(budget) {
+      const killR2 = Math.pow(getKillRadius(), 2);
+      const walkers = state.walkers;
+      const nW = walkers.length;
+      if (nW === 0) return;
+
+      for (let s = 0; s < budget; s++) {
+        const w = walkers[s % nW];
+        const dir = Math.floor(state.rng() * 4);
+        w.x += DX4[dir];
+        w.y += DY4[dir];
+
+        if (w.x <= 1 || w.x >= SIZE - 2 || w.y <= 1 || w.y >= SIZE - 2) {
+          spawnWalker(w);
+          continue;
+        }
+        const d2 = (w.x - CX) * (w.x - CX) + (w.y - CY) * (w.y - CY);
+        if (d2 > killR2) {
+          spawnWalker(w);
+          continue;
+        }
+        if (grid[w.y * SIZE + w.x] === 0 && hasFrozenNeighbor(w.x, w.y)) {
+          if (state.stickiness >= 0.999 || state.rng() < state.stickiness) {
+            freezeCell(w.x, w.y);
+            spawnWalker(w);
+          }
+        }
+      }
+    }
+
+    function colorForOrder(order, maxOrder) {
+      const t = maxOrder > 1 ? (order - 1) / (maxOrder - 1) : 0;
+      if (state.palette === 'spectrum') {
+        const [r, g, b] = hslToRgb((190 + t * 240) % 360, 88, 60);
+        return packRGBA(r, g, b, 255);
+      }
+      if (state.palette === 'thermal') {
+        const [r, g, b] = hslToRgb(10 + t * 50, 95, 45 + t * 30);
+        return packRGBA(r, g, b, 255);
+      }
+      const [r, g, b] = hslToRgb(190 + t * 40, 82, 52 + t * 34);
+      return packRGBA(r, g, b, 255);
+    }
+
+    function render() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const colors = Theme.colors();
+
+      const bgHex = colors.bgMain.startsWith('#') ? colors.bgMain : '#090b10';
+      const br = parseInt(bgHex.slice(1, 3), 16) || 9;
+      const bg = parseInt(bgHex.slice(3, 5), 16) || 11;
+      const bb = parseInt(bgHex.slice(5, 7), 16) || 16;
+      const bgU32 = packRGBA(br, bg, bb, 255);
+
+      const maxOrder = Math.max(1, state.frozenCount);
+      for (let i = 0; i < grid.length; i++) {
+        const ord = grid[i];
+        buf32[i] = ord === 0 ? bgU32 : colorForOrder(ord, maxOrder);
+      }
+      offCtx.putImageData(imgData, 0, 0);
+
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = colors.bgMain;
+      ctx.fillRect(0, 0, w, h);
+      camera.applyTransform(ctx);
+      ctx.imageSmoothingEnabled = false;
+
+      const size = Math.max(64, Math.floor(Math.min(w - 32, h - 32)));
+      const bx = Math.floor((w - size) * 0.5);
+      const by = Math.floor((h - size) * 0.5);
+      boardRect = { x: bx, y: by, size };
+
+      ctx.drawImage(offscreen, bx, by, size, size);
+      ctx.strokeStyle = colors.border;
+      ctx.lineWidth = 1 / camera.zoom;
+      ctx.strokeRect(bx - 0.5, by - 0.5, size + 1, size + 1);
+
+      if (state.showOverlay) {
+        const scale = size / SIZE;
+        ctx.beginPath();
+        ctx.arc(bx + CX * scale, by + CY * scale, getSpawnRadius() * scale, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+        ctx.setLineDash([4, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = colors.hot;
+        for (const wk of state.walkers) {
+          ctx.fillRect(bx + wk.x * scale, by + wk.y * scale, Math.max(2, scale), Math.max(2, scale));
+        }
+      }
+
+      ctx.restore();
+      particleCounter.textContent = `${state.frozenCount.toLocaleString()} frozen`;
+      badgeRmax.textContent = state.rMax;
+      syncPlayUI();
+    }
+
+    function resizeCanvas() {
+      const rect = viewport.getBoundingClientRect();
+      canvas.width = Math.max(200, Math.floor(rect.width));
+      canvas.height = Math.max(200, Math.floor(rect.height));
+      camera.reset(canvas.width * 0.5, canvas.height * 0.5, camera.zoom || 1.0);
+      render();
+    }
+    new ResizeObserver(resizeCanvas).observe(viewport);
+
+    function paintAt(clientX, clientY) {
+      const p = camera.screenToWorld(clientX, clientY);
+      const gx = Math.floor(((p.x - boardRect.x) / boardRect.size) * SIZE);
+      const gy = Math.floor(((p.y - boardRect.y) / boardRect.size) * SIZE);
+      if (gx >= 1 && gx < SIZE - 1 && gy >= 1 && gy < SIZE - 1) {
+        freezeCell(gx, gy);
+        render();
+      }
+    }
+
+    let painting = false;
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.button === 1 || e.button === 2 || e.altKey) return;
+      painting = true;
+      canvas.setPointerCapture(e.pointerId);
+      paintAt(e.clientX, e.clientY);
+    });
+    canvas.addEventListener('pointermove', (e) => { if (painting) paintAt(e.clientX, e.clientY); });
+    canvas.addEventListener('pointerup', (e) => {
+      painting = false;
+      if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
+    });
+
+    function frame() {
+      const t0 = performance.now();
+      if (state.running) {
+        const budget = safety.allowedSteps(state.stepsPerFrame);
+        stepWalkers(budget);
+        render();
+        safety.recordFrameCost(performance.now() - t0);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    btnPlay.addEventListener('click', () => { state.running = !state.running; syncPlayUI(); });
+    document.getElementById('btn-step').addEventListener('click', () => {
+      state.running = false;
+      stepWalkers(state.stepsPerFrame);
+      render();
+    });
+    document.getElementById('btn-reset').addEventListener('click', () => initSimulation());
+
+    const sliderSpeed = document.getElementById('slider-speed');
+    sliderSpeed.addEventListener('input', () => {
+      state.stepsPerFrame = Number(sliderSpeed.value);
+      document.getElementById('val-speed').textContent = state.stepsPerFrame.toLocaleString();
+    });
+    document.getElementById('select-seed-geom').addEventListener('change', (e) => {
+      state.seedGeom = e.target.value;
+      initSimulation();
+    });
+    document.getElementById('slider-stick').addEventListener('input', (e) => {
+      state.stickiness = Number(e.target.value);
+      document.getElementById('val-stick').textContent = state.stickiness.toFixed(2);
+    });
+    document.getElementById('slider-walkers').addEventListener('input', (e) => {
+      state.walkerCount = Number(e.target.value);
+      document.getElementById('val-walkers').textContent = state.walkerCount;
+      while (state.walkers.length < state.walkerCount) {
+        const w = { x: CX, y: CY };
+        spawnWalker(w);
+        state.walkers.push(w);
+      }
+      if (state.walkers.length > state.walkerCount) state.walkers.length = state.walkerCount;
+      render();
+    });
+    document.getElementById('select-nbr').addEventListener('change', (e) => { state.nbr = Number(e.target.value); });
+    document.getElementById('select-palette').addEventListener('change', (e) => { state.palette = e.target.value; render(); });
+    document.getElementById('check-overlay').addEventListener('change', (e) => { state.showOverlay = e.target.checked; render(); });
+    document.getElementById('input-seed').addEventListener('change', (e) => {
+      state.seedStr = e.target.value || 'DLA-SEED-01';
+      initSimulation();
+    });
+    document.getElementById('btn-rand-seed').addEventListener('click', () => {
+      const s = generateRandomAlphaSeed();
+      document.getElementById('input-seed').value = s;
+      state.seedStr = s;
+      initSimulation();
+    });
+
+    resizeCanvas();
+    initSimulation();
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

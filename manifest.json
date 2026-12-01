@@ -1,186 +1,366 @@
 {
-  "hubTitle": "Emergent Toys Hub",
-  "version": "1.0.0",
-  "toys": [
-    {
-      "id": "pixel-automata",
-      "title": "Pixel Automata Lab",
-      "subtitle": "Discrete Grid & Turtle Rules",
-      "description": "Langton's Ant, Multi-Color / Forward Turmite (R/L/F/U), and Conway's Game of Life across Terrarium, Open World, 3x3 Infinite, and Cube Net.",
-      "path": "./pixel_automata.html",
-      "category": "discrete",
-      "accent": "cyan",
-      "badges": ["Terrarium", "Open World", "3x3 Infinite", "Cube Net"]
-    },
-    {
-      "id": "slime-mold",
-      "title": "Physarum Slime Mold",
-      "subtitle": "Continuous Agent & Field Lab",
-      "description": "Chemoattractant-sensing Physarum agents with disintegrating oats, exploratory branching, and seamless Cube Net manifolds.",
-      "path": "./slime_mold.html",
-      "category": "continuous",
-      "accent": "emerald",
-      "badges": ["Disintegrating Oats", "Cube Net", "5-Tile Cross", "GPU Safe"]
-    },
-    {
-      "id": "particle-life",
-      "title": "Particle Life",
-      "subtitle": "Spatial-Hash Force Clusters",
-      "description": "Multi-species asymmetric attraction/repulsion matrix forming living cells, gliders, and chains across 3x3, Cube Net, and Open worlds.",
-      "path": "./particle_life.html",
-      "category": "particle",
-      "accent": "amber",
-      "badges": ["10 Species", "Cube Net", "Open Plane", "Spatial Hash"]
-    },
-    {
-      "id": "boids-2d",
-      "title": "2D Boids Flocking",
-      "subtitle": "Swarm Steering & Obstacles",
-      "description": "Spatial-hash Separation, Alignment, and Cohesion flocking with paintable obstacles, predator/attractor probes, and Cube Net flight.",
-      "path": "./boids.html",
-      "category": "particle",
-      "accent": "sky",
-      "badges": ["Up to 2,000 Boids", "Obstacles", "Predator", "Cube Net"]
-    },
-    {
-      "id": "percolation-fire",
-      "title": "Percolation & Forest Fire",
-      "subtitle": "Critical Phase Transitions",
-      "description": "Static Site Percolation with live Union-Find spanning clusters near pc = 0.5927 plus Drossel-Schwabl dynamic Forest Fire.",
-      "path": "./percolation_fire.html",
-      "category": "discrete",
-      "accent": "rose",
-      "badges": ["Union-Find", "pc = 0.5927", "Forest Fire", "Cube Net"]
-    },
-    {
-      "id": "schelling-segregation",
-      "title": "Schelling Segregation",
-      "subtitle": "Emergent Neighborhood Sorting",
-      "description": "Colored communities and scattered gaps where agents with fewer than n/8 matching neighbors relocate until the board settles into segregated clusters.",
-      "path": "./schelling.html",
-      "category": "discrete",
-      "accent": "amber",
-      "badges": ["n/8 Tolerance", "2–4 Groups", "Settling Curve", "Paint Brush"]
-    },
-    {
-      "id": "polya-urn",
-      "title": "Pólya's Urn",
-      "subtitle": "Rich-Get-Richer Coin Flips",
-      "description": "Self-reinforcing Green/White urn where winning flips grow the pile—watch individual ratios lock in as step weight decays while many trials reveal Uniform & Beta distributions.",
-      "path": "./polya_urn.html",
-      "category": "stochastic",
-      "accent": "emerald",
-      "badges": ["Uniform(0,1)", "Beta PDF", "Step-Weight Δ", "+1,000 Burst"]
-    },
-    {
-      "id": "truchet-tiles",
-      "title": "Smith–Truchet Tiles",
-      "subtitle": "Loops & 2-Color Zones",
-      "description": "Randomized quarter-circle arc tilings with exact internal closed loop vs. external strand tracing and non-mixing 2-color alternating zone fills.",
-      "path": "./truchet_tiles.html",
-      "category": "discrete",
-      "accent": "violet",
-      "badges": ["2-Color Zones", "Loop Tracer", "Click to Flip", "Longest Loop"]
-    },
-    {
-      "id": "branching-coins",
-      "title": "Branching Coins",
-      "subtitle": "Galton–Watson Parallel Growth",
-      "description": "Every coin flips independently each round and duplicates on Heads—watch early luck lock in exponentially across 2–5 colors and a 3-color Ternary Triangle.",
-      "path": "./branching_coins.html",
-      "category": "stochastic",
-      "accent": "sky",
-      "badges": ["2–5 Colors", "Ternary Triangle", "Yule Limit", "Var(M)"]
-    },
-    {
-      "id": "bml-traffic",
-      "title": "BML Traffic Jam",
-      "subtitle": "Local-Step Gridlock Phase Transition",
-      "description": "Red cars step East and Blue cars step North when the tile ahead is clear—watch a single bottleneck snap free-flowing traffic into city-wide diagonal gridlock.",
-      "path": "./bml_traffic.html",
-      "category": "discrete",
-      "accent": "rose",
-      "badges": ["East / North", "Flow Rate %", "Cube Net", "Paintable"]
-    },
-    {
-      "id": "termite-clustering",
-      "title": "Termite Chip Piles",
-      "subtitle": "Decentralized Foraging & Sorting",
-      "description": "Blind termites pick up lone woodchips and drop them when they bump into another chip—organizing scattered clutter into neat islands with zero central plan.",
-      "path": "./termite_clustering.html",
-      "category": "discrete",
-      "accent": "amber",
-      "badges": ["Pick / Drop", "Cube Net", "3x3 Wrap", "Up to 600"]
-    },
-    {
-      "id": "excitable-media",
-      "title": "Excitable Media",
-      "subtitle": "Greenberg–Hastings Spiral Waves",
-      "description": "Resting cells fire when touching an excited neighbor and cool down through a refractory tail—forming self-sustaining spiral waves and rotating cores.",
-      "path": "./excitable_media.html",
-      "category": "discrete",
-      "accent": "cyan",
-      "badges": ["4-Way / 8-Way", "Spiral Cores", "Cube Net", "Walls"]
-    },
-    {
-      "id": "wator-ocean",
-      "title": "Wa-Tor Ocean",
-      "subtitle": "Sharks & Fish Local Predation",
-      "description": "Fish swim and breed in empty water while sharks hunt adjacent fish, breed, or starve—creating chasing boom-and-bust waves across the ocean.",
-      "path": "./wator.html",
-      "category": "discrete",
-      "accent": "emerald",
-      "badges": ["Predator-Prey", "Energy & Breed", "Cube Net", "Brush"]
-    },
-    {
-      "id": "rps-grid",
-      "title": "RPS / Cyclic Grid",
-      "subtitle": "Random Walk Predation",
-      "description": "Rock, Paper, Scissors (or up to 8 cyclic species) random-walk through empty space and convert prey on contact across Terrarium, 3x3 Infinite, and Cube Net.",
-      "path": "./rps_grid.html",
-      "category": "discrete",
-      "accent": "violet",
-      "badges": ["3–8 Species", "4-Way / 8-Way", "3x3 Infinite", "Cube Net"]
-    },
-    {
-      "id": "dragon-curve",
-      "title": "Dragon Curve Fractals",
-      "subtitle": "Paper-Folding L-System Walkers",
-      "description": "Heighway, Twin, and Terdragon fractal walkers tracing self-similar folding curves across Terrarium, 3x3 Infinite, and Cube Net.",
-      "path": "./dragon_curve.html",
-      "category": "discrete",
-      "accent": "cyan",
-      "badges": ["Heighway", "Twin Dragon", "Terdragon", "Cube Net"]
-    },
-    {
-      "id": "plasmodium-colony",
-      "title": "Plasmodium Colony",
-      "subtitle": "Continuous Vascular Slime Mold",
-      "description": "Continuous vascular graph colony that feathers toward oat scents, reallocates biomass to envelop & digest food, thickens winning paths, fuses with neighbors, and rests in dormancy when starved.",
-      "path": "./plasmodium.html",
-      "category": "continuous",
-      "accent": "amber",
-      "badges": ["Continuous Graph", "Oat Envelop", "Fusion", "Dormancy"]
-    },
-    {
-      "id": "chord-envelopes",
-      "title": "Chord Envelopes",
-      "subtitle": "Emergent Curves from Straight Lines",
-      "description": "Cardioids, ellipses, hyperbolas, astroids, parabolic stitching, Maurer roses, and square pursuit spirals emerging purely from straight chords.",
-      "path": "./chord_envelopes.html",
-      "category": "continuous",
-      "accent": "violet",
-      "badges": ["Times Table", "Ellipse Fold", "Astroid", "Square Spiral"]
-    },
-    {
-      "id": "arctic-circle",
-      "title": "Arctic Circle Theorem",
-      "subtitle": "Aztec Diamond Domino Shuffling",
-      "description": "Random domino tilings of growing Aztec diamonds where four frozen brick-wall corners crystallize outside an emergent liquid circle or ellipse.",
-      "path": "./arctic_circle.html",
-      "category": "stochastic",
-      "accent": "sky",
-      "badges": ["Domino Shuffling", "Frozen Zones", "Arctic Ellipse", "Deterministic Seed"]
-    }
-  ]
+    "hubTitle":  "Emergent Toys Hub",
+    "version":  "1.0.0",
+    "toys":  [
+                 {
+                     "id":  "pixel-automata",
+                     "title":  "Pixel Automata Lab",
+                     "subtitle":  "Discrete Grid \u0026 Turtle Rules",
+                     "description":  "Langton\u0027s Ant, Multi-Color Turmite, True 2-State Turmite (incl. Golden Ratio preset), and Conway\u0027s Game of Life across Terrarium, Open World, 3x3 Infinite, and Cube Net.",
+                     "path":  "./labs/pixel_automata.html",
+                     "category":  "discrete",
+                     "accent":  "cyan",
+                     "badges":  [
+                                    "State Turmite",
+                                    "Golden Ratio",
+                                    "Open World",
+                                    "Cube Net"
+                                ]
+                 },
+                 {
+                     "id":  "dual-radius-ca",
+                     "title":  "Dual-Radius Automaton",
+                     "subtitle":  "Inner Help \u0026 Outer Crowd",
+                     "description":  "Larger-than-Life cellular automaton balancing an inner support radius for growth against an outer crowd radius for overpopulation using O(W·H) integral images.",
+                     "path":  "./labs/dual_radius_ca.html",
+                     "category":  "discrete",
+                     "accent":  "violet",
+                     "badges":  [
+                                    "O(W·H) SAT",
+                                    "Inner/Outer",
+                                    "Cube Net",
+                                    "Paint Brush"
+                                ]
+                 },
+                 {
+                     "id":  "excitable-media",
+                     "title":  "Excitable Media",
+                     "subtitle":  "Greenberg–Hastings Spiral Waves",
+                     "description":  "Resting cells fire when touching an excited neighbor and cool down through a refractory tail—forming self-sustaining spiral waves and rotating cores.",
+                     "path":  "./labs/excitable_media.html",
+                     "category":  "discrete",
+                     "accent":  "cyan",
+                     "badges":  [
+                                    "4-Way / 8-Way",
+                                    "Spiral Cores",
+                                    "Cube Net",
+                                    "Walls"
+                                ]
+                 },
+                 {
+                     "id":  "percolation-fire",
+                     "title":  "Percolation \u0026 Forest Fire",
+                     "subtitle":  "Critical Phase Transitions",
+                     "description":  "Static Site Percolation with live Union-Find spanning clusters near pc = 0.5927 plus Drossel-Schwabl dynamic Forest Fire.",
+                     "path":  "./labs/percolation_fire.html",
+                     "category":  "discrete",
+                     "accent":  "rose",
+                     "badges":  [
+                                    "Union-Find",
+                                    "pc = 0.5927",
+                                    "Forest Fire",
+                                    "Cube Net"
+                                ]
+                 },
+                 {
+                     "id":  "bml-traffic",
+                     "title":  "BML Traffic Jam",
+                     "subtitle":  "Local-Step Gridlock Phase Transition",
+                     "description":  "Red cars step East and Blue cars step North when the tile ahead is clear—watch a single bottleneck snap free-flowing traffic into city-wide diagonal gridlock.",
+                     "path":  "./labs/bml_traffic.html",
+                     "category":  "discrete",
+                     "accent":  "rose",
+                     "badges":  [
+                                    "East / North",
+                                    "Flow Rate %",
+                                    "Cube Net",
+                                    "Paintable"
+                                ]
+                 },
+                 {
+                     "id":  "schelling-segregation",
+                     "title":  "Schelling Segregation",
+                     "subtitle":  "Emergent Neighborhood Sorting",
+                     "description":  "Colored communities and scattered gaps where agents with fewer than n/8 matching neighbors relocate until the board settles into segregated clusters.",
+                     "path":  "./labs/schelling.html",
+                     "category":  "discrete",
+                     "accent":  "amber",
+                     "badges":  [
+                                    "n/8 Tolerance",
+                                    "2–4 Groups",
+                                    "Settling Curve",
+                                    "Paint Brush"
+                                ]
+                 },
+                 {
+                     "id":  "termite-clustering",
+                     "title":  "Termite Chip Piles",
+                     "subtitle":  "Decentralized Foraging \u0026 Sorting",
+                     "description":  "Blind termites pick up lone woodchips and drop them when they bump into another chip—organizing scattered clutter into neat islands with zero central plan.",
+                     "path":  "./labs/termite_clustering.html",
+                     "category":  "discrete",
+                     "accent":  "amber",
+                     "badges":  [
+                                    "Pick / Drop",
+                                    "Cube Net",
+                                    "3x3 Wrap",
+                                    "Up to 600"
+                                ]
+                 },
+                 {
+                     "id":  "wator-ocean",
+                     "title":  "Wa-Tor Ocean",
+                     "subtitle":  "Sharks \u0026 Fish Local Predation",
+                     "description":  "Fish swim and breed in empty water while sharks hunt adjacent fish, breed, or starve—creating chasing boom-and-bust waves across the ocean.",
+                     "path":  "./labs/wator.html",
+                     "category":  "discrete",
+                     "accent":  "emerald",
+                     "badges":  [
+                                    "Predator-Prey",
+                                    "Energy \u0026 Breed",
+                                    "Cube Net",
+                                    "Brush"
+                                ]
+                 },
+                 {
+                     "id":  "rps-grid",
+                     "title":  "RPS / Cyclic Grid",
+                     "subtitle":  "Random Walk Predation",
+                     "description":  "Rock, Paper, Scissors (or up to 8 cyclic species) random-walk through empty space and convert prey on contact across Terrarium, 3x3 Infinite, and Cube Net.",
+                     "path":  "./labs/rps_grid.html",
+                     "category":  "discrete",
+                     "accent":  "violet",
+                     "badges":  [
+                                    "3–8 Species",
+                                    "4-Way / 8-Way",
+                                    "3x3 Infinite",
+                                    "Cube Net"
+                                ]
+                 },
+                 {
+                     "id":  "truchet-tiles",
+                     "title":  "Smith–Truchet Tiles",
+                     "subtitle":  "Loops \u0026 2-Color Zones",
+                     "description":  "Randomized quarter-circle arc tilings with exact internal closed loop vs. external strand tracing and non-mixing 2-color alternating zone fills.",
+                     "path":  "./labs/truchet_tiles.html",
+                     "category":  "discrete",
+                     "accent":  "violet",
+                     "badges":  [
+                                    "2-Color Zones",
+                                    "Loop Tracer",
+                                    "Click to Flip",
+                                    "Longest Loop"
+                                ]
+                 },
+                 {
+                     "id":  "truchet-walks",
+                     "title":  "Truchet Walks",
+                     "subtitle":  "Self-Modifying Arc Walkers",
+                     "description":  "Walkers trace Smith–Truchet quarter-circle arcs and dynamically rotate tiles on entry or exit, weaving evolving loops across Cube Net and torus grids.",
+                     "path":  "./labs/truchet_walks.html",
+                     "category":  "discrete",
+                     "accent":  "violet",
+                     "badges":  [
+                                    "Tile Flip Rules",
+                                    "Multi-Walker",
+                                    "Heat Trail",
+                                    "Cube Net"
+                                ]
+                 },
+                 {
+                     "id":  "dragon-curve",
+                     "title":  "Dragon Curve Fractals",
+                     "subtitle":  "Paper-Folding L-System Walkers",
+                     "description":  "Heighway, Twin, and Terdragon fractal walkers tracing self-similar folding curves across Terrarium, 3x3 Infinite, and Cube Net.",
+                     "path":  "./labs/dragon_curve.html",
+                     "category":  "discrete",
+                     "accent":  "cyan",
+                     "badges":  [
+                                    "Heighway",
+                                    "Twin Dragon",
+                                    "Terdragon",
+                                    "Cube Net"
+                                ]
+                 },
+                 {
+                     "id":  "slime-mold",
+                     "title":  "Physarum Slime Mold",
+                     "subtitle":  "Continuous Agent \u0026 Field Lab",
+                     "description":  "Chemoattractant-sensing Physarum agents with disintegrating oats, exploratory branching, and seamless Cube Net manifolds.",
+                     "path":  "./labs/slime_mold.html",
+                     "category":  "continuous",
+                     "accent":  "emerald",
+                     "badges":  [
+                                    "Disintegrating Oats",
+                                    "Cube Net",
+                                    "5-Tile Cross",
+                                    "GPU Safe"
+                                ]
+                 },
+                 {
+                     "id":  "plasmodium-colony",
+                     "title":  "Plasmodium Colony",
+                     "subtitle":  "Continuous Vascular Slime Mold",
+                     "description":  "Continuous vascular graph colony that feathers toward oat scents, reallocates biomass to envelop \u0026 digest food, thickens winning paths, fuses with neighbors, and rests in dormancy when starved.",
+                     "path":  "./labs/plasmodium.html",
+                     "category":  "continuous",
+                     "accent":  "amber",
+                     "badges":  [
+                                    "Continuous Graph",
+                                    "Oat Envelop",
+                                    "Fusion",
+                                    "Dormancy"
+                                ]
+                 },
+                 {
+                     "id":  "reaction-diffusion",
+                     "title":  "Gray-Scott Reaction-Diffusion",
+                     "subtitle":  "Two-Chemical Morphogenesis",
+                     "description":  "Diffusing U and V morphogens reacting across Canvas2D ping-pong fields to grow coral, mitosis spots, solitons, and Turing mazes.",
+                     "path":  "./labs/reaction_diffusion.html",
+                     "category":  "continuous",
+                     "accent":  "cyan",
+                     "badges":  [
+                                    "Canvas2D PDE",
+                                    "Coral \u0026 Mitosis",
+                                    "Cube Net",
+                                    "Paint Morphogen"
+                                ]
+                 },
+                 {
+                     "id":  "particle-life",
+                     "title":  "Particle Life",
+                     "subtitle":  "Spatial-Hash Force Clusters",
+                     "description":  "Multi-species asymmetric attraction/repulsion matrix forming living cells, gliders, and chains across 3x3, Cube Net, and Open worlds.",
+                     "path":  "./labs/particle_life.html",
+                     "category":  "particle",
+                     "accent":  "amber",
+                     "badges":  [
+                                    "10 Species",
+                                    "Cube Net",
+                                    "Open Plane",
+                                    "Spatial Hash"
+                                ]
+                 },
+                 {
+                     "id":  "boids-2d",
+                     "title":  "2D Boids Flocking",
+                     "subtitle":  "Swarm Steering \u0026 Obstacles",
+                     "description":  "Spatial-hash Separation, Alignment, and Cohesion flocking with paintable obstacles, predator/attractor probes, and Cube Net flight.",
+                     "path":  "./labs/boids.html",
+                     "category":  "particle",
+                     "accent":  "sky",
+                     "badges":  [
+                                    "Up to 2,000 Boids",
+                                    "Obstacles",
+                                    "Predator",
+                                    "Cube Net"
+                                ]
+                 },
+                 {
+                     "id":  "dla",
+                     "title":  "Diffusion-Limited Aggregation",
+                     "subtitle":  "Brownian Dendrite Growth",
+                     "description":  "Random-walk particles spawn around an expanding perimeter and freeze on contact with the cluster, forming branching fractal dendrites.",
+                     "path":  "./labs/dla.html",
+                     "category":  "particle",
+                     "accent":  "sky",
+                     "badges":  [
+                                    "Random Walk",
+                                    "Stickiness",
+                                    "Seed Paint",
+                                    "Spawn Ring"
+                                ]
+                 },
+                 {
+                     "id":  "chord-envelopes",
+                     "title":  "Chord Envelopes",
+                     "subtitle":  "Emergent Curves from Straight Lines",
+                     "description":  "Cardioids, ellipses, hyperbolas, astroids, parabolic stitching, Maurer roses, and square pursuit spirals emerging purely from straight chords.",
+                     "path":  "./labs/chord_envelopes.html",
+                     "category":  "continuous",
+                     "accent":  "violet",
+                     "badges":  [
+                                    "Times Table",
+                                    "Ellipse Fold",
+                                    "Astroid",
+                                    "Square Spiral"
+                                ]
+                 },
+                 {
+                     "id":  "phyllotaxis",
+                     "title":  "Phyllotaxis Spiral",
+                     "subtitle":  "Golden Angle 137.508° Botany",
+                     "description":  "Sunflower floret spirals incrementing angle by 137.508°—tune divergence angles to watch Fibonacci parastichy arms lock and dissolve.",
+                     "path":  "./labs/phyllotaxis.html",
+                     "category":  "continuous",
+                     "accent":  "amber",
+                     "badges":  [
+                                    "Golden Angle",
+                                    "Parastichy",
+                                    "Up to 25k",
+                                    "Interactive"
+                                ]
+                 },
+                 {
+                     "id":  "polya-urn",
+                     "title":  "Pólya\u0027s Urn",
+                     "subtitle":  "Rich-Get-Richer Coin Flips",
+                     "description":  "Self-reinforcing Green/White urn where winning flips grow the pile—watch individual ratios lock in as step weight decays while many trials reveal Uniform \u0026 Beta distributions.",
+                     "path":  "./labs/polya_urn.html",
+                     "category":  "stochastic",
+                     "accent":  "emerald",
+                     "badges":  [
+                                    "Uniform(0,1)",
+                                    "Beta PDF",
+                                    "Step-Weight Δ",
+                                    "+1,000 Burst"
+                                ]
+                 },
+                 {
+                     "id":  "branching-coins",
+                     "title":  "Branching Coins",
+                     "subtitle":  "Galton–Watson Parallel Growth",
+                     "description":  "Every coin flips independently each round and duplicates on Heads—watch early luck lock in exponentially across 2–5 colors and a 3-color Ternary Triangle.",
+                     "path":  "./labs/branching_coins.html",
+                     "category":  "stochastic",
+                     "accent":  "sky",
+                     "badges":  [
+                                    "2–5 Colors",
+                                    "Ternary Triangle",
+                                    "Yule Limit",
+                                    "Var(M)"
+                                ]
+                 },
+                 {
+                     "id":  "arctic-circle",
+                     "title":  "Arctic Circle Theorem",
+                     "subtitle":  "Aztec Diamond Domino Shuffling",
+                     "description":  "Random domino tilings of growing Aztec diamonds where four frozen brick-wall corners crystallize outside an emergent liquid circle or ellipse.",
+                     "path":  "./labs/arctic_circle.html",
+                     "category":  "stochastic",
+                     "accent":  "sky",
+                     "badges":  [
+                                    "Domino Shuffling",
+                                    "Frozen Zones",
+                                    "Arctic Ellipse",
+                                    "Deterministic Seed"
+                                ]
+                 },
+                 {
+                     "id":  "barnsley-fern",
+                     "title":  "Barnsley Fern IFS",
+                     "subtitle":  "Affine Chaos-Game Fractals",
+                     "description":  "Four weighted 2D affine transforms iterated via the chaos game into a log-density accumulator—morphing ferns, maples, and fractal trees.",
+                     "path":  "./labs/barnsley_fern.html",
+                     "category":  "stochastic",
+                     "accent":  "emerald",
+                     "badges":  [
+                                    "4-Map IFS",
+                                    "Log-Density",
+                                    "Fern \u0026 Maple",
+                                    "40k pts/frame"
+                                ]
+                 }
+             ]
 }

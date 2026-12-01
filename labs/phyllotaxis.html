@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phyllotaxis Spiral // Emergent Toys</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../shared/theme.css" />
+  <script src="../shared/runtime.js"></script>
+</head>
+<body class="flex flex-col md:flex-row h-screen w-screen bg-[#07080b] text-slate-200 overflow-hidden">
+
+  <!-- Sidebar -->
+  <aside class="w-full md:w-[320px] md:min-w-[320px] md:max-w-[320px] h-[44vh] md:h-full bg-[#0d1017] border-b md:border-b-0 md:border-r border-[#1f2735] flex flex-col z-20 shrink-0">
+    <div class="px-3.5 py-2.5 border-b border-[#1f2735] flex items-center justify-between bg-[#0a0d13]">
+      <div class="flex items-center gap-2">
+        <a href="../index.html" class="px-2 py-1 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#263042] text-[10px] font-mono-code text-slate-300 transition">&larr; Hub</a>
+        <span class="text-xs font-bold tracking-wider uppercase text-slate-100">Phyllotaxis</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="btn-theme" class="theme-btn">Theme: Chalk</button>
+        <span id="status-badge" class="px-2 py-0.5 text-[10px] font-mono-code uppercase tracking-wider rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Growing</span>
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-3.5 space-y-3.5">
+      <!-- Playback -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Growth</span>
+          <span id="seed-counter" class="text-[11px] font-mono-code text-amber-300">0 / 2,000</span>
+        </div>
+        <div class="flex gap-1.5">
+          <button id="btn-play" class="flex-1 py-1.5 px-2.5 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-xs font-medium transition">Pause</button>
+          <button id="btn-step" class="py-1.5 px-2.5 rounded bg-[#1a202c] hover:bg-[#242c3d] border border-[#2d3748] text-slate-200 text-xs font-medium transition">Step</button>
+          <button id="btn-fill" class="py-1.5 px-2.5 rounded bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 text-xs font-medium transition">Fill</button>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="btn-reset" class="py-1.5 px-2 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-slate-200 text-xs transition">Regrow</button>
+          <button id="btn-cam-reset" class="py-1.5 px-2 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-slate-200 text-xs transition">Reset View</button>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-speed" class="text-slate-400">Seeds / Frame</label>
+            <span id="val-speed" class="font-mono-code text-slate-200">12</span>
+          </div>
+          <input id="slider-speed" type="range" min="1" max="200" step="1" value="12" class="w-full" />
+        </div>
+      </section>
+
+      <!-- Divergence Angle -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Divergence Angle (&theta;)</span>
+          <span id="val-angle" class="text-[11px] font-mono-code text-cyan-300">137.508&deg;</span>
+        </div>
+        <input id="slider-angle" type="range" min="130" max="145" step="0.001" value="137.508" class="w-full" />
+        <div class="flex items-center gap-1.5">
+          <button data-nudge="-0.01" class="nudge-btn flex-1 py-1 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-[10px] font-mono-code text-slate-300">-0.01&deg;</button>
+          <input id="input-angle" type="number" step="0.001" min="0" max="360" value="137.508" class="w-24 bg-[#0b0e14] border border-[#263042] rounded px-2 py-1 text-[11px] font-mono-code text-center text-cyan-300 focus:outline-none focus:border-cyan-400" />
+          <button data-nudge="0.01" class="nudge-btn flex-1 py-1 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-[10px] font-mono-code text-slate-300">+0.01&deg;</button>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5 pt-1">
+          <button data-angle="137.507764" class="angle-preset py-1.5 px-2 rounded bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-[10px] font-mono-code text-amber-200 transition">Golden 137.508&deg;</button>
+          <button data-angle="137.3" class="angle-preset py-1.5 px-2 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-[10px] font-mono-code text-slate-300 transition">137.300&deg;</button>
+          <button data-angle="137.6" class="angle-preset py-1.5 px-2 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-[10px] font-mono-code text-slate-300 transition">137.600&deg;</button>
+          <button data-angle="99.5015" class="angle-preset py-1.5 px-2 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-[10px] font-mono-code text-slate-300 transition">Lucas 99.502&deg;</button>
+          <button data-angle="135" class="angle-preset col-span-2 py-1 px-2 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#252f42] text-[10px] font-mono-code text-slate-300 transition">Rational Spokes 135.000&deg;</button>
+        </div>
+      </section>
+
+      <!-- Geometry & Visuals -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Geometry &amp; Spirals</span>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-count" class="text-slate-400">Max Florets (N)</label>
+            <span id="val-count" class="font-mono-code text-slate-200">2,000</span>
+          </div>
+          <input id="slider-count" type="range" min="100" max="25000" step="100" value="2000" class="w-full" />
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-spacing" class="text-slate-400">Spacing (c)</label>
+            <span id="val-spacing" class="font-mono-code text-slate-200">7.0</span>
+          </div>
+          <input id="slider-spacing" type="range" min="1.5" max="16" step="0.2" value="7.0" class="w-full" />
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-dot" class="text-slate-400">Floret Size</label>
+            <span id="val-dot" class="font-mono-code text-slate-200">3.4</span>
+          </div>
+          <input id="slider-dot" type="range" min="1.0" max="10" step="0.2" value="3.4" class="w-full" />
+        </div>
+        <div class="space-y-1">
+          <label for="select-color" class="block text-[11px] text-slate-400">Color Mapping</label>
+          <select id="select-color" class="w-full bg-[#0b0e14] border border-[#263042] rounded px-2 py-1.5 text-xs text-slate-200">
+            <option value="angle">Divergence Angle / Spectrum</option>
+            <option value="radius">Radial Warmth (Core &rarr; Rim)</option>
+            <option value="parastichy">Parastichy Arm Grouping</option>
+          </select>
+        </div>
+        <div class="space-y-1">
+          <label for="select-parastichy" class="block text-[11px] text-slate-400">Fibonacci Parastichy Highlight</label>
+          <select id="select-parastichy" class="w-full bg-[#0b0e14] border border-[#263042] rounded px-2 py-1.5 text-xs font-mono-code text-slate-200">
+            <option value="0">Off</option>
+            <option value="8">8-Arm Spiral (n mod 8 = 0)</option>
+            <option value="13">13-Arm Spiral (n mod 13 = 0)</option>
+            <option value="21" selected>21-Arm Spiral (n mod 21 = 0)</option>
+            <option value="34">34-Arm Spiral (n mod 34 = 0)</option>
+            <option value="55">55-Arm Spiral (n mod 55 = 0)</option>
+          </select>
+        </div>
+        <label class="flex items-center justify-between cursor-pointer pt-1">
+          <span class="text-[11px] text-slate-400">Scale Florets by Radius</span>
+          <input id="check-scale-dot" type="checkbox" checked class="w-4 h-4 rounded accent-amber-400 bg-[#0b0e14] border-[#263042]" />
+        </label>
+      </section>
+
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 text-[11px] text-slate-400 leading-relaxed">
+        <p>
+          Vogel's model places seed <code class="font-mono-code text-amber-300">n</code> at
+          <code class="font-mono-code text-cyan-300">r = c&radic;n</code>,
+          <code class="font-mono-code text-cyan-300">&theta; = n&middot;137.508&deg;</code>. Because &phi;&sup2; is maximally irrational, Fibonacci parastichy spirals pack seeds uniformly without radial gaps.
+        </p>
+      </section>
+    </div>
+  </aside>
+
+  <!-- Main Viewport -->
+  <main id="viewport-container" class="flex-1 h-[56vh] md:h-full relative bg-[#07080b] overflow-hidden">
+    <canvas id="sim-canvas" class="block w-full h-full smooth-canvas"></canvas>
+    <div class="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-[#0d1017]/85 border border-[#1f2735] text-[11px] text-slate-400 pointer-events-none whitespace-nowrap">
+      Scroll to zoom &bull; Right-drag or Alt-drag to pan
+    </div>
+  </main>
+
+  <script>
+    const { Theme, createCamera, createSafetyController } = window.ToysRuntime;
+
+    const state = {
+      angleDeg: 137.507764,
+      maxSeeds: 2000,
+      visibleSeeds: 0,
+      spacing: 7.0,
+      dotSize: 3.4,
+      speed: 12,
+      colorMode: 'angle',
+      parastichy: 21,
+      scaleByRadius: true,
+      running: true
+    };
+
+    const viewport = document.getElementById('viewport-container');
+    const canvas = document.getElementById('sim-canvas');
+    const ctx = canvas.getContext('2d');
+    const camera = createCamera(canvas, () => render());
+
+    const btnTheme = document.getElementById('btn-theme');
+    const statusBadge = document.getElementById('status-badge');
+    const seedCounter = document.getElementById('seed-counter');
+    const btnPlay = document.getElementById('btn-play');
+    const btnStep = document.getElementById('btn-step');
+    const btnFill = document.getElementById('btn-fill');
+    const btnReset = document.getElementById('btn-reset');
+    const btnCamReset = document.getElementById('btn-cam-reset');
+    const sliderSpeed = document.getElementById('slider-speed');
+    const valSpeed = document.getElementById('val-speed');
+    const sliderAngle = document.getElementById('slider-angle');
+    const inputAngle = document.getElementById('input-angle');
+    const valAngle = document.getElementById('val-angle');
+    const sliderCount = document.getElementById('slider-count');
+    const valCount = document.getElementById('val-count');
+    const sliderSpacing = document.getElementById('slider-spacing');
+    const valSpacing = document.getElementById('val-spacing');
+    const sliderDot = document.getElementById('slider-dot');
+    const valDot = document.getElementById('val-dot');
+    const selectColor = document.getElementById('select-color');
+    const selectParastichy = document.getElementById('select-parastichy');
+    const checkScaleDot = document.getElementById('check-scale-dot');
+
+    Theme.initButton(btnTheme);
+    btnTheme.addEventListener('click', () => render());
+
+    function syncPlayUI() {
+      btnPlay.textContent = state.running ? 'Pause' : 'Play';
+      if (state.visibleSeeds >= state.maxSeeds) {
+        statusBadge.textContent = 'Complete';
+        statusBadge.className = 'px-2 py-0.5 text-[10px] font-mono-code uppercase tracking-wider rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30';
+      } else if (state.running) {
+        statusBadge.textContent = 'Growing';
+        statusBadge.className = 'px-2 py-0.5 text-[10px] font-mono-code uppercase tracking-wider rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+      } else {
+        statusBadge.textContent = 'Paused';
+        statusBadge.className = 'px-2 py-0.5 text-[10px] font-mono-code uppercase tracking-wider rounded bg-amber-500/15 text-amber-300 border border-amber-500/30';
+      }
+      seedCounter.textContent = `${state.visibleSeeds.toLocaleString()} / ${state.maxSeeds.toLocaleString()}`;
+    }
+
+    const safety = createSafetyController({
+      maxStepMs: 10.5,
+      getRunning: () => state.running,
+      setRunning: (v) => {
+        state.running = v;
+        syncPlayUI();
+      }
+    });
+
+    function resizeCanvas() {
+      const rect = viewport.getBoundingClientRect();
+      canvas.width = Math.max(200, Math.floor(rect.width));
+      canvas.height = Math.max(200, Math.floor(rect.height));
+      render();
+    }
+    new ResizeObserver(resizeCanvas).observe(viewport);
+
+    function setAngle(deg) {
+      const clamped = ((deg % 360) + 360) % 360;
+      state.angleDeg = clamped;
+      valAngle.textContent = `${clamped.toFixed(3)}°`;
+      inputAngle.value = clamped.toFixed(3);
+      if (clamped >= 130 && clamped <= 145) {
+        sliderAngle.value = clamped;
+      }
+      render();
+    }
+
+    function render() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const colors = Theme.colors();
+      ctx.save();
+      ctx.fillStyle = colors.bgMain;
+      ctx.fillRect(0, 0, w, h);
+
+      camera.applyTransform(ctx);
+
+      const radStep = (state.angleDeg * Math.PI) / 180;
+      const count = Math.min(state.visibleSeeds, state.maxSeeds);
+      const maxR = state.spacing * Math.sqrt(Math.max(1, state.maxSeeds));
+      const pMod = state.parastichy;
+
+      // Subtle guide ring
+      ctx.beginPath();
+      ctx.arc(0, 0, maxR + 8, 0, Math.PI * 2);
+      ctx.strokeStyle = colors.border;
+      ctx.lineWidth = 1 / camera.zoom;
+      ctx.stroke();
+
+      // Highlight parastichy connecting spiral if enabled and reasonable seed count
+      if (pMod > 0 && count > pMod) {
+        ctx.beginPath();
+        for (let n = 0; n < count; n += pMod) {
+          const r = state.spacing * Math.sqrt(n);
+          const a = n * radStep;
+          const x = r * Math.cos(a);
+          const y = r * Math.sin(a);
+          if (n === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = colors.hot;
+        ctx.globalAlpha = 0.35;
+        ctx.lineWidth = 1.4 / camera.zoom;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+
+      for (let n = 0; n < count; n++) {
+        const r = state.spacing * Math.sqrt(n);
+        const a = n * radStep;
+        const x = r * Math.cos(a);
+        const y = r * Math.sin(a);
+
+        const isHighlight = pMod > 0 && (n % pMod === 0);
+        const t = count > 1 ? n / (state.maxSeeds - 1) : 0;
+        const radiusScale = state.scaleByRadius ? (0.45 + 0.85 * Math.sqrt(t)) : 1.0;
+        const dotR = state.dotSize * radiusScale * (isHighlight ? 1.35 : 1.0);
+
+        if (isHighlight) {
+          ctx.fillStyle = colors.hot;
+        } else if (state.colorMode === 'angle') {
+          const hue = ((a * 180) / Math.PI) % 360;
+          ctx.fillStyle = `hsl(${hue}, 82%, 62%)`;
+        } else if (state.colorMode === 'radius') {
+          const hue = 42 + t * 145;
+          ctx.fillStyle = `hsl(${hue}, 85%, ${66 - t * 14}%)`;
+        } else {
+          const group = pMod > 0 ? (n % pMod) : (n % 21);
+          const hue = (group * (360 / (pMod || 21))) % 360;
+          ctx.fillStyle = `hsl(${hue}, 80%, 60%)`;
+        }
+
+        ctx.beginPath();
+        ctx.arc(x, y, dotR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+      syncPlayUI();
+    }
+
+    function frame() {
+      const t0 = performance.now();
+      if (state.running && state.visibleSeeds < state.maxSeeds) {
+        const step = safety.allowedSteps(state.speed);
+        state.visibleSeeds = Math.min(state.maxSeeds, state.visibleSeeds + step);
+        render();
+        if (state.visibleSeeds >= state.maxSeeds) {
+          state.running = false;
+          syncPlayUI();
+        }
+      }
+      safety.recordFrameCost(performance.now() - t0);
+      requestAnimationFrame(frame);
+    }
+
+    btnPlay.addEventListener('click', () => {
+      if (state.visibleSeeds >= state.maxSeeds) {
+        state.visibleSeeds = 0;
+        state.running = true;
+      } else {
+        state.running = !state.running;
+      }
+      syncPlayUI();
+    });
+    btnStep.addEventListener('click', () => {
+      state.running = false;
+      state.visibleSeeds = Math.min(state.maxSeeds, state.visibleSeeds + Math.max(1, state.speed));
+      render();
+    });
+    btnFill.addEventListener('click', () => {
+      state.running = false;
+      state.visibleSeeds = state.maxSeeds;
+      render();
+    });
+    btnReset.addEventListener('click', () => {
+      state.visibleSeeds = 0;
+      state.running = true;
+      render();
+    });
+    btnCamReset.addEventListener('click', () => camera.reset(0, 0, 1.0));
+
+    sliderSpeed.addEventListener('input', () => {
+      state.speed = Number(sliderSpeed.value);
+      valSpeed.textContent = state.speed;
+    });
+    sliderAngle.addEventListener('input', () => setAngle(Number(sliderAngle.value)));
+    inputAngle.addEventListener('change', () => {
+      const v = Number(inputAngle.value);
+      if (Number.isFinite(v)) setAngle(v);
+    });
+    document.querySelectorAll('.nudge-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setAngle(state.angleDeg + Number(btn.dataset.nudge)));
+    });
+    document.querySelectorAll('.angle-preset').forEach((btn) => {
+      btn.addEventListener('click', () => setAngle(Number(btn.dataset.angle)));
+    });
+    sliderCount.addEventListener('input', () => {
+      state.maxSeeds = Number(sliderCount.value);
+      valCount.textContent = state.maxSeeds.toLocaleString();
+      if (state.visibleSeeds > state.maxSeeds) state.visibleSeeds = state.maxSeeds;
+      render();
+    });
+    sliderSpacing.addEventListener('input', () => {
+      state.spacing = Number(sliderSpacing.value);
+      valSpacing.textContent = state.spacing.toFixed(1);
+      render();
+    });
+    sliderDot.addEventListener('input', () => {
+      state.dotSize = Number(sliderDot.value);
+      valDot.textContent = state.dotSize.toFixed(1);
+      render();
+    });
+    selectColor.addEventListener('change', () => {
+      state.colorMode = selectColor.value;
+      render();
+    });
+    selectParastichy.addEventListener('change', () => {
+      state.parastichy = Number(selectParastichy.value);
+      render();
+    });
+    checkScaleDot.addEventListener('change', () => {
+      state.scaleByRadius = checkScaleDot.checked;
+      render();
+    });
+
+    resizeCanvas();
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 # Emergent Toys Hub
 
-> **Wardley Anchor**: `USER` | **Total Cards**: 11
+> **Wardley Anchor**: `USER` | **Total Cards**: 28
 
 ## Columns
 
@@ -12,13 +12,22 @@
 ### Frozen (0)
 - *(empty)*
 
-### Backlog (6)
-- **`FUT-01`** Gray-Scott Reaction-Diffusion (WebGL2 Turing Patterns) — `Medium` | complex / performance / genesis V3
-- **`FUT-02`** Falling Sand / Cellular Powder Elements Lab — `Low` | complex / performance / genesis V3
-- **`FUT-03`** Curl-Noise Vector Field & Fluid Tracer Lab — `Medium` | complex / performance / genesis V5
-- **`FUT-04`** Langton's Loops (Self-Replicating Cellular Automata) — `Medium` | complex / performance / genesis V3
-- **`FUT-05`** Biham-Middleton-Levine Traffic Jam Phase Transition — `Low` | complex / performance / genesis V3
-- **`FUT-06`** 2D Wave Equation & Ripple Tank Interference — `Medium` | complex / performance / genesis V3
+### Backlog (15)
+- **`FUT-02`** Falling Sand / Cellular Powder Elements Lab — `Very Low` | complex / performance / genesis V3
+- **`FUT-03`** Curl-Noise Vector Field & Fluid Tracer Lab — `Medium` | complex / delighter / genesis V5
+- **`FUT-04`** Langton's Loops (Self-Replicating Cellular Automata) — `Low` | complex / performance / genesis V3
+- **`FUT-06`** 2D Wave Equation & Ripple Tank Interference — `Medium` | complicated / delighter / genesis V3
+- **`FUT-07`** Lenia (Continuous Game of Life) — `High` | complex / delighter / genesis V5
+- **`FUT-08`** Pendulum Wave & Kuramoto Coupled Chimes — `Low` | complex / performance / genesis V5
+- **`FUT-09`** Euclidean Polyrhythm & Bouncing-Ball Sequencer — `Low` | complicated / performance / genesis V5
+- **`FUT-10`** Double Pendulum Chaos Array — `Low` | complicated / performance / genesis V5
+- **`FUT-11`** Chladni Plate Nodal Patterns — `Very Low` | complicated / must-be / genesis V4
+- **`FUT-12`** Abelian Sandpile (Self-Organized Criticality Mandalas) — `Very Low` | complex / must-be / genesis V4
+- **`FUT-13`** Ising Model (Spin Magnetization & Domain Coarsening) — `Low` | complex / performance / genesis V3
+- **`FUT-14`** Wave Function Collapse (Animated Tile Propagation) — `Medium` | complex / delighter / genesis V4
+- **`FUT-15`** Voronoi & Lloyd's Relaxation Foam — `Low` | complicated / performance / genesis V3
+- **`FUT-16`** Galton Board (Animated Physics Quincunx) — `Very Low` | complicated / must-be / genesis V3
+- **`FUT-17`** 2D vs 3D Random Walk & Coupon Collector — `Very Low` | complicated / must-be / genesis V2
 
 ### Todo (0)
 - *(empty)*
@@ -26,12 +35,20 @@
 ### In Progress (0) [WIP 0/1]
 - *(empty)*
 
-### Completed (5)
+### Completed (13)
 - **`TOY-01`** Hub Launcher + Shared Runtime (CubeNet & Frame Safety) — `High` | complex / performance / genesis V1
 - **`TOY-02`** Pixel Automata + Physarum Slime Mold Split & Cube Fix — `High` | complex / must-be / genesis V3
 - **`TOY-03`** Particle Life Obsidian Upgrade + Cube Net Spatial Hash — `High` | complex / performance / genesis V3
 - **`TOY-04`** 2D Boids Flocking + Obstacles + Cube Net — `Medium` | complex / performance / genesis V1
 - **`TOY-05`** Site Percolation (Union-Find) + Forest Fire Lab — `Medium` | complex / performance / genesis V3
+- **`FUT-05`** Biham-Middleton-Levine Traffic Jam Phase Transition — `High` | complex / delighter / genesis V3
+- **`FUT-18`** Phyllotaxis Spiral (Golden Angle 137.508°) — `High` | complex / performance / genesis V3
+- **`FUT-19`** True State Turmite Mode + Golden Ratio Turmite Preset (Pixel Automata) — `High` | complex / performance / genesis V3
+- **`FUT-20`** Diffusion-Limited Aggregation (DLA) — `High` | complex / performance / genesis V3
+- **`FUT-21`** Barnsley Fern (Affine IFS Fractal) — `High` | complex / performance / genesis V3
+- **`FUT-22`** Dual-Radius Cellular Automaton (Inner Help / Outer Crowd) — `High` | complex / performance / genesis V3
+- **`FUT-01`** Gray-Scott Reaction-Diffusion (Canvas2D Turing Patterns) — `High` | complex / delighter / genesis V3
+- **`FUT-23`** Truchet Walks (Dynamic Tile-Rotating Walker) — `High` | complex / performance / genesis V3
 
 ## Index Table
 
@@ -42,9 +59,26 @@
 | `TOY-03` | completed | High | complex | performance | genesis | V3 | `tasks/TOY-03.md` |
 | `TOY-04` | completed | Medium | complex | performance | genesis | V1 | `tasks/TOY-04.md` |
 | `TOY-05` | completed | Medium | complex | performance | genesis | V3 | `tasks/TOY-05.md` |
-| `FUT-01` | backlog | Medium | complex | performance | genesis | V3 | `tasks/FUT-01.md` |
-| `FUT-02` | backlog | Low | complex | performance | genesis | V3 | `tasks/FUT-02.md` |
-| `FUT-03` | backlog | Medium | complex | performance | genesis | V5 | `tasks/FUT-03.md` |
-| `FUT-04` | backlog | Medium | complex | performance | genesis | V3 | `tasks/FUT-04.md` |
-| `FUT-05` | backlog | Low | complex | performance | genesis | V3 | `tasks/FUT-05.md` |
-| `FUT-06` | backlog | Medium | complex | performance | genesis | V3 | `tasks/FUT-06.md` |
+| `FUT-02` | backlog | Very Low | complex | performance | genesis | V3 | `tasks/FUT-02.md` |
+| `FUT-03` | backlog | Medium | complex | delighter | genesis | V5 | `tasks/FUT-03.md` |
+| `FUT-04` | backlog | Low | complex | performance | genesis | V3 | `tasks/FUT-04.md` |
+| `FUT-06` | backlog | Medium | complicated | delighter | genesis | V3 | `tasks/FUT-06.md` |
+| `FUT-07` | backlog | High | complex | delighter | genesis | V5 | `tasks/FUT-07.md` |
+| `FUT-08` | backlog | Low | complex | performance | genesis | V5 | `tasks/FUT-08.md` |
+| `FUT-09` | backlog | Low | complicated | performance | genesis | V5 | `tasks/FUT-09.md` |
+| `FUT-10` | backlog | Low | complicated | performance | genesis | V5 | `tasks/FUT-10.md` |
+| `FUT-11` | backlog | Very Low | complicated | must-be | genesis | V4 | `tasks/FUT-11.md` |
+| `FUT-12` | backlog | Very Low | complex | must-be | genesis | V4 | `tasks/FUT-12.md` |
+| `FUT-13` | backlog | Low | complex | performance | genesis | V3 | `tasks/FUT-13.md` |
+| `FUT-14` | backlog | Medium | complex | delighter | genesis | V4 | `tasks/FUT-14.md` |
+| `FUT-15` | backlog | Low | complicated | performance | genesis | V3 | `tasks/FUT-15.md` |
+| `FUT-16` | backlog | Very Low | complicated | must-be | genesis | V3 | `tasks/FUT-16.md` |
+| `FUT-17` | backlog | Very Low | complicated | must-be | genesis | V2 | `tasks/FUT-17.md` |
+| `FUT-05` | completed | High | complex | delighter | genesis | V3 | `tasks/FUT-05.md` |
+| `FUT-18` | completed | High | complex | performance | genesis | V3 | `tasks/FUT-18.md` |
+| `FUT-19` | completed | High | complex | performance | genesis | V3 | `tasks/FUT-19.md` |
+| `FUT-20` | completed | High | complex | performance | genesis | V3 | `tasks/FUT-20.md` |
+| `FUT-21` | completed | High | complex | performance | genesis | V3 | `tasks/FUT-21.md` |
+| `FUT-22` | completed | High | complex | performance | genesis | V3 | `tasks/FUT-22.md` |
+| `FUT-01` | completed | High | complex | delighter | genesis | V3 | `tasks/FUT-01.md` |
+| `FUT-23` | completed | High | complex | performance | genesis | V3 | `tasks/FUT-23.md` |

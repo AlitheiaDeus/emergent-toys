@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Truchet Walks // Emergent Toys</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../shared/theme.css" />
+  <script src="../shared/runtime.js"></script>
+</head>
+<body class="flex flex-col md:flex-row h-screen w-screen bg-[#07080b] text-slate-200 overflow-hidden">
+
+  <aside class="w-full md:w-[320px] md:min-w-[320px] md:max-w-[320px] h-[44vh] md:h-full bg-[#0d1017] border-b md:border-b-0 md:border-r border-[#1f2735] flex flex-col z-20 shrink-0">
+    <div class="px-3.5 py-2.5 border-b border-[#1f2735] flex items-center justify-between bg-[#0a0d13]">
+      <div class="flex items-center gap-2">
+        <a href="../index.html" class="px-2 py-1 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#263042] text-[10px] font-mono-code text-slate-300 transition">&larr; Hub</a>
+        <span class="text-xs font-bold tracking-wider uppercase text-slate-100">Truchet Walks</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="btn-theme" class="theme-btn">Theme: Chalk</button>
+        <span id="status-badge" class="px-2 py-0.5 text-[10px] font-mono-code uppercase tracking-wider rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Running</span>
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-3.5 space-y-3.5">
+      <!-- Playback -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Walker Steps</span>
+          <span id="tick-counter" class="text-[11px] font-mono-code text-violet-300">0</span>
+        </div>
+        <div class="flex gap-1.5">
+          <button id="btn-play" class="flex-1 py-1.5 px-2.5 rounded bg-violet-500/20 hover:bg-violet-500/30 border border-violet-500/40 text-violet-200 text-xs font-medium transition">Pause</button>
+          <button id="btn-step" class="py-1.5 px-2.5 rounded bg-[#1a202c] hover:bg-[#242c3d] border border-[#2d3748] text-slate-200 text-xs font-medium transition">Step</button>
+          <button id="btn-reset" class="py-1.5 px-2.5 rounded bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 text-xs font-medium transition">Reset</button>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-speed" class="text-slate-400">Steps / Frame</label>
+            <span id="val-speed" class="font-mono-code text-slate-200">6</span>
+          </div>
+          <input id="slider-speed" type="range" min="1" max="80" step="1" value="6" class="w-full" />
+        </div>
+      </section>
+
+      <!-- Walker Rules -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Tile-Rotation Rules</span>
+        <div class="space-y-1">
+          <label for="select-rule" class="block text-[11px] text-slate-400">Rotation Rule</label>
+          <select id="select-rule" class="w-full bg-[#0b0e14] border border-[#263042] rounded px-2 py-1.5 text-xs text-slate-200">
+            <option value="exit" selected>Flip Tile on Exit (Self-Modifying)</option>
+            <option value="entry">Flip Tile on Entry (Immediate Reroute)</option>
+            <option value="every2">Flip Every 2nd Visit</option>
+            <option value="parity">Flip by Walker Parity</option>
+          </select>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-walkers" class="text-slate-400">Walker Count</label>
+            <span id="val-walkers" class="font-mono-code text-cyan-300">3</span>
+          </div>
+          <input id="slider-walkers" type="range" min="1" max="16" step="1" value="3" class="w-full" />
+        </div>
+
+        <div class="space-y-1">
+          <label for="select-init" class="block text-[11px] text-slate-400">Initial Tiling</label>
+          <select id="select-init" class="w-full bg-[#0b0e14] border border-[#263042] rounded px-2 py-1.5 text-xs text-slate-200">
+            <option value="uniform" selected>Uniform / Arcs</option>
+            <option value="checker">Alternating Circles</option>
+            <option value="random">Random 50 / 50</option>
+          </select>
+        </div>
+
+        <div class="space-y-1">
+          <label for="select-grid" class="block text-[11px] text-slate-400">Grid Size</label>
+          <select id="select-grid" class="w-full bg-[#0b0e14] border border-[#263042] rounded px-2 py-1.5 text-xs font-mono-code text-slate-200">
+            <option value="12">12 &times; 12</option>
+            <option value="20" selected>20 &times; 20</option>
+            <option value="28">28 &times; 28</option>
+            <option value="40">40 &times; 40</option>
+          </select>
+        </div>
+
+        <label class="flex items-center justify-between cursor-pointer pt-1">
+          <span class="text-[11px] text-slate-300">Visit Heat Glow</span>
+          <input id="check-heat" type="checkbox" checked class="w-4 h-4 rounded accent-violet-400 bg-[#0b0e14] border-[#263042]" />
+        </label>
+        <label class="flex items-center justify-between cursor-pointer">
+          <span class="text-[11px] text-slate-400">Show Tile Grid</span>
+          <input id="check-grid" type="checkbox" class="w-4 h-4 rounded accent-cyan-400 bg-[#0b0e14] border-[#263042]" />
+        </label>
+      </section>
+
+      <!-- Topology & Seed -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Topology &amp; Seed</span>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button data-boundary="terrarium" class="boundary-btn py-1.5 px-1 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300">Terrarium</button>
+          <button data-boundary="wrap" class="boundary-btn py-1.5 px-1 rounded text-[11px] font-medium border transition bg-violet-500/20 border-violet-400/60 text-violet-200">3x3 Wrap</button>
+          <button data-boundary="cubenet" class="boundary-btn py-1.5 px-1 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300">Cube Net</button>
+        </div>
+        <label id="row-cube-3d" class="hidden flex items-center justify-between pt-1 cursor-pointer">
+          <span class="text-[11px] text-cyan-300">3D Cube View</span>
+          <input id="check-cube-3d" type="checkbox" class="w-4 h-4 rounded accent-cyan-400 bg-[#0b0e14] border-[#263042]" />
+        </label>
+        <div class="flex gap-1.5">
+          <input id="input-seed" type="text" value="TRUCHET-01" class="flex-1 bg-[#0b0e14] border border-[#263042] rounded px-2 py-1 text-xs font-mono-code text-slate-200" />
+          <button id="btn-rand-seed" class="px-2.5 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-[11px] text-emerald-300">Random</button>
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <main id="viewport-container" class="flex-1 h-[56vh] md:h-full relative bg-[#07080b] flex items-center justify-center overflow-hidden">
+    <canvas id="sim-canvas" class="block smooth-canvas"></canvas>
+    <div class="absolute top-3 right-3 flex items-center gap-2 pointer-events-none">
+      <div class="px-2.5 py-1 rounded bg-[#0d1017]/90 border border-[#1f2735] flex items-center gap-1.5">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400">Flips</span>
+        <span id="badge-flips" class="text-xs font-mono-code text-cyan-300">0</span>
+      </div>
+    </div>
+    <div class="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-[#0d1017]/85 border border-[#1f2735] text-[11px] text-slate-400 pointer-events-none whitespace-nowrap">
+      Click any tile to rotate it &bull; Scroll to zoom &bull; Right-drag to pan
+    </div>
+  </main>
+
+  <script>
+    const { cyrb128, mulberry32, generateRandomAlphaSeed, CubeNet, Theme, createCamera, createCube3DViewer, createSafetyController, computeTopologyLayout } = window.ToysRuntime;
+
+    // Edges: 0=N, 1=E, 2=S, 3=W
+    const DX = [0, 1, 0, -1];
+    const DY = [-1, 0, 1, 0];
+    const EDGE_X = [0.5, 1.0, 0.5, 0.0];
+    const EDGE_Y = [0.0, 0.5, 1.0, 0.5];
+
+    const state = {
+      running: true,
+      stepsPerFrame: 6,
+      ticks: 0,
+      flips: 0,
+      gridSize: 20,
+      rule: 'exit',
+      walkerCount: 3,
+      initMode: 'uniform',
+      boundary: 'wrap',
+      showHeat: true,
+      showGrid: false,
+      seedStr: 'TRUCHET-01',
+      tiles: null,
+      visits: null,
+      cubeTiles: null,
+      cubeVisits: null,
+      walkers: []
+    };
+
+    const viewport = document.getElementById('viewport-container');
+    const canvas = document.getElementById('sim-canvas');
+    const ctx = canvas.getContext('2d');
+    let tileLayout = { tileSize: 0, tiles: [], centerRect: null };
+    const camera = createCamera(
+      canvas,
+      () => render(),
+      () => state.boundary === 'wrap' && tileLayout.centerRect
+        ? { ox: tileLayout.centerRect.x, oy: tileLayout.centerRect.y, w: tileLayout.tileSize, h: tileLayout.tileSize }
+        : null
+    );
+    const cube3d = createCube3DViewer(viewport, { pixelated: false });
+    let useCube3D = false;
+    const cubeFaceCanvases = Array.from({ length: 6 }, () => {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      return c;
+    });
+
+    const btnTheme = document.getElementById('btn-theme');
+    const statusBadge = document.getElementById('status-badge');
+    const btnPlay = document.getElementById('btn-play');
+    const tickCounter = document.getElementById('tick-counter');
+    const badgeFlips = document.getElementById('badge-flips');
+
+    Theme.initButton(btnTheme);
+    btnTheme.addEventListener('click', () => render());
+
+    function syncPlayUI() {
+      btnPlay.textContent = state.running ? 'Pause' : 'Play';
+      statusBadge.textContent = state.running ? 'Running' : 'Paused';
+      statusBadge.className = state.running
+        ? 'px-2 py-0.5 text-[10px] font-mono-code uppercase tracking-wider rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+        : 'px-2 py-0.5 text-[10px] font-mono-code uppercase tracking-wider rounded bg-amber-500/15 text-amber-300 border border-amber-500/30';
+    }
+
+    const safety = createSafetyController({
+      maxStepMs: 10.5,
+      getRunning: () => state.running,
+      setRunning: (v) => { state.running = v; syncPlayUI(); }
+    });
+
+    function getOutSide(t, inSide) {
+      return t === 0 ? (3 - inSide) : (inSide ^ 1);
+    }
+
+    function allocateAndInit() {
+      const W = state.gridSize;
+      const N = W * W;
+      state.tiles = new Uint8Array(N);
+      state.visits = new Uint16Array(N);
+      state.cubeTiles = Array.from({ length: 6 }, () => new Uint8Array(N));
+      state.cubeVisits = Array.from({ length: 6 }, () => new Uint16Array(N));
+      state.ticks = 0;
+      state.flips = 0;
+
+      const rng = mulberry32(cyrb128(state.seedStr || 'TRUCHET-01')[0]);
+      const fillArr = (arr) => {
+        for (let y = 0; y < W; y++) {
+          for (let x = 0; x < W; x++) {
+            const idx = y * W + x;
+            if (state.initMode === 'uniform') arr[idx] = 0;
+            else if (state.initMode === 'checker') arr[idx] = (x + y) & 1;
+            else arr[idx] = rng() < 0.5 ? 1 : 0;
+          }
+        }
+      };
+      fillArr(state.tiles);
+      for (let f = 0; f < 6; f++) fillArr(state.cubeTiles[f]);
+
+      state.walkers = [];
+      const cx = W >> 1;
+      const cy = W >> 1;
+      for (let i = 0; i < state.walkerCount; i++) {
+        state.walkers.push({
+          id: i,
+          face: state.boundary === 'cubenet' ? (i % 6) : 2,
+          x: state.walkerCount === 1 ? cx : Math.floor(rng() * W),
+          y: state.walkerCount === 1 ? cy : Math.floor(rng() * W),
+          inSide: i & 3,
+          outSide: 0,
+          hue: (i * 137.508) % 360
+        });
+      }
+      render();
+    }
+
+    function shouldFlip(visitCount, walkerId) {
+      if (state.rule === 'every2') return (visitCount % 2) === 0;
+      if (state.rule === 'parity') return ((visitCount + walkerId) % 2) === 0;
+      return true;
+    }
+
+    function stepWalkers() {
+      const W = state.gridSize;
+      const isCube = state.boundary === 'cubenet';
+      const isTerr = state.boundary === 'terrarium';
+
+      for (const wk of state.walkers) {
+        const tiles = isCube ? state.cubeTiles[wk.face] : state.tiles;
+        const visits = isCube ? state.cubeVisits[wk.face] : state.visits;
+        const idx = wk.y * W + wk.x;
+        const vCount = visits[idx] + 1;
+        visits[idx] = Math.min(65535, vCount);
+
+        if (state.rule === 'entry' && shouldFlip(vCount, wk.id)) {
+          tiles[idx] ^= 1;
+          state.flips++;
+        }
+
+        const outSide = getOutSide(tiles[idx], wk.inSide);
+        wk.outSide = outSide;
+
+        if (state.rule !== 'entry' && shouldFlip(vCount, wk.id)) {
+          tiles[idx] ^= 1;
+          state.flips++;
+        }
+
+        const nx = wk.x + DX[outSide];
+        const ny = wk.y + DY[outSide];
+        if (isCube) {
+          if (nx < 0 || nx >= W || ny < 0 || ny >= W) {
+            const m = CubeNet.mapCell(wk.face, nx, ny, W, false);
+            if (m) {
+              wk.face = m.face;
+              wk.x = m.x;
+              wk.y = m.y;
+              wk.inSide = ((outSide + m.rot + 2) & 3);
+            }
+          } else {
+            wk.x = nx;
+            wk.y = ny;
+            wk.inSide = (outSide + 2) & 3;
+          }
+        } else if (isTerr) {
+          if (nx < 0 || nx >= W || ny < 0 || ny >= W) {
+            wk.inSide = outSide;
+          } else {
+            wk.x = nx;
+            wk.y = ny;
+            wk.inSide = (outSide + 2) & 3;
+          }
+        } else {
+          wk.x = (nx + W) % W;
+          wk.y = (ny + W) % W;
+          wk.inSide = (outSide + 2) & 3;
+        }
+      }
+      state.ticks++;
+    }
+
+    function drawTileFace(targetCtx, ox, oy, size, tiles, visits, faceIdx, colors) {
+      if (!tiles || !visits) return;
+      const W = state.gridSize;
+      const cell = size / W;
+      const r = cell * 0.5;
+      const lw = Math.max(1.2, cell * 0.14);
+
+      targetCtx.fillStyle = colors.bgPanel;
+      targetCtx.fillRect(ox, oy, size, size);
+
+      if (state.showGrid && cell >= 6) {
+        targetCtx.strokeStyle = colors.border;
+        targetCtx.lineWidth = 0.6;
+        targetCtx.globalAlpha = 0.35;
+        targetCtx.beginPath();
+        for (let i = 1; i < W; i++) {
+          const p = ox + i * cell;
+          targetCtx.moveTo(p, oy);
+          targetCtx.lineTo(p, oy + size);
+          const q = oy + i * cell;
+          targetCtx.moveTo(ox, q);
+          targetCtx.lineTo(ox + size, q);
+        }
+        targetCtx.stroke();
+        targetCtx.globalAlpha = 1;
+      }
+
+      targetCtx.lineCap = 'round';
+      targetCtx.lineWidth = lw;
+
+      for (let y = 0; y < W; y++) {
+        const cy = oy + y * cell;
+        const row = y * W;
+        for (let x = 0; x < W; x++) {
+          const idx = row + x;
+          const cx = ox + x * cell;
+          const t = tiles[idx];
+          const v = visits[idx];
+
+          if (state.showHeat && v > 0) {
+            const heat = Math.min(1, Math.log1p(v) / 4.2);
+            targetCtx.strokeStyle = `hsla(${270 - heat * 90}, 85%, ${55 + heat * 20}%, ${0.4 + heat * 0.6})`;
+          } else {
+            targetCtx.strokeStyle = colors.accent;
+          }
+
+          targetCtx.beginPath();
+          if (t === 0) {
+            targetCtx.arc(cx, cy, r, 0, Math.PI * 0.5);
+            targetCtx.moveTo(cx + cell, cy + r);
+            targetCtx.arc(cx + cell, cy + cell, r, Math.PI, Math.PI * 1.5);
+          } else {
+            targetCtx.arc(cx + cell, cy, r, Math.PI * 0.5, Math.PI);
+            targetCtx.moveTo(cx + r, cy + cell);
+            targetCtx.arc(cx, cy + cell, r, Math.PI * 1.5, Math.PI * 2);
+          }
+          targetCtx.stroke();
+        }
+      }
+
+      for (const wk of state.walkers) {
+        if (state.boundary === 'cubenet' && wk.face !== faceIdx) continue;
+        const wx = ox + (wk.x + EDGE_X[wk.inSide]) * cell;
+        const wy = oy + (wk.y + EDGE_Y[wk.inSide]) * cell;
+        const rad = Math.max(3, cell * 0.24);
+        targetCtx.beginPath();
+        targetCtx.arc(wx, wy, rad, 0, Math.PI * 2);
+        targetCtx.fillStyle = `hsl(${wk.hue}, 92%, 64%)`;
+        targetCtx.fill();
+        targetCtx.lineWidth = Math.max(1.2, rad * 0.35);
+        targetCtx.strokeStyle = '#ffffff';
+        targetCtx.stroke();
+      }
+    }
+
+    function render() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const colors = Theme.colors();
+
+      if (state.boundary === 'cubenet' && useCube3D && cube3d.supported) {
+        for (let f = 0; f < 6; f++) {
+          const fc = cubeFaceCanvases[f];
+          drawTileFace(fc.getContext('2d'), 0, 0, fc.width, state.cubeTiles[f], state.cubeVisits[f], f, colors);
+        }
+        cube3d.render(cubeFaceCanvases);
+      } else {
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.fillStyle = colors.bgMain;
+        ctx.fillRect(0, 0, w, h);
+        camera.applyTransform(ctx);
+
+        for (const t of tileLayout.tiles) {
+          const isCube = state.boundary === 'cubenet';
+          const tiles = isCube ? state.cubeTiles[t.face] : state.tiles;
+          const visits = isCube ? state.cubeVisits[t.face] : state.visits;
+          drawTileFace(ctx, t.x, t.y, t.size, tiles, visits, t.face, colors);
+          ctx.strokeStyle = colors.border;
+          ctx.lineWidth = 1 / camera.zoom;
+          ctx.strokeRect(t.x + 0.5, t.y + 0.5, t.size - 1, t.size - 1);
+        }
+        ctx.restore();
+      }
+
+      tickCounter.textContent = state.ticks.toLocaleString();
+      badgeFlips.textContent = state.flips.toLocaleString();
+      syncPlayUI();
+    }
+
+    function updateLayout() {
+      const rect = viewport.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      canvas.width = Math.floor(rect.width);
+      canvas.height = Math.floor(rect.height);
+      tileLayout = computeTopologyLayout(state.boundary, canvas.width, canvas.height, 20);
+      camera.reset(canvas.width * 0.5, canvas.height * 0.5, camera.zoom || 1.0);
+      render();
+    }
+    new ResizeObserver(updateLayout).observe(viewport);
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.button === 1 || e.button === 2 || e.altKey) return;
+      const p = camera.screenToWorld(e.clientX, e.clientY);
+      const hit = tileLayout.tiles.find(t => p.x >= t.x && p.x < t.x + t.size && p.y >= t.y && p.y < t.y + t.size);
+      if (!hit) return;
+      const W = state.gridSize;
+      const gx = Math.max(0, Math.min(W - 1, Math.floor(((p.x - hit.x) / hit.size) * W)));
+      const gy = Math.max(0, Math.min(W - 1, Math.floor(((p.y - hit.y) / hit.size) * W)));
+      const arr = state.boundary === 'cubenet' ? state.cubeTiles[hit.face] : state.tiles;
+      arr[gy * W + gx] ^= 1;
+      render();
+    });
+
+    function frame() {
+      if (state.running) {
+        const t0 = performance.now();
+        const steps = safety.allowedSteps(state.stepsPerFrame);
+        for (let i = 0; i < steps; i++) stepWalkers();
+        render();
+        safety.recordFrameCost(performance.now() - t0);
+      } else if (state.boundary === 'cubenet' && useCube3D) {
+        cube3d.render(cubeFaceCanvases);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    btnPlay.addEventListener('click', () => { state.running = !state.running; syncPlayUI(); });
+    document.getElementById('btn-step').addEventListener('click', () => { state.running = false; stepWalkers(); render(); });
+    document.getElementById('btn-reset').addEventListener('click', () => allocateAndInit());
+    document.getElementById('slider-speed').addEventListener('input', (e) => {
+      state.stepsPerFrame = Number(e.target.value);
+      document.getElementById('val-speed').textContent = state.stepsPerFrame;
+    });
+    document.getElementById('select-rule').addEventListener('change', (e) => { state.rule = e.target.value; });
+    document.getElementById('slider-walkers').addEventListener('input', (e) => {
+      state.walkerCount = Number(e.target.value);
+      document.getElementById('val-walkers').textContent = state.walkerCount;
+      allocateAndInit();
+    });
+    document.getElementById('select-init').addEventListener('change', (e) => {
+      state.initMode = e.target.value;
+      allocateAndInit();
+    });
+    document.getElementById('select-grid').addEventListener('change', (e) => {
+      state.gridSize = Number(e.target.value);
+      allocateAndInit();
+    });
+    document.getElementById('check-heat').addEventListener('change', (e) => { state.showHeat = e.target.checked; render(); });
+    document.getElementById('check-grid').addEventListener('change', (e) => { state.showGrid = e.target.checked; render(); });
+    document.querySelectorAll('.boundary-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const prev = state.boundary;
+        state.boundary = btn.dataset.boundary;
+        document.querySelectorAll('.boundary-btn').forEach((b) => {
+          const active = b.dataset.boundary === state.boundary;
+          b.className = active
+            ? 'boundary-btn py-1.5 px-1 rounded text-[11px] font-medium border transition bg-violet-500/20 border-violet-400/60 text-violet-200'
+            : 'boundary-btn py-1.5 px-1 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300';
+        });
+        document.getElementById('row-cube-3d').classList.toggle('hidden', state.boundary !== 'cubenet');
+        cube3d.setVisible(state.boundary === 'cubenet' && useCube3D);
+        if ((prev === 'cubenet') !== (state.boundary === 'cubenet')) {
+          tileLayout = computeTopologyLayout(state.boundary, canvas.width, canvas.height, 20);
+          allocateAndInit();
+        }
+        updateLayout();
+      });
+    });
+    document.getElementById('check-cube-3d').addEventListener('change', (e) => {
+      useCube3D = e.target.checked;
+      cube3d.setVisible(state.boundary === 'cubenet' && useCube3D);
+      render();
+    });
+    document.getElementById('input-seed').addEventListener('change', (e) => {
+      state.seedStr = e.target.value || 'TRUCHET-01';
+      allocateAndInit();
+    });
+    document.getElementById('btn-rand-seed').addEventListener('click', () => {
+      const s = generateRandomAlphaSeed();
+      document.getElementById('input-seed').value = s;
+      state.seedStr = s;
+      allocateAndInit();
+    });
+
+    updateLayout();
+    allocateAndInit();
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

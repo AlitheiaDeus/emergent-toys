@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gray-Scott Reaction-Diffusion // Emergent Toys</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../shared/theme.css" />
+  <script src="../shared/runtime.js"></script>
+</head>
+<body class="flex flex-col md:flex-row h-screen w-screen bg-[#07080b] text-slate-200 overflow-hidden">
+
+  <aside class="w-full md:w-[320px] md:min-w-[320px] md:max-w-[320px] h-[44vh] md:h-full bg-[#0d1017] border-b md:border-b-0 md:border-r border-[#1f2735] flex flex-col z-20 shrink-0">
+    <div class="px-3.5 py-2.5 border-b border-[#1f2735] flex items-center justify-between bg-[#0a0d13]">
+      <div class="flex items-center gap-2">
+        <a href="../index.html" class="px-2 py-1 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#263042] text-[10px] font-mono-code text-slate-300 transition">&larr; Hub</a>
+        <span class="text-xs font-bold tracking-wider uppercase text-slate-100">Gray-Scott RD</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="btn-theme" class="theme-btn">Theme: Chalk</button>
+        <span id="status-badge" class="px-2 py-0.5 text-[10px] font-mono-code uppercase tracking-wider rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Running</span>
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-3.5 space-y-3.5">
+      <!-- Playback -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">PDE Integrator</span>
+          <span id="tick-counter" class="text-[11px] font-mono-code text-cyan-300">0</span>
+        </div>
+        <div class="flex gap-1.5">
+          <button id="btn-play" class="flex-1 py-1.5 px-2.5 rounded bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 text-xs font-medium transition">Pause</button>
+          <button id="btn-seed-v" class="py-1.5 px-2.5 rounded bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-200 text-xs font-medium transition">Reseed</button>
+          <button id="btn-clear" class="py-1.5 px-2.5 rounded bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 text-xs font-medium transition">Clear</button>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-steps" class="text-slate-400">Substeps / Frame</label>
+            <span id="val-steps" class="font-mono-code text-slate-200">10</span>
+          </div>
+          <input id="slider-steps" type="range" min="1" max="24" step="1" value="10" class="w-full" />
+        </div>
+      </section>
+
+      <!-- Chemistry Presets -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Morphogenesis Presets</span>
+        <select id="select-preset" class="w-full bg-[#0b0e14] border border-[#263042] rounded px-2 py-1.5 text-xs text-slate-200">
+          <option value="coral" selected>Coral (f=0.0545, k=0.0620)</option>
+          <option value="mitosis">Mitosis Cells (f=0.0367, k=0.0649)</option>
+          <option value="worms">Worms &amp; Loops (f=0.0780, k=0.0610)</option>
+          <option value="solitons">Moving Solitons (f=0.0300, k=0.0620)</option>
+          <option value="maze">Turing Maze (f=0.0290, k=0.0570)</option>
+          <option value="spots">Polka Spots (f=0.0350, k=0.0650)</option>
+        </select>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-feed" class="text-slate-400">Feed Rate (f)</label>
+            <span id="val-feed" class="font-mono-code text-cyan-300">0.0545</span>
+          </div>
+          <input id="slider-feed" type="range" min="0.010" max="0.095" step="0.0005" value="0.0545" class="w-full" />
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label for="slider-kill" class="text-slate-400">Kill Rate (k)</label>
+            <span id="val-kill" class="font-mono-code text-rose-300">0.0620</span>
+          </div>
+          <input id="slider-kill" type="range" min="0.045" max="0.070" step="0.0005" value="0.0620" class="w-full" />
+        </div>
+
+        <div class="space-y-1">
+          <label for="select-colormap" class="block text-[11px] text-slate-400">Chemical Stain</label>
+          <select id="select-colormap" class="w-full bg-[#0b0e14] border border-[#263042] rounded px-2 py-1.5 text-xs text-slate-200">
+            <option value="biolume" selected>Bioluminescent Reef</option>
+            <option value="ink">Chalk &amp; Ink</option>
+            <option value="magma">Magma Morphogen</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Topology -->
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2.5">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Topology</span>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button data-boundary="terrarium" class="boundary-btn py-1.5 px-1 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300">Terrarium</button>
+          <button data-boundary="wrap" class="boundary-btn py-1.5 px-1 rounded text-[11px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200">3x3 Infinite</button>
+          <button data-boundary="cubenet" class="boundary-btn py-1.5 px-1 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300">Cube Net</button>
+        </div>
+        <label id="row-cube-3d" class="hidden flex items-center justify-between pt-1 cursor-pointer">
+          <span class="text-[11px] text-cyan-300">3D Cube View</span>
+          <input id="check-cube-3d" type="checkbox" class="w-4 h-4 rounded accent-cyan-400 bg-[#0b0e14] border-[#263042]" />
+        </label>
+        <div class="flex gap-1.5 pt-1">
+          <input id="input-seed" type="text" value="MORPHO-01" class="flex-1 bg-[#0b0e14] border border-[#263042] rounded px-2 py-1 text-xs font-mono-code text-slate-200" />
+          <button id="btn-rand-seed" class="px-2.5 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-[11px] text-emerald-300">Random</button>
+        </div>
+      </section>
+
+      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 text-[11px] text-slate-400 leading-relaxed">
+        <p>
+          Reaction <code class="font-mono-code text-cyan-300">U + 2V &rarr; 3V</code> on Canvas2D <code class="font-mono-code text-emerald-300">Float32Array</code> ping-pong fields with a 9-point Laplacian (<code class="font-mono-code">D<sub>u</sub>=1.0, D<sub>v</sub>=0.5</code>).
+        </p>
+      </section>
+    </div>
+  </aside>
+
+  <main id="viewport-container" class="flex-1 h-[56vh] md:h-full relative bg-[#07080b] flex items-center justify-center overflow-hidden">
+    <canvas id="sim-canvas" class="block smooth-canvas"></canvas>
+    <div class="absolute top-3 right-3 flex items-center gap-2 pointer-events-none">
+      <div class="px-2.5 py-1 rounded bg-[#0d1017]/90 border border-[#1f2735] flex items-center gap-1.5">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400">Grid</span>
+        <span id="badge-res" class="text-xs font-mono-code text-slate-200">180&times;180</span>
+      </div>
+    </div>
+    <div class="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-[#0d1017]/85 border border-[#1f2735] text-[11px] text-slate-400 pointer-events-none whitespace-nowrap">
+      Click or drag to inject V morphogen &bull; Scroll to zoom &bull; Right-drag to pan
+    </div>
+  </main>
+
+  <script>
+    const { cyrb128, mulberry32, generateRandomAlphaSeed, packRGBA, hslToRgb, CubeNet, Theme, createCamera, createCube3DViewer, createSafetyController, computeTopologyLayout } = window.ToysRuntime;
+
+    const PRESETS = {
+      coral:    { f: 0.0545, k: 0.0620 },
+      mitosis:  { f: 0.0367, k: 0.0649 },
+      worms:    { f: 0.0780, k: 0.0610 },
+      solitons: { f: 0.0300, k: 0.0620 },
+      maze:     { f: 0.0290, k: 0.0570 },
+      spots:    { f: 0.0350, k: 0.0650 }
+    };
+
+    const FLAT_W = 180;
+    const CUBE_W = 88;
+    const DU = 1.0;
+    const DV = 0.5;
+    const DT = 1.0;
+
+    const state = {
+      running: true,
+      stepsPerFrame: 10,
+      ticks: 0,
+      f: 0.0545,
+      k: 0.0620,
+      colormap: 'biolume',
+      boundary: 'wrap',
+      seedStr: 'MORPHO-01',
+      dim: FLAT_W,
+      U: null, V: null, U2: null, V2: null,
+      cubeU: null, cubeV: null, cubeU2: null, cubeV2: null
+    };
+
+    const offscreen = document.createElement('canvas');
+    const offCtx = offscreen.getContext('2d');
+    let imgData = null;
+    let buf32 = null;
+    const cubeFaceCanvases = Array.from({ length: 6 }, () => document.createElement('canvas'));
+
+    const viewport = document.getElementById('viewport-container');
+    const canvas = document.getElementById('sim-canvas');
+    const ctx = canvas.getContext('2d');
+    let tileLayout = { tileSize: 0, tiles: [], centerRect: null };
+    const camera = createCamera(
+      canvas,
+      () => render(),
+      () => state.boundary === 'wrap' && tileLayout.centerRect
+        ? { ox: tileLayout.centerRect.x, oy: tileLayout.centerRect.y, w: tileLayout.tileSize, h: tileLayout.tileSize }
+        : null
+    );
+    const cube3d = createCube3DViewer(viewport, { pixelated: false });
+    let useCube3D = false;
+
+    const btnTheme = document.getElementById('btn-theme');
+    const statusBadge = document.getElementById('status-badge');
+    const btnPlay = document.getElementById('btn-play');
+    const tickCounter = document.getElementById('tick-counter');
+    const badgeRes = document.getElementById('badge-res');
+
+    Theme.initButton(btnTheme);
+    btnTheme.addEventListener('click', () => render());
+
+    function syncPlayUI() {
+      btnPlay.textContent = state.running ? 'Pause' : 'Play';
+      statusBadge.textContent = state.running ? 'Running' : 'Paused';
+      statusBadge.className = state.running
+        ? 'px-2 py-0.5 text-[10px] font-mono-code uppercase tracking-wider rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+        : 'px-2 py-0.5 text-[10px] font-mono-code uppercase tracking-wider rounded bg-amber-500/15 text-amber-300 border border-amber-500/30';
+    }
+
+    const safety = createSafetyController({
+      maxStepMs: 10.5,
+      getRunning: () => state.running,
+      setRunning: (v) => { state.running = v; syncPlayUI(); }
+    });
+
+    function allocate() {
+      const W = state.boundary === 'cubenet' ? CUBE_W : FLAT_W;
+      state.dim = W;
+      const N = W * W;
+      state.U = new Float32Array(N);
+      state.V = new Float32Array(N);
+      state.U2 = new Float32Array(N);
+      state.V2 = new Float32Array(N);
+      state.cubeU = Array.from({ length: 6 }, () => new Float32Array(N));
+      state.cubeV = Array.from({ length: 6 }, () => new Float32Array(N));
+      state.cubeU2 = Array.from({ length: 6 }, () => new Float32Array(N));
+      state.cubeV2 = Array.from({ length: 6 }, () => new Float32Array(N));
+
+      offscreen.width = W;
+      offscreen.height = W;
+      imgData = offCtx.createImageData(W, W);
+      buf32 = new Uint32Array(imgData.data.buffer);
+      for (const c of cubeFaceCanvases) { c.width = W; c.height = W; }
+      badgeRes.textContent = state.boundary === 'cubenet' ? `6×${W}` : `${W}×${W}`;
+    }
+
+    function seedPatch(uArr, vArr, W, cx, cy, rad) {
+      for (let dy = -rad; dy <= rad; dy++) {
+        for (let dx = -rad; dx <= rad; dx++) {
+          if (dx * dx + dy * dy > rad * rad) continue;
+          const nx = ((cx + dx) % W + W) % W;
+          const ny = ((cy + dy) % W + W) % W;
+          const idx = ny * W + nx;
+          uArr[idx] = 0.5;
+          vArr[idx] = 0.25;
+        }
+      }
+    }
+
+    function initSimulation(clearOnly = false) {
+      state.ticks = 0;
+      const W = state.dim;
+      const rng = mulberry32(cyrb128(state.seedStr || 'MORPHO-01')[0]);
+
+      if (state.boundary === 'cubenet') {
+        for (let f = 0; f < 6; f++) {
+          state.cubeU[f].fill(1.0);
+          state.cubeV[f].fill(0.0);
+          if (!clearOnly) {
+            seedPatch(state.cubeU[f], state.cubeV[f], W, W >> 1, W >> 1, 6);
+            for (let s = 0; s < 5; s++) {
+              seedPatch(state.cubeU[f], state.cubeV[f], W, Math.floor(rng() * W), Math.floor(rng() * W), 4);
+            }
+          }
+        }
+      } else {
+        state.U.fill(1.0);
+        state.V.fill(0.0);
+        if (!clearOnly) {
+          seedPatch(state.U, state.V, W, W >> 1, W >> 1, 10);
+          for (let s = 0; s < 14; s++) {
+            seedPatch(state.U, state.V, W, Math.floor(rng() * W), Math.floor(rng() * W), 4 + Math.floor(rng() * 4));
+          }
+        }
+      }
+      render();
+    }
+
+    function stepFlat() {
+      const W = state.dim;
+      const U = state.U, V = state.V, U2 = state.U2, V2 = state.V2;
+      const f = state.f, k = state.k, fk = f + k;
+      const isTerr = state.boundary === 'terrarium';
+
+      // Fast interior loop
+      for (let y = 1; y < W - 1; y++) {
+        const row = y * W;
+        for (let x = 1; x < W - 1; x++) {
+          const i = row + x;
+          const u = U[i], v = V[i];
+          const lapU = 0.2 * (U[i - 1] + U[i + 1] + U[i - W] + U[i + W])
+            + 0.05 * (U[i - W - 1] + U[i - W + 1] + U[i + W - 1] + U[i + W + 1]) - u;
+          const lapV = 0.2 * (V[i - 1] + V[i + 1] + V[i - W] + V[i + W])
+            + 0.05 * (V[i - W - 1] + V[i - W + 1] + V[i + W - 1] + V[i + W + 1]) - v;
+          const uvv = u * v * v;
+          let nu = u + (DU * lapU - uvv + f * (1 - u)) * DT;
+          let nv = v + (DV * lapV + uvv - fk * v) * DT;
+          U2[i] = nu < 0 ? 0 : (nu > 1 ? 1 : nu);
+          V2[i] = nv < 0 ? 0 : (nv > 1 ? 1 : nv);
+        }
+      }
+
+      // Borders
+      for (let y = 0; y < W; y++) {
+        for (let x = 0; x < W; x++) {
+          if (y > 0 && y < W - 1 && x > 0 && x < W - 1) { x = W - 2; continue; }
+          const i = y * W + x;
+          const u = U[i], v = V[i];
+          let sumU = -u, sumV = -v;
+          for (let dy = -1; dy <= 1; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              if (dx === 0 && dy === 0) continue;
+              const wt = (dx === 0 || dy === 0) ? 0.2 : 0.05;
+              let nx = x + dx, ny = y + dy;
+              if (isTerr) {
+                nx = nx < 0 ? 0 : (nx >= W ? W - 1 : nx);
+                ny = ny < 0 ? 0 : (ny >= W ? W - 1 : ny);
+              } else {
+                nx = (nx + W) % W;
+                ny = (ny + W) % W;
+              }
+              const ni = ny * W + nx;
+              sumU += wt * U[ni];
+              sumV += wt * V[ni];
+            }
+          }
+          const uvv = u * v * v;
+          let nu = u + (DU * sumU - uvv + f * (1 - u)) * DT;
+          let nv = v + (DV * sumV + uvv - fk * v) * DT;
+          U2[i] = nu < 0 ? 0 : (nu > 1 ? 1 : nu);
+          V2[i] = nv < 0 ? 0 : (nv > 1 ? 1 : nv);
+        }
+      }
+      state.U = U2; state.U2 = U;
+      state.V = V2; state.V2 = V;
+    }
+
+    function stepCube() {
+      const W = state.dim;
+      const cU = state.cubeU, cV = state.cubeV, cU2 = state.cubeU2, cV2 = state.cubeV2;
+      const f = state.f, k = state.k, fk = f + k;
+
+      for (let face = 0; face < 6; face++) {
+        const U = cU[face], V = cV[face], U2 = cU2[face], V2 = cV2[face];
+        for (let y = 1; y < W - 1; y++) {
+          const row = y * W;
+          for (let x = 1; x < W - 1; x++) {
+            const i = row + x;
+            const u = U[i], v = V[i];
+            const lapU = 0.2 * (U[i - 1] + U[i + 1] + U[i - W] + U[i + W])
+              + 0.05 * (U[i - W - 1] + U[i - W + 1] + U[i + W - 1] + U[i + W + 1]) - u;
+            const lapV = 0.2 * (V[i - 1] + V[i + 1] + V[i - W] + V[i + W])
+              + 0.05 * (V[i - W - 1] + V[i - W + 1] + V[i + W - 1] + V[i + W + 1]) - v;
+            const uvv = u * v * v;
+            let nu = u + (DU * lapU - uvv + f * (1 - u)) * DT;
+            let nv = v + (DV * lapV + uvv - fk * v) * DT;
+            U2[i] = nu < 0 ? 0 : (nu > 1 ? 1 : nu);
+            V2[i] = nv < 0 ? 0 : (nv > 1 ? 1 : nv);
+          }
+        }
+        for (let y = 0; y < W; y++) {
+          for (let x = 0; x < W; x++) {
+            if (y > 0 && y < W - 1 && x > 0 && x < W - 1) { x = W - 2; continue; }
+            const i = y * W + x;
+            const u = U[i], v = V[i];
+            let sumU = -u, sumV = -v;
+            for (let dy = -1; dy <= 1; dy++) {
+              for (let dx = -1; dx <= 1; dx++) {
+                if (dx === 0 && dy === 0) continue;
+                const wt = (dx === 0 || dy === 0) ? 0.2 : 0.05;
+                const t = CubeNet.mapCell(face, x + dx, y + dy, W, false);
+                const ni = t ? (t.y * W + t.x) : i;
+                const tf = t ? t.face : face;
+                sumU += wt * cU[tf][ni];
+                sumV += wt * cV[tf][ni];
+              }
+            }
+            const uvv = u * v * v;
+            let nu = u + (DU * sumU - uvv + f * (1 - u)) * DT;
+            let nv = v + (DV * sumV + uvv - fk * v) * DT;
+            U2[i] = nu < 0 ? 0 : (nu > 1 ? 1 : nu);
+            V2[i] = nv < 0 ? 0 : (nv > 1 ? 1 : nv);
+          }
+        }
+      }
+      state.cubeU = cU2; state.cubeU2 = cU;
+      state.cubeV = cV2; state.cubeV2 = cV;
+    }
+
+    function fillPixels(U, V) {
+      const n = U.length;
+      if (state.colormap === 'ink') {
+        for (let i = 0; i < n; i++) {
+          const val = Math.max(0, Math.min(255, Math.round((U[i] - V[i]) * 255)));
+          buf32[i] = packRGBA(val, val, Math.min(255, val + 12), 255);
+        }
+      } else if (state.colormap === 'magma') {
+        for (let i = 0; i < n; i++) {
+          const v = Math.min(1, V[i] * 2.4);
+          const [r, g, b] = hslToRgb(290 + v * 95, 86, 8 + v * 66);
+          buf32[i] = packRGBA(r, g, b, 255);
+        }
+      } else {
+        for (let i = 0; i < n; i++) {
+          const v = Math.min(1, V[i] * 2.5);
+          const [r, g, b] = hslToRgb(205 - v * 48, 84, 8 + v * 64);
+          buf32[i] = packRGBA(r, g, b, 255);
+        }
+      }
+      offCtx.putImageData(imgData, 0, 0);
+    }
+
+    function render() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const colors = Theme.colors();
+
+      if (state.boundary === 'cubenet' && useCube3D && cube3d.supported) {
+        for (let f = 0; f < 6; f++) {
+          fillPixels(state.cubeU[f], state.cubeV[f]);
+          cubeFaceCanvases[f].getContext('2d').drawImage(offscreen, 0, 0);
+        }
+        cube3d.render(cubeFaceCanvases);
+      } else {
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.fillStyle = colors.bgMain;
+        ctx.fillRect(0, 0, w, h);
+        camera.applyTransform(ctx);
+        ctx.imageSmoothingEnabled = true;
+
+        if (state.boundary !== 'cubenet') fillPixels(state.U, state.V);
+        for (const t of tileLayout.tiles) {
+          if (state.boundary === 'cubenet') fillPixels(state.cubeU[t.face], state.cubeV[t.face]);
+          ctx.drawImage(offscreen, t.x, t.y, t.size, t.size);
+        }
+        if (tileLayout.centerRect) {
+          ctx.strokeStyle = colors.border;
+          ctx.lineWidth = 1 / camera.zoom;
+          if (state.boundary === 'cubenet') {
+            for (const t of tileLayout.tiles) ctx.strokeRect(t.x + 0.5, t.y + 0.5, t.size - 1, t.size - 1);
+          } else {
+            const c = tileLayout.centerRect;
+            ctx.strokeRect(c.x + 0.5, c.y + 0.5, c.size - 1, c.size - 1);
+          }
+        }
+        ctx.restore();
+      }
+      tickCounter.textContent = state.ticks.toLocaleString();
+      syncPlayUI();
+    }
+
+    function updateLayout() {
+      const rect = viewport.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      canvas.width = Math.floor(rect.width);
+      canvas.height = Math.floor(rect.height);
+      tileLayout = computeTopologyLayout(state.boundary, canvas.width, canvas.height, 20);
+      camera.reset(canvas.width * 0.5, canvas.height * 0.5, camera.zoom || 1.0);
+      render();
+    }
+    new ResizeObserver(updateLayout).observe(viewport);
+
+    function paintAt(clientX, clientY) {
+      const p = camera.screenToWorld(clientX, clientY);
+      const hit = tileLayout.tiles.find(t => p.x >= t.x && p.x < t.x + t.size && p.y >= t.y && p.y < t.y + t.size);
+      if (!hit) return;
+      const W = state.dim;
+      const gx = Math.floor(((p.x - hit.x) / hit.size) * W);
+      const gy = Math.floor(((p.y - hit.y) / hit.size) * W);
+      if (state.boundary === 'cubenet') {
+        seedPatch(state.cubeU[hit.face], state.cubeV[hit.face], W, gx, gy, 5);
+      } else {
+        seedPatch(state.U, state.V, W, gx, gy, 7);
+      }
+      render();
+    }
+
+    let painting = false;
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.button === 1 || e.button === 2 || e.altKey) return;
+      painting = true;
+      canvas.setPointerCapture(e.pointerId);
+      paintAt(e.clientX, e.clientY);
+    });
+    canvas.addEventListener('pointermove', (e) => { if (painting) paintAt(e.clientX, e.clientY); });
+    canvas.addEventListener('pointerup', (e) => {
+      painting = false;
+      if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
+    });
+
+    function frame() {
+      if (state.running) {
+        const t0 = performance.now();
+        const steps = safety.allowedSteps(state.stepsPerFrame);
+        for (let i = 0; i < steps; i++) {
+          if (state.boundary === 'cubenet') stepCube();
+          else stepFlat();
+          state.ticks++;
+        }
+        render();
+        safety.recordFrameCost(performance.now() - t0);
+      } else if (state.boundary === 'cubenet' && useCube3D) {
+        cube3d.render(cubeFaceCanvases);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    btnPlay.addEventListener('click', () => { state.running = !state.running; syncPlayUI(); });
+    document.getElementById('btn-seed-v').addEventListener('click', () => initSimulation(false));
+    document.getElementById('btn-clear').addEventListener('click', () => initSimulation(true));
+    document.getElementById('slider-steps').addEventListener('input', (e) => {
+      state.stepsPerFrame = Number(e.target.value);
+      document.getElementById('val-steps').textContent = state.stepsPerFrame;
+    });
+    document.getElementById('select-preset').addEventListener('change', (e) => {
+      const p = PRESETS[e.target.value];
+      if (!p) return;
+      state.f = p.f; state.k = p.k;
+      document.getElementById('slider-feed').value = p.f;
+      document.getElementById('val-feed').textContent = p.f.toFixed(4);
+      document.getElementById('slider-kill').value = p.k;
+      document.getElementById('val-kill').textContent = p.k.toFixed(4);
+    });
+    document.getElementById('slider-feed').addEventListener('input', (e) => {
+      state.f = Number(e.target.value);
+      document.getElementById('val-feed').textContent = state.f.toFixed(4);
+    });
+    document.getElementById('slider-kill').addEventListener('input', (e) => {
+      state.k = Number(e.target.value);
+      document.getElementById('val-kill').textContent = state.k.toFixed(4);
+    });
+    document.getElementById('select-colormap').addEventListener('change', (e) => { state.colormap = e.target.value; render(); });
+
+    document.querySelectorAll('.boundary-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const prev = state.boundary;
+        state.boundary = btn.dataset.boundary;
+        document.querySelectorAll('.boundary-btn').forEach((b) => {
+          const active = b.dataset.boundary === state.boundary;
+          b.className = active
+            ? 'boundary-btn py-1.5 px-1 rounded text-[11px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200'
+            : 'boundary-btn py-1.5 px-1 rounded text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300';
+        });
+        document.getElementById('row-cube-3d').classList.toggle('hidden', state.boundary !== 'cubenet');
+        cube3d.setVisible(state.boundary === 'cubenet' && useCube3D);
+        if ((prev === 'cubenet') !== (state.boundary === 'cubenet')) {
+          allocate();
+          tileLayout = computeTopologyLayout(state.boundary, canvas.width, canvas.height, 20);
+          initSimulation(false);
+        }
+        updateLayout();
+      });
+    });
+    document.getElementById('check-cube-3d').addEventListener('change', (e) => {
+      useCube3D = e.target.checked;
+      cube3d.setVisible(state.boundary === 'cubenet' && useCube3D);
+      render();
+    });
+    document.getElementById('input-seed').addEventListener('change', (e) => {
+      state.seedStr = e.target.value || 'MORPHO-01';
+      initSimulation(false);
+    });
+    document.getElementById('btn-rand-seed').addEventListener('click', () => {
+      const s = generateRandomAlphaSeed();
+      document.getElementById('input-seed').value = s;
+      state.seedStr = s;
+      initSimulation(false);
+    });
+
+    allocate();
+    updateLayout();
+    initSimulation(false);
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

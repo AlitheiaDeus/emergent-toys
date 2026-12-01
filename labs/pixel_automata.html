@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./shared/theme.css" />
-  <script src="./shared/runtime.js"></script>
+  <link rel="stylesheet" href="../shared/theme.css" />
+  <script src="../shared/runtime.js"></script>
 </head>
 <body class="flex flex-col md:flex-row h-screen w-screen bg-[#07080b] text-slate-200 overflow-hidden">
 
@@ -18,7 +18,7 @@
     <!-- Header -->
     <div class="px-3.5 py-2.5 border-b border-[#1f2735] flex items-center justify-between bg-[#0a0d13]">
       <div class="flex items-center gap-2">
-        <a href="./index.html" class="px-2 py-1 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#263042] text-[10px] font-mono-code text-slate-300 transition">&larr; Hub</a>
+        <a href="../index.html" class="px-2 py-1 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#263042] text-[10px] font-mono-code text-slate-300 transition">&larr; Hub</a>
         <span class="text-xs font-bold tracking-wider uppercase text-slate-100">Pixel Automata</span>
       </div>
       <div class="flex items-center gap-1.5">
@@ -64,7 +64,10 @@
           <button data-engine="turmite" class="engine-btn py-1.5 px-2 rounded text-left text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">
             Multi-Color / Turmite
           </button>
-          <button data-engine="life" class="engine-btn col-span-2 py-1.5 px-2 rounded text-left text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">
+          <button data-engine="stateturmite" class="engine-btn py-1.5 px-2 rounded text-left text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">
+            State Turmite
+          </button>
+          <button data-engine="life" class="engine-btn py-1.5 px-2 rounded text-left text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">
             Game of Life
           </button>
         </div>
@@ -132,7 +135,32 @@
           <div id="swatches-turmite" class="flex flex-wrap gap-1 pt-1"></div>
         </div>
 
-        <!-- 3. Game of Life Controls -->
+        <!-- 3. True State Turmite Controls -->
+        <div id="params-stateturmite" class="space-y-2.5 hidden">
+          <div class="space-y-1">
+            <label for="select-stateturmite-preset" class="block text-[11px] text-slate-400">Preset</label>
+            <select id="select-stateturmite-preset" class="w-full bg-[#0b0e14] border border-[#263042] rounded px-2 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-cyan-400">
+              <option value="golden" selected>Golden Ratio Turmite (2-State)</option>
+              <option value="spiral">Spiral Growth (2-State)</option>
+              <option value="highway">Chaotic Highway (2-State)</option>
+              <option value="fibonacci">Fibonacci Carpet (2-State)</option>
+              <option value="custom">Custom Transition Table</option>
+            </select>
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px]">
+              <label for="slider-stateturmite-ants" class="text-slate-400">Walker Count</label>
+              <span id="val-stateturmite-ants" class="font-mono-code text-slate-200">1</span>
+            </div>
+            <input id="slider-stateturmite-ants" type="range" min="1" max="12" value="1" class="w-full" />
+          </div>
+          <div class="space-y-1">
+            <span class="block text-[10px] uppercase tracking-wider text-slate-400">Transition Table (State &times; Cell &rarr; Write, Turn, Next)</span>
+            <div id="stateturmite-table" class="space-y-1 text-[10px] font-mono-code"></div>
+          </div>
+        </div>
+
+        <!-- 4. Game of Life Controls -->
         <div id="params-life" class="space-y-2.5 hidden">
           <div class="space-y-1">
             <label for="select-life-preset" class="block text-[11px] text-slate-400">Ruleset</label>
@@ -274,8 +302,27 @@
       }
     })();
 
+    const STATE_TURMITE_PRESETS = {
+      golden: [
+        [{ write: 1, turn: 'L', next: 1 }, { write: 1, turn: 'L', next: 1 }], // State A (0)
+        [{ write: 1, turn: 'R', next: 1 }, { write: 0, turn: 'F', next: 0 }]  // State B (1)
+      ],
+      spiral: [
+        [{ write: 1, turn: 'F', next: 1 }, { write: 1, turn: 'L', next: 1 }],
+        [{ write: 1, turn: 'R', next: 0 }, { write: 0, turn: 'F', next: 0 }]
+      ],
+      highway: [
+        [{ write: 1, turn: 'R', next: 0 }, { write: 1, turn: 'R', next: 1 }],
+        [{ write: 0, turn: 'F', next: 0 }, { write: 0, turn: 'F', next: 1 }]
+      ],
+      fibonacci: [
+        [{ write: 1, turn: 'L', next: 1 }, { write: 1, turn: 'R', next: 0 }],
+        [{ write: 0, turn: 'R', next: 1 }, { write: 1, turn: 'F', next: 0 }]
+      ]
+    };
+
     const state = {
-      engine: 'langton', // 'langton' | 'turmite' | 'life' | 'dragon'
+      engine: 'langton', // 'langton' | 'turmite' | 'stateturmite' | 'life' | 'dragon'
       boundary: 'cross5', // 'terrarium' | 'open' | 'infinite3x3' | 'cross5' | 'cubenet'
       gridSize: 128,
       running: true,
@@ -289,6 +336,9 @@
       langtonAnts: 1,
       turmiteRule: 'LRRRRRLLR',
       turmiteAnts: 1,
+      stateTurmitePreset: 'golden',
+      stateTurmiteAnts: 1,
+      stateTurmiteTable: STATE_TURMITE_PRESETS.golden.map(row => row.map(c => ({ ...c }))),
       lifeBirth: [3],
       lifeSurvive: [2, 3],
       dragonVariant: 'heighway',
@@ -414,9 +464,11 @@
       const isOpenWorld = state.boundary === 'open';
       const isCube = state.boundary === 'cubenet';
 
-      if (state.engine === 'langton' || state.engine === 'turmite') {
-        const stateCount = state.engine === 'langton' ? 2 : state.turmiteRule.length;
-        const antCount = state.engine === 'langton' ? state.langtonAnts : state.turmiteAnts;
+      if (state.engine === 'langton' || state.engine === 'turmite' || state.engine === 'stateturmite') {
+        const stateCount = state.engine === 'turmite' ? state.turmiteRule.length : 2;
+        const antCount = state.engine === 'langton'
+          ? state.langtonAnts
+          : (state.engine === 'turmite' ? state.turmiteAnts : state.stateTurmiteAnts);
 
         if (!blank) {
           if (isOpenWorld) {
@@ -428,7 +480,7 @@
               }
             }
             for (let a = 0; a < antCount; a++) {
-              state.ants.push({ x: Math.floor((rng() - 0.5) * 16), y: Math.floor((rng() - 0.5) * 16), dir: Math.floor(rng() * 4), face: 2 });
+              state.ants.push({ x: Math.floor((rng() - 0.5) * 16), y: Math.floor((rng() - 0.5) * 16), dir: Math.floor(rng() * 4), face: 2, state: 0 });
             }
           } else if (isCube) {
             for (let f = 0; f < 6; f++) {
@@ -437,21 +489,21 @@
               }
             }
             for (let a = 0; a < antCount; a++) {
-              state.ants.push({ x: Math.floor(rng() * W), y: Math.floor(rng() * H), dir: Math.floor(rng() * 4), face: a % 6 });
+              state.ants.push({ x: Math.floor(rng() * W), y: Math.floor(rng() * H), dir: Math.floor(rng() * 4), face: a % 6, state: 0 });
             }
           } else {
             for (let i = 0; i < N; i++) {
               if (rng() < state.density) state.grid[i] = 1 + Math.floor(rng() * (stateCount - 1));
             }
             for (let a = 0; a < antCount; a++) {
-              state.ants.push({ x: Math.floor(rng() * W), y: Math.floor(rng() * H), dir: Math.floor(rng() * 4), face: 2 });
+              state.ants.push({ x: Math.floor(rng() * W), y: Math.floor(rng() * H), dir: Math.floor(rng() * 4), face: 2, state: 0 });
             }
           }
         } else {
           const sx = isOpenWorld ? 0 : cx;
           const sy = isOpenWorld ? 0 : cy;
           if (antCount === 1) {
-            state.ants.push({ x: sx, y: sy, dir: 0, face: 2 });
+            state.ants.push({ x: sx, y: sy, dir: 0, face: 2, state: 0 });
           } else {
             const radius = isOpenWorld ? 4 : Math.max(2, Math.floor(W * 0.14));
             for (let a = 0; a < antCount; a++) {
@@ -462,7 +514,8 @@
                 x: isOpenWorld ? ax : (ax + W) % W,
                 y: isOpenWorld ? ay : (ay + H) % H,
                 dir: a % 4,
-                face: 2
+                face: 2,
+                state: 0
               });
             }
           }
@@ -614,6 +667,38 @@
         if (cmd === 'R') ant.dir = (ant.dir + 1) % 4;
         else if (cmd === 'L') ant.dir = (ant.dir + 3) % 4;
         else if (cmd === 'U') ant.dir = (ant.dir + 2) % 4;
+        moveWalker(ant);
+      }
+    }
+
+    function stepStateTurmite() {
+      const W = state.gridSize;
+      const table = state.stateTurmiteTable;
+      const isOpenWorld = state.boundary === 'open';
+      const isCube = state.boundary === 'cubenet';
+      for (let i = 0; i < state.ants.length; i++) {
+        const ant = state.ants[i];
+        const antState = ant.state & 1;
+        let cell = 0;
+        if (isOpenWorld) {
+          cell = getOpenCell(state.openChunks, ant.x, ant.y) & 1;
+          const t = table[antState][cell];
+          setOpenCell(state.openChunks, ant.x, ant.y, t.write);
+          if (t.turn === 'R') ant.dir = (ant.dir + 1) % 4;
+          else if (t.turn === 'L') ant.dir = (ant.dir + 3) % 4;
+          else if (t.turn === 'U') ant.dir = (ant.dir + 2) % 4;
+          ant.state = t.next;
+        } else {
+          const grid = isCube ? state.cubeGrids[ant.face] : state.grid;
+          const idx = ant.y * W + ant.x;
+          cell = grid[idx] & 1;
+          const t = table[antState][cell];
+          grid[idx] = t.write;
+          if (t.turn === 'R') ant.dir = (ant.dir + 1) % 4;
+          else if (t.turn === 'L') ant.dir = (ant.dir + 3) % 4;
+          else if (t.turn === 'U') ant.dir = (ant.dir + 2) % 4;
+          ant.state = t.next;
+        }
         moveWalker(ant);
       }
     }
@@ -880,6 +965,7 @@
       switch (state.engine) {
         case 'langton': stepLangton(); break;
         case 'turmite': stepTurmite(); break;
+        case 'stateturmite': stepStateTurmite(); break;
         case 'life': stepLife(); break;
         case 'dragon': stepDragon(); break;
         case 'rps': stepRps(); break;
@@ -887,7 +973,7 @@
     }
 
     function fillBufferFromArray(buf, N, grid) {
-      if (state.engine === 'langton' || state.engine === 'turmite' || state.engine === 'rps') {
+      if (state.engine === 'langton' || state.engine === 'turmite' || state.engine === 'stateturmite' || state.engine === 'rps') {
         for (let i = 0; i < N; i++) buf[i] = STATE_PALETTE_U32[grid[i] % 12];
       } else if (state.engine === 'life') {
         for (let i = 0; i < N; i++) {
@@ -925,7 +1011,7 @@
         for (let px = 0; px < renderDim; px++) {
           const wx = vp.x0 + Math.floor(px * step);
           const idx = row + px;
-          if (state.engine === 'langton' || state.engine === 'turmite' || state.engine === 'rps') {
+          if (state.engine === 'langton' || state.engine === 'turmite' || state.engine === 'stateturmite' || state.engine === 'rps') {
             buf[idx] = STATE_PALETTE_U32[getOpenCell(state.openChunks, wx, wy) % 12];
           } else if (state.engine === 'life') {
             const age = getOpenCell(state.openChunks, wx, wy);
@@ -1009,11 +1095,11 @@
         mainCtx.drawImage(openCanvas, t.x, t.y, t.size, t.size);
         const pixelScale = tileSize / vp.size;
 
-        if (state.engine === 'langton' || state.engine === 'turmite') {
+        if (state.engine === 'langton' || state.engine === 'turmite' || state.engine === 'stateturmite') {
           for (const ant of state.ants) {
             const ax = t.x + (ant.x - vp.x0) * pixelScale;
             const ay = t.y + (ant.y - vp.y0) * pixelScale;
-            mainCtx.fillStyle = '#ffffff';
+            mainCtx.fillStyle = ant.state === 1 ? '#fbbf24' : '#ffffff';
             mainCtx.fillRect(ax, ay, Math.max(2, pixelScale), Math.max(2, pixelScale));
             mainCtx.strokeStyle = '#f43f5e';
             mainCtx.lineWidth = 1.5;
@@ -1052,12 +1138,12 @@
         if (state.boundary === 'cubenet') updateOffscreenBuffer(t.face);
         mainCtx.drawImage(offscreenCanvas, t.x, t.y, t.size, t.size);
 
-        if (state.engine === 'langton' || state.engine === 'turmite') {
+        if (state.engine === 'langton' || state.engine === 'turmite' || state.engine === 'stateturmite') {
           for (const ant of state.ants) {
             if (state.boundary === 'cubenet' && ant.face !== t.face) continue;
             const ax = t.x + ant.x * pixelScale;
             const ay = t.y + ant.y * pixelScale;
-            mainCtx.fillStyle = '#ffffff';
+            mainCtx.fillStyle = ant.state === 1 ? '#fbbf24' : '#ffffff';
             mainCtx.fillRect(ax, ay, Math.max(2, pixelScale), Math.max(2, pixelScale));
             mainCtx.strokeStyle = '#f43f5e';
             mainCtx.lineWidth = 1.5;
@@ -1143,7 +1229,7 @@
       if (!isInitialClick && cellKey === lastPaintedCell) return;
       lastPaintedCell = cellKey;
 
-      if (state.engine === 'langton') {
+      if (state.engine === 'langton' || state.engine === 'stateturmite') {
         if (isOpenWorld) {
           setOpenCell(state.openChunks, gx, gy, getOpenCell(state.openChunks, gx, gy) === 0 ? 1 : 0);
         } else {
@@ -1245,6 +1331,50 @@
       }
     }
 
+    function renderStateTurmiteTable() {
+      const container = document.getElementById('stateturmite-table');
+      if (!container) return;
+      container.innerHTML = '';
+      const stateNames = ['A', 'B'];
+      const cellNames = ['0 (Empty)', '1 (Mark)'];
+      for (let s = 0; s < 2; s++) {
+        for (let c = 0; c < 2; c++) {
+          const rule = state.stateTurmiteTable[s][c];
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-1 px-2 py-1 rounded bg-[#0b0e14] border border-[#242e40]';
+          row.innerHTML = `
+            <span class="text-slate-300 w-24 shrink-0">${stateNames[s]} &times; ${cellNames[c]}</span>
+            <select data-s="${s}" data-c="${c}" data-k="write" class="st-sel bg-[#121620] border border-[#2d3a52] rounded px-1 py-0.5 text-cyan-300">
+              <option value="0" ${rule.write === 0 ? 'selected' : ''}>W:0</option>
+              <option value="1" ${rule.write === 1 ? 'selected' : ''}>W:1</option>
+            </select>
+            <select data-s="${s}" data-c="${c}" data-k="turn" class="st-sel bg-[#121620] border border-[#2d3a52] rounded px-1 py-0.5 text-amber-300">
+              <option value="L" ${rule.turn === 'L' ? 'selected' : ''}>L</option>
+              <option value="R" ${rule.turn === 'R' ? 'selected' : ''}>R</option>
+              <option value="F" ${rule.turn === 'F' ? 'selected' : ''}>F</option>
+              <option value="U" ${rule.turn === 'U' ? 'selected' : ''}>U</option>
+            </select>
+            <select data-s="${s}" data-c="${c}" data-k="next" class="st-sel bg-[#121620] border border-[#2d3a52] rounded px-1 py-0.5 text-emerald-300">
+              <option value="0" ${rule.next === 0 ? 'selected' : ''}>&rarr;A</option>
+              <option value="1" ${rule.next === 1 ? 'selected' : ''}>&rarr;B</option>
+            </select>
+          `;
+          container.appendChild(row);
+        }
+      }
+      container.querySelectorAll('.st-sel').forEach(sel => {
+        sel.addEventListener('change', (e) => {
+          const s = parseInt(e.target.dataset.s, 10);
+          const c = parseInt(e.target.dataset.c, 10);
+          const k = e.target.dataset.k;
+          state.stateTurmiteTable[s][c][k] = k === 'turn' ? e.target.value : parseInt(e.target.value, 10);
+          state.stateTurmitePreset = 'custom';
+          document.getElementById('select-stateturmite-preset').value = 'custom';
+          initSimulation(state.lastModeWasBlank);
+        });
+      });
+    }
+
     function updateMetrics() {
       document.getElementById('tick-counter').textContent = state.ticks.toLocaleString();
       if (state.boundary === 'open') {
@@ -1257,7 +1387,7 @@
       }
 
       let agentCount = 0;
-      if (state.engine === 'langton' || state.engine === 'turmite') agentCount = state.ants.length;
+      if (state.engine === 'langton' || state.engine === 'turmite' || state.engine === 'stateturmite') agentCount = state.ants.length;
       else if (state.engine === 'dragon') agentCount = state.dragons.length;
       else if (state.engine === 'life' || state.engine === 'rps') {
         if (state.boundary === 'open') {
@@ -1275,6 +1405,7 @@
       const hints = {
         langton: 'Click or drag on any tile to flip cell states',
         turmite: 'Click or drag on any tile to cycle state commands',
+        stateturmite: 'Click or drag on any tile to flip cell states (State A=white, State B=amber)',
         life: 'Click or drag on any tile to paint live cells',
         dragon: 'Click on any tile to spawn a new dragon walker',
         rps: 'Click or drag to paint predator patches'
@@ -1287,10 +1418,10 @@
       document.querySelectorAll('.engine-btn').forEach(btn => {
         const active = btn.dataset.engine === newEngine;
         btn.className = active
-          ? 'engine-btn py-1.5 px-2 rounded text-left text-[11px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200' + (btn.dataset.engine === 'life' ? ' col-span-2' : '')
-          : 'engine-btn py-1.5 px-2 rounded text-left text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500' + (btn.dataset.engine === 'life' ? ' col-span-2' : '');
+          ? 'engine-btn py-1.5 px-2 rounded text-left text-[11px] font-medium border transition bg-cyan-500/20 border-cyan-400/60 text-cyan-200'
+          : 'engine-btn py-1.5 px-2 rounded text-left text-[11px] font-medium border transition bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500';
       });
-      ['langton', 'turmite', 'life'].forEach(id => {
+      ['langton', 'turmite', 'stateturmite', 'life'].forEach(id => {
         document.getElementById(`params-${id}`).classList.toggle('hidden', id !== newEngine);
       });
       const shouldBlank = newEngine === 'life' ? false : state.lastModeWasBlank;
@@ -1401,6 +1532,21 @@
         initSimulation(state.lastModeWasBlank);
       });
 
+      document.getElementById('select-stateturmite-preset').addEventListener('change', (e) => {
+        const key = e.target.value;
+        state.stateTurmitePreset = key;
+        if (STATE_TURMITE_PRESETS[key]) {
+          state.stateTurmiteTable = STATE_TURMITE_PRESETS[key].map(row => row.map(c => ({ ...c })));
+          renderStateTurmiteTable();
+          initSimulation(state.lastModeWasBlank);
+        }
+      });
+      document.getElementById('slider-stateturmite-ants').addEventListener('input', (e) => {
+        state.stateTurmiteAnts = parseInt(e.target.value, 10);
+        document.getElementById('val-stateturmite-ants').textContent = state.stateTurmiteAnts;
+        initSimulation(state.lastModeWasBlank);
+      });
+
       document.getElementById('select-life-preset').addEventListener('change', (e) => parseLifeRule(e.target.value));
 
       document.getElementById('select-grid-size').addEventListener('change', (e) => {
@@ -1490,6 +1636,7 @@
       window.ToysRuntime.Theme.initButton(document.getElementById('btn-theme'));
       allocateBuffers();
       renderSwatches();
+      renderStateTurmiteTable();
       bindEvents();
       handleResize();
       initSimulation(true);

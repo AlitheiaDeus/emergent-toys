@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BML Traffic Jam // Emergent Toys</title>
+  <title>Excitable Media // Emergent Toys</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./shared/theme.css" />
-  <script src="./shared/runtime.js"></script>
+  <link rel="stylesheet" href="../shared/theme.css" />
+  <script src="../shared/runtime.js"></script>
 </head>
 <body class="flex flex-col md:flex-row h-screen w-screen bg-[#07080b] text-slate-200 overflow-hidden">
   <aside class="w-full md:w-[310px] md:min-w-[310px] md:max-w-[310px] h-[44vh] md:h-full bg-[#0d1017] border-b md:border-b-0 md:border-r border-[#1f2735] flex flex-col z-20 shrink-0">
     <div class="px-3.5 py-2.5 border-b border-[#1f2735] flex items-center justify-between bg-[#0a0d13]">
       <div class="flex items-center gap-2">
-        <a href="./index.html" class="px-2 py-1 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#263042] text-[10px] font-mono-code text-slate-300 transition">&larr; Hub</a>
-        <span class="text-xs font-bold tracking-wider uppercase text-slate-100">BML Traffic</span>
+        <a href="../index.html" class="px-2 py-1 rounded bg-[#171c28] hover:bg-[#1f273a] border border-[#263042] text-[10px] font-mono-code text-slate-300 transition">&larr; Hub</a>
+        <span class="text-xs font-bold tracking-wider uppercase text-slate-100">Excitable Media</span>
       </div>
       <button id="btn-theme" class="theme-btn">Theme: Chalk</button>
     </div>
@@ -37,31 +37,33 @@
             <label for="slider-speed" class="text-slate-400">Speed</label>
             <span id="val-speed" class="font-mono-code text-cyan-300">1x</span>
           </div>
-          <input id="slider-speed" type="range" min="-2" max="4" step="1" value="0" class="w-full" />
+          <input id="slider-speed" type="range" min="-2" max="3" step="1" value="0" class="w-full" />
         </div>
       </section>
 
       <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-3">
-        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Traffic Density</span>
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Excitation Rule</span>
         <div class="space-y-1">
           <div class="flex justify-between text-[11px]">
-            <label for="slider-density" class="text-slate-400">Car Density</label>
-            <span id="val-density" class="font-mono-code text-amber-300">34%</span>
+            <label for="slider-cooldown" class="text-slate-400">Refractory Cooldown</label>
+            <span id="val-cooldown" class="font-mono-code text-amber-300">6 ticks</span>
           </div>
-          <input id="slider-density" type="range" min="8" max="75" value="34" class="w-full" />
+          <input id="slider-cooldown" type="range" min="2" max="14" value="6" class="w-full" />
         </div>
         <div class="space-y-1">
           <div class="flex justify-between text-[11px]">
-            <label for="slider-ratio" class="text-slate-400">East (Red) / North (Blue)</label>
-            <span id="val-ratio" class="font-mono-code text-slate-200">50 / 50</span>
+            <label for="slider-thresh" class="text-slate-400">Trigger Threshold</label>
+            <span id="val-thresh" class="font-mono-code text-rose-300">1 neighbor</span>
           </div>
-          <input id="slider-ratio" type="range" min="10" max="90" value="50" class="w-full" />
+          <input id="slider-thresh" type="range" min="1" max="3" value="1" class="w-full" />
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button data-nbr="4" class="nbr-btn py-1.5 px-2 rounded text-[10px] font-medium border bg-cyan-500/20 border-cyan-400/60 text-cyan-200">4-Way (Ortho)</button>
+          <button data-nbr="8" class="nbr-btn py-1.5 px-2 rounded text-[10px] font-medium border bg-[#171c28] border-[#252f42] text-slate-300">8-Way (Moore)</button>
         </div>
         <div class="grid grid-cols-2 gap-1.5 pt-1">
-          <button data-preset="24" class="preset-btn py-1 px-2 rounded text-[10px] font-medium border bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Free Flow (24%)</button>
-          <button data-preset="34" class="preset-btn py-1 px-2 rounded text-[10px] font-medium border bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Critical (34%)</button>
-          <button data-preset="44" class="preset-btn py-1 px-2 rounded text-[10px] font-medium border bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Gridlock (44%)</button>
-          <button data-preset="55" class="preset-btn py-1 px-2 rounded text-[10px] font-medium border bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Frozen (55%)</button>
+          <button data-preset="soup" class="preset-btn py-1 px-2 rounded text-[10px] font-medium border bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Spiral Soup</button>
+          <button data-preset="clear" class="preset-btn py-1 px-2 rounded text-[10px] font-medium border bg-[#171c28] border-[#252f42] text-slate-300 hover:border-slate-500">Clear + Spark</button>
         </div>
       </section>
 
@@ -70,9 +72,8 @@
         <div class="space-y-1">
           <label for="select-grid" class="block text-[10px] text-slate-400">Grid Size</label>
           <select id="select-grid" class="w-full bg-[#0b0e14] border border-[#263042] rounded px-2 py-1 text-xs font-mono-code text-slate-200">
-            <option value="64">64 &times; 64</option>
-            <option value="96" selected>96 &times; 96</option>
-            <option value="128">128 &times; 128</option>
+            <option value="96">96 &times; 96</option>
+            <option value="128" selected>128 &times; 128</option>
             <option value="192">192 &times; 192</option>
           </select>
         </div>
@@ -91,30 +92,19 @@
 
       <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2">
         <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Paint Brush</span>
-        <div class="grid grid-cols-4 gap-1">
-          <button data-brush="1" class="brush-btn py-1.5 px-1 rounded text-[10px] font-medium border bg-rose-500/20 border-rose-400/60 text-rose-200">East</button>
-          <button data-brush="2" class="brush-btn py-1.5 px-1 rounded text-[10px] font-medium border bg-[#171c28] border-[#252f42] text-slate-300">North</button>
-          <button data-brush="3" class="brush-btn py-1.5 px-1 rounded text-[10px] font-medium border bg-[#171c28] border-[#252f42] text-slate-300">Block</button>
-          <button data-brush="0" class="brush-btn py-1.5 px-1 rounded text-[10px] font-medium border bg-[#171c28] border-[#252f42] text-slate-300">Clear</button>
-        </div>
-      </section>
-
-      <section class="bg-[#121620] border border-[#1f2735] rounded-lg p-3 space-y-2">
-        <div class="flex justify-between text-[11px]">
-          <span class="text-slate-400">Flow Rate</span>
-          <span id="val-flow" class="font-mono-code text-emerald-300">100%</span>
-        </div>
-        <div class="w-full h-1.5 rounded bg-[#0b0e14] overflow-hidden border border-[#1f2735]">
-          <div id="bar-flow" class="h-full bg-emerald-400 transition-all duration-150" style="width: 100%"></div>
+        <div class="grid grid-cols-3 gap-1">
+          <button data-brush="spark" class="brush-btn py-1.5 px-1 rounded text-[10px] font-medium border bg-cyan-500/20 border-cyan-400/60 text-cyan-200">Spark</button>
+          <button data-brush="wall" class="brush-btn py-1.5 px-1 rounded text-[10px] font-medium border bg-[#171c28] border-[#252f42] text-slate-300">Wall</button>
+          <button data-brush="erase" class="brush-btn py-1.5 px-1 rounded text-[10px] font-medium border bg-[#171c28] border-[#252f42] text-slate-300">Erase</button>
         </div>
         <div class="grid grid-cols-2 gap-1.5 pt-1 text-[10px] font-mono-code">
-          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-rose-500 inline-block"></span><span class="text-slate-300">East Car (Even)</span></div>
-          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-sky-400 inline-block"></span><span class="text-slate-300">North Car (Odd)</span></div>
-          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-slate-500 inline-block"></span><span class="text-slate-300">Roadblock</span></div>
-          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-[#0b0e14] border border-[#263042] inline-block"></span><span class="text-slate-300">Empty Road</span></div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-cyan-400 inline-block"></span><span class="text-slate-300">Firing (1)</span></div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-teal-700 inline-block"></span><span class="text-slate-300">Cooling (2..K)</span></div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-[#090b10] border border-[#263042] inline-block"></span><span class="text-slate-300">Resting (0)</span></div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-slate-600 inline-block"></span><span class="text-slate-300">Wall</span></div>
         </div>
         <p class="text-[10px] text-slate-500 leading-relaxed pt-1">
-          Cars step forward when the tile ahead is empty, or wait if blocked. On Cube Net, cars rotate across seams.
+          Resting cells fire when touching an excited neighbor, then cool down before they can fire again—forming rotating spiral waves.
         </p>
       </section>
     </div>
@@ -125,26 +115,26 @@
   </main>
 
   <script>
-    const { cyrb128, mulberry32, packRGBA, CubeNet, Theme, createCamera, createCube3DViewer, createSafetyController, createSparseGrid, computeTopologyLayout } = window.ToysRuntime;
+    const { cyrb128, mulberry32, packRGBA, hslToRgb, CubeNet, Theme, createCamera, createCube3DViewer, createSafetyController, createSparseGrid, computeTopologyLayout } = window.ToysRuntime;
 
+    const WALL = 255;
     const state = {
-      gridSize: 96,
-      boundary: 'cross5', // 'terrarium' | 'open' | 'infinite3x3' | 'cross5' | 'cubenet'
-      density: 0.34,
-      eastRatio: 0.5,
-      speed: 3,
+      gridSize: 128,
+      boundary: 'cross5',
+      cooldown: 6,
+      thresh: 1,
+      nbr: 4,
+      speed: 4,
       running: true,
       ticks: 0,
-      brush: 1,
-      flowRate: 100,
+      brush: 'spark',
       grid: null,
       gridNext: null,
       cubeGrids: null,
       cubeGridsNext: null,
-      openGrid: createSparseGrid(32)
+      openGrid: createSparseGrid(32),
+      openNext: createSparseGrid(32)
     };
-    const DX = [0, 1, 0, -1];
-    const DY = [-1, 0, 1, 0];
 
     const mainCanvas = document.getElementById('sim-canvas');
     const mainCtx = mainCanvas.getContext('2d');
@@ -167,10 +157,7 @@
         ? { ox: tileLayout.centerRect.x, oy: tileLayout.centerRect.y, w: tileLayout.tileSize, h: tileLayout.tileSize }
         : null
     );
-
-    const safety = createSafetyController({
-      onAutoPause: () => setRunning(false)
-    });
+    const safety = createSafetyController({ onAutoPause: () => setRunning(false) });
 
     function allocate() {
       const N = state.gridSize * state.gridSize;
@@ -185,93 +172,112 @@
       cubeCanvases.forEach(c => { c.width = state.gridSize; c.height = state.gridSize; });
     }
 
-    function seedCars() {
-      const rng = mulberry32(cyrb128(`BML-${Date.now()}-${Math.random()}`)[0]);
+    function seed(mode = 'soup') {
+      const rng = mulberry32(cyrb128(`EXC-${Date.now()}-${Math.random()}`)[0]);
       state.ticks = 0;
-      // Encoding: 0 = empty, 1..4 = Red (dir 0..3), 5..8 = Blue (dir 0..3), 9 = Wall
+      const S = state.gridSize;
       const fill = (arr) => {
-        for (let i = 0; i < arr.length; i++) {
-          if (rng() < state.density) {
-            arr[i] = rng() < state.eastRatio ? (1 + 1) : (5 + 0); // Red=East(1), Blue=North(0)
-          } else {
-            arr[i] = 0;
+        arr.fill(0);
+        if (mode === 'clear') return;
+        // Seed clean broken wave arcs (excited front backed by refractory tail) -> calm rotating spirals
+        const arcs = 5;
+        for (let a = 0; a < arcs; a++) {
+          const cx = Math.floor(S * 0.2 + rng() * S * 0.6);
+          const cy = Math.floor(S * 0.2 + rng() * S * 0.6);
+          const len = Math.floor(S * 0.14);
+          const horiz = rng() < 0.5;
+          for (let k = -len; k <= len; k++) {
+            const x = (cx + (horiz ? k : 0) + S) % S;
+            const y = (cy + (horiz ? 0 : k) + S) % S;
+            arr[y * S + x] = 1;
+            const bx = (x + (horiz ? 0 : 1) + S) % S;
+            const by = (y + (horiz ? 1 : 0) + S) % S;
+            arr[by * S + bx] = 2;
+            const bx2 = (x + (horiz ? 0 : 2) + S) % S;
+            const by2 = (y + (horiz ? 2 : 0) + S) % S;
+            arr[by2 * S + bx2] = Math.min(state.cooldown, 3);
           }
         }
       };
       if (state.boundary === 'open') {
-        const S = state.gridSize;
-        const half = Math.floor(S / 2);
         state.openGrid.clear(S);
-        for (let y = -half; y < half; y++) {
-          for (let x = -half; x < half; x++) {
-            if (rng() < state.density) {
-              state.openGrid.set(x, y, rng() < state.eastRatio ? 2 : 5);
+        if (mode !== 'clear') {
+          const half = Math.floor(S / 2);
+          for (let a = 0; a < 5; a++) {
+            const cx = Math.floor(-half * 0.6 + rng() * S * 0.6);
+            const cy = Math.floor(-half * 0.6 + rng() * S * 0.6);
+            const len = Math.floor(S * 0.14);
+            const horiz = rng() < 0.5;
+            for (let k = -len; k <= len; k++) {
+              const x = cx + (horiz ? k : 0), y = cy + (horiz ? 0 : k);
+              state.openGrid.set(x, y, 1);
+              state.openGrid.set(x + (horiz ? 0 : 1), y + (horiz ? 1 : 0), 2);
+              state.openGrid.set(x + (horiz ? 0 : 2), y + (horiz ? 2 : 0), Math.min(state.cooldown, 3));
             }
           }
         }
-      } else if (state.boundary === 'cubenet') {
-        state.cubeGrids.forEach(fill);
-      } else {
-        fill(state.grid);
-      }
-      state.flowRate = 100;
-      updateMetrics();
+      } else if (state.boundary === 'cubenet') state.cubeGrids.forEach(fill);
+      else fill(state.grid);
+      document.getElementById('val-ticks').textContent = 'Tick 0';
       render();
     }
 
-    function stepBml() {
+    function stepExcitable() {
       const S = state.gridSize;
-      const moveRed = (state.ticks % 2 === 0);
-      let totalOfTurn = 0;
-      let movedOfTurn = 0;
+      const maxState = state.cooldown;
+      const thresh = state.thresh;
+      const is8 = state.nbr === 8;
 
       if (state.boundary === 'open') {
         const b = state.openGrid.bounds();
-        const minX = Math.max(b.minX, -400), maxX = Math.min(b.maxX, 400);
-        const minY = Math.max(b.minY, -400), maxY = Math.min(b.maxY, 400);
-        const moves = [];
+        const minX = Math.max(b.minX - 1, -320), maxX = Math.min(b.maxX + 1, 320);
+        const minY = Math.max(b.minY - 1, -320), maxY = Math.min(b.maxY + 1, 320);
+        state.openNext.clear(S);
         for (let y = minY; y <= maxY; y++) {
           for (let x = minX; x <= maxX; x++) {
             const v = state.openGrid.get(x, y);
-            if (v === 0 || v === 9) continue;
-            const isRed = v <= 4;
-            if (isRed !== moveRed) continue;
-            totalOfTurn++;
-            const dir = isRed ? (v - 1) : (v - 5);
-            const nx = x + DX[dir], ny = y + DY[dir];
-            if (state.openGrid.get(nx, ny) === 0) {
-              moves.push([x, y, nx, ny, v]);
-              movedOfTurn++;
+            if (v === WALL) { state.openNext.set(x, y, WALL); continue; }
+            if (v > 0) {
+              if (v < maxState) state.openNext.set(x, y, v + 1);
+              continue;
             }
+            let excited = 0;
+            for (let dy = -1; dy <= 1; dy++) {
+              for (let dx = -1; dx <= 1; dx++) {
+                if (dx === 0 && dy === 0) continue;
+                if (!is8 && dx !== 0 && dy !== 0) continue;
+                if (state.openGrid.get(x + dx, y + dy) === 1) excited++;
+              }
+            }
+            if (excited >= thresh) state.openNext.set(x, y, 1);
           }
         }
-        for (let i = 0; i < moves.length; i++) {
-          const [x, y, nx, ny, v] = moves[i];
-          state.openGrid.set(x, y, 0);
-          state.openGrid.set(nx, ny, v);
-        }
+        const tmp = state.openGrid;
+        state.openGrid = state.openNext;
+        state.openNext = tmp;
       } else if (state.boundary === 'cubenet') {
-        for (let f = 0; f < 6; f++) state.cubeGridsNext[f].set(state.cubeGrids[f]);
         for (let f = 0; f < 6; f++) {
           const cur = state.cubeGrids[f];
+          const nxt = state.cubeGridsNext[f];
           for (let y = 0; y < S; y++) {
             for (let x = 0; x < S; x++) {
               const idx = y * S + x;
               const v = cur[idx];
-              if (v === 0 || v === 9) continue;
-              const isRed = v <= 4;
-              if (isRed !== moveRed) continue;
-              totalOfTurn++;
-              const dir = isRed ? (v - 1) : (v - 5);
-              const nx = x + DX[dir];
-              const ny = y + DY[dir];
-              const target = CubeNet.mapCell(f, nx, ny, S, true);
-              if (target && state.cubeGrids[target.face][target.y * S + target.x] === 0) {
-                const nextDir = (dir + (target.rot || 0)) % 4;
-                state.cubeGridsNext[f][idx] = 0;
-                state.cubeGridsNext[target.face][target.y * S + target.x] = isRed ? (1 + nextDir) : (5 + nextDir);
-                movedOfTurn++;
+              if (v === WALL) { nxt[idx] = WALL; continue; }
+              if (v > 0) {
+                nxt[idx] = v >= maxState ? 0 : v + 1;
+                continue;
               }
+              let excited = 0;
+              for (let dy = -1; dy <= 1; dy++) {
+                for (let dx = -1; dx <= 1; dx++) {
+                  if (dx === 0 && dy === 0) continue;
+                  if (!is8 && dx !== 0 && dy !== 0) continue;
+                  const t = CubeNet.mapCell(f, x + dx, y + dy, S, false);
+                  if (t && state.cubeGrids[t.face][t.y * S + t.x] === 1) excited++;
+                }
+              }
+              nxt[idx] = excited >= thresh ? 1 : 0;
             }
           }
         }
@@ -281,55 +287,68 @@
       } else {
         const cur = state.grid;
         const nxt = state.gridNext;
-        nxt.set(cur);
         const isBox = state.boundary === 'terrarium';
         for (let y = 0; y < S; y++) {
           for (let x = 0; x < S; x++) {
             const idx = y * S + x;
             const v = cur[idx];
-            if (v === 0 || v === 9) continue;
-            const isRed = v <= 4;
-            if (isRed !== moveRed) continue;
-            totalOfTurn++;
-            const dir = isRed ? (v - 1) : (v - 5);
-            let nx = x + DX[dir];
-            let ny = y + DY[dir];
-            if (isBox) {
-              if (nx < 0 || nx >= S || ny < 0 || ny >= S) continue;
-            } else {
-              nx = (nx + S) % S;
-              ny = (ny + S) % S;
+            if (v === WALL) { nxt[idx] = WALL; continue; }
+            if (v > 0) {
+              nxt[idx] = v >= maxState ? 0 : v + 1;
+              continue;
             }
-            const nIdx = ny * S + nx;
-            if (cur[nIdx] === 0) {
-              nxt[idx] = 0;
-              nxt[nIdx] = v;
-              movedOfTurn++;
+            let excited = 0;
+            for (let dy = -1; dy <= 1; dy++) {
+              for (let dx = -1; dx <= 1; dx++) {
+                if (dx === 0 && dy === 0) continue;
+                if (!is8 && dx !== 0 && dy !== 0) continue;
+                let nx = x + dx, ny = y + dy;
+                if (isBox) {
+                  if (nx < 0 || nx >= S || ny < 0 || ny >= S) continue;
+                } else {
+                  const wx = nx < 0 || nx >= S, wy = ny < 0 || ny >= S;
+                  if (state.boundary === 'cross5' && wx && wy) continue;
+                  nx = (nx + S) % S;
+                  ny = (ny + S) % S;
+                }
+                if (cur[ny * S + nx] === 1) excited++;
+              }
             }
+            nxt[idx] = excited >= thresh ? 1 : 0;
           }
         }
         state.grid = nxt;
         state.gridNext = cur;
       }
-
       state.ticks++;
-      if (totalOfTurn > 0) {
-        state.flowRate = Math.round((movedOfTurn / totalOfTurn) * 100);
-      }
     }
 
     function computeLayout() {
       tileLayout = computeTopologyLayout(state.boundary, mainCanvas.width, mainCanvas.height, 20);
     }
 
+    function buildPalette() {
+      const cBg = packRGBA(9, 11, 16, 255);
+      const maxS = state.cooldown;
+      const palette = [cBg];
+      for (let s = 1; s <= maxS; s++) {
+        if (s === 1) palette.push(packRGBA(34, 211, 238, 255));
+        else {
+          const t = (s - 1) / Math.max(1, maxS - 1);
+          const [r, g, b] = hslToRgb(185 + t * 50, 72 - t * 40, 42 - t * 30);
+          palette.push(packRGBA(r, g, b, 255));
+        }
+      }
+      return palette;
+    }
+
     function fillBuf(arr) {
-      const cBg = packRGBA(11, 14, 20, 255);
-      const cEast = packRGBA(244, 63, 94, 255);   // Rose/Red
-      const cNorth = packRGBA(56, 189, 248, 255); // Sky/Blue
-      const cWall = packRGBA(100, 116, 139, 255);
+      const cWall = packRGBA(71, 85, 105, 255);
+      const maxS = state.cooldown;
+      const palette = buildPalette();
       for (let i = 0; i < arr.length; i++) {
         const v = arr[i];
-        buf32[i] = v === 0 ? cBg : v <= 4 ? cEast : v <= 8 ? cNorth : cWall;
+        buf32[i] = v === WALL ? cWall : palette[v <= maxS ? v : 0];
       }
       offCtx.putImageData(imgData, 0, 0);
     }
@@ -360,26 +379,26 @@
           openImg = openCtx.createImageData(dim, dim);
           openBuf32 = new Uint32Array(openImg.data.buffer);
         }
-        const cBg = packRGBA(11, 14, 20, 255), cEast = packRGBA(244, 63, 94, 255), cNorth = packRGBA(56, 189, 248, 255), cWall = packRGBA(100, 116, 139, 255);
+        const cWall = packRGBA(71, 85, 105, 255), maxS = state.cooldown, palette = buildPalette();
         const step = vp.size / dim;
         for (let py = 0; py < dim; py++) {
           const wy = vp.y0 + Math.floor(py * step), row = py * dim;
           for (let px = 0; px < dim; px++) {
             const v = state.openGrid.get(vp.x0 + Math.floor(px * step), wy);
-            openBuf32[row + px] = v === 0 ? cBg : v <= 4 ? cEast : v <= 8 ? cNorth : cWall;
+            openBuf32[row + px] = v === WALL ? cWall : palette[v <= maxS ? v : 0];
           }
         }
         openCtx.putImageData(openImg, 0, 0);
         const t = tiles[0];
         mainCtx.drawImage(openCanvas, t.x, t.y, tileSize, tileSize);
-        mainCtx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+        mainCtx.strokeStyle = 'rgba(34, 211, 238, 0.35)';
         mainCtx.lineWidth = 1 / camera.zoom;
         mainCtx.strokeRect(t.x, t.y, tileSize, tileSize);
       } else if (state.boundary === 'cubenet') {
         for (const t of tiles) {
           fillBuf(state.cubeGrids[t.face]);
           mainCtx.drawImage(offscreen, t.x, t.y, tileSize, tileSize);
-          mainCtx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+          mainCtx.strokeStyle = 'rgba(34, 211, 238, 0.35)';
           mainCtx.lineWidth = 1 / camera.zoom;
           mainCtx.strokeRect(t.x, t.y, tileSize, tileSize);
         }
@@ -393,18 +412,12 @@
         mainCtx.globalAlpha = 1.0;
         const borderTile = tileLayout.centerRect || tiles[0];
         if (borderTile) {
-          mainCtx.strokeStyle = 'rgba(56, 189, 248, 0.4)';
+          mainCtx.strokeStyle = 'rgba(34, 211, 238, 0.4)';
           mainCtx.lineWidth = 1 / camera.zoom;
           mainCtx.strokeRect(borderTile.x, borderTile.y, tileSize, tileSize);
         }
       }
       mainCtx.restore();
-    }
-
-    function updateMetrics() {
-      document.getElementById('val-ticks').textContent = `Tick ${state.ticks.toLocaleString()}`;
-      document.getElementById('val-flow').textContent = `${state.flowRate}%`;
-      document.getElementById('bar-flow').style.width = `${state.flowRate}%`;
     }
 
     function setRunning(v) {
@@ -422,30 +435,31 @@
       const w = camera.screenToWorld(cx, cy);
       const { tileSize, tiles } = tileLayout;
       const S = state.gridSize;
-      const brushVal = state.brush === 1 ? 2 : state.brush === 2 ? 5 : state.brush === 3 ? 9 : 0;
       for (const t of tiles) {
         if (w.x >= t.x && w.x < t.x + tileSize && w.y >= t.y && w.y < t.y + tileSize) {
+          const val = state.brush === 'spark' ? 1 : (state.brush === 'wall' ? WALL : 0);
+          const r = state.brush === 'spark' ? 1 : 2;
           if (state.boundary === 'open') {
             const vp = state.openGrid.viewport(state.gridSize);
             const gx = vp.x0 + Math.floor(((w.x - t.x) / tileSize) * vp.size);
             const gy = vp.y0 + Math.floor(((w.y - t.y) / tileSize) * vp.size);
-            for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) state.openGrid.set(gx + dx, gy + dy, brushVal);
+            for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) state.openGrid.set(gx + dx, gy + dy, val);
           } else {
             const gx = Math.floor(((w.x - t.x) / tileSize) * S);
             const gy = Math.floor(((w.y - t.y) / tileSize) * S);
             const isCube = state.boundary === 'cubenet';
             const isTerr = state.boundary === 'terrarium';
-            for (let dy = -1; dy <= 1; dy++) {
-              for (let dx = -1; dx <= 1; dx++) {
+            for (let dy = -r; dy <= r; dy++) {
+              for (let dx = -r; dx <= r; dx++) {
                 if (isCube) {
                   const target = CubeNet.mapCell(t.face, gx + dx, gy + dy, S, false);
-                  if (target) state.cubeGrids[target.face][target.y * S + target.x] = brushVal;
+                  if (target) state.cubeGrids[target.face][target.y * S + target.x] = val;
                 } else if (isTerr) {
                   const px = gx + dx, py = gy + dy;
-                  if (px >= 0 && px < S && py >= 0 && py < S) state.grid[py * S + px] = brushVal;
+                  if (px >= 0 && px < S && py >= 0 && py < S) state.grid[py * S + px] = val;
                 } else {
                   const px = (gx + dx + S) % S, py = (gy + dy + S) % S;
-                  state.grid[py * S + px] = brushVal;
+                  state.grid[py * S + px] = val;
                 }
               }
             }
@@ -456,47 +470,48 @@
       }
     }
 
-    mainCanvas.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0 || e.altKey) return;
-      painting = true;
-      paintAt(e.clientX, e.clientY);
-    });
+    mainCanvas.addEventListener('pointerdown', (e) => { if (e.button === 0 && !e.altKey) { painting = true; paintAt(e.clientX, e.clientY); } });
     mainCanvas.addEventListener('pointermove', (e) => { if (painting) paintAt(e.clientX, e.clientY); });
     window.addEventListener('pointerup', () => { painting = false; });
 
     document.getElementById('btn-play').addEventListener('click', () => setRunning(!state.running));
-    document.getElementById('btn-step').addEventListener('click', () => { setRunning(false); stepBml(); updateMetrics(); render(); });
-    document.getElementById('btn-reset').addEventListener('click', seedCars);
+    document.getElementById('btn-step').addEventListener('click', () => {
+      setRunning(false);
+      stepExcitable();
+      document.getElementById('val-ticks').textContent = `Tick ${state.ticks.toLocaleString()}`;
+      render();
+    });
+    document.getElementById('btn-reset').addEventListener('click', () => seed('soup'));
     document.getElementById('slider-speed').addEventListener('input', (e) => {
       const exp = parseInt(e.target.value, 10);
       const mult = Math.pow(2, exp);
-      state.speed = 3 * mult;
+      state.speed = 4 * mult;
       const label = exp < 0 ? `1/${1 << (-exp)}x` : `${mult}x`;
       document.getElementById('val-speed').textContent = label;
     });
-    document.getElementById('slider-density').addEventListener('input', (e) => {
-      state.density = parseInt(e.target.value, 10) / 100;
-      document.getElementById('val-density').textContent = `${e.target.value}%`;
-      seedCars();
+    document.getElementById('slider-cooldown').addEventListener('input', (e) => {
+      state.cooldown = parseInt(e.target.value, 10);
+      document.getElementById('val-cooldown').textContent = `${state.cooldown} ticks`;
     });
-    document.getElementById('slider-ratio').addEventListener('input', (e) => {
-      const r = parseInt(e.target.value, 10);
-      state.eastRatio = r / 100;
-      document.getElementById('val-ratio').textContent = `${r} / ${100 - r}`;
-      seedCars();
+    document.getElementById('slider-thresh').addEventListener('input', (e) => {
+      state.thresh = parseInt(e.target.value, 10);
+      document.getElementById('val-thresh').textContent = `${state.thresh} neighbor${state.thresh > 1 ? 's' : ''}`;
     });
-    document.querySelectorAll('.preset-btn').forEach(btn => btn.addEventListener('click', () => {
-      const p = parseInt(btn.dataset.preset, 10);
-      state.density = p / 100;
-      document.getElementById('slider-density').value = p;
-      document.getElementById('val-density').textContent = `${p}%`;
-      seedCars();
+    document.querySelectorAll('.nbr-btn').forEach(btn => btn.addEventListener('click', () => {
+      state.nbr = parseInt(btn.dataset.nbr, 10);
+      document.querySelectorAll('.nbr-btn').forEach(b => {
+        const active = parseInt(b.dataset.nbr, 10) === state.nbr;
+        b.className = active
+          ? 'nbr-btn py-1.5 px-2 rounded text-[10px] font-medium border bg-cyan-500/20 border-cyan-400/60 text-cyan-200'
+          : 'nbr-btn py-1.5 px-2 rounded text-[10px] font-medium border bg-[#171c28] border-[#252f42] text-slate-300';
+      });
     }));
+    document.querySelectorAll('.preset-btn').forEach(btn => btn.addEventListener('click', () => seed(btn.dataset.preset)));
     document.getElementById('select-grid').addEventListener('change', (e) => {
       state.gridSize = parseInt(e.target.value, 10);
       allocate();
       computeLayout();
-      seedCars();
+      seed('soup');
     });
     document.querySelectorAll('.boundary-btn').forEach(btn => btn.addEventListener('click', () => {
       state.boundary = btn.dataset.boundary;
@@ -509,7 +524,7 @@
       document.getElementById('row-cube-3d').classList.toggle('hidden', state.boundary !== 'cubenet');
       cube3d.setVisible(state.boundary === 'cubenet' && useCube3D);
       computeLayout();
-      seedCars();
+      seed('soup');
     }));
     document.getElementById('check-cube-3d').addEventListener('change', (e) => {
       useCube3D = e.target.checked;
@@ -517,9 +532,9 @@
       render();
     });
     document.querySelectorAll('.brush-btn').forEach(btn => btn.addEventListener('click', () => {
-      state.brush = parseInt(btn.dataset.brush, 10);
+      state.brush = btn.dataset.brush;
       document.querySelectorAll('.brush-btn').forEach(b => {
-        const active = parseInt(b.dataset.brush, 10) === state.brush;
+        const active = b.dataset.brush === state.brush;
         b.className = active
           ? 'brush-btn py-1.5 px-1 rounded text-[10px] font-medium border bg-cyan-500/20 border-cyan-400/60 text-cyan-200'
           : 'brush-btn py-1.5 px-1 rounded text-[10px] font-medium border bg-[#171c28] border-[#252f42] text-slate-300';
@@ -552,8 +567,8 @@
         if (requested > 0) {
           const t0 = performance.now();
           const steps = safety.allowedSteps(requested);
-          for (let i = 0; i < steps; i++) stepBml();
-          updateMetrics();
+          for (let i = 0; i < steps; i++) stepExcitable();
+          document.getElementById('val-ticks').textContent = `Tick ${state.ticks.toLocaleString()}`;
           render();
           safety.recordFrameCost(performance.now() - t0);
         } else if (state.boundary === 'cubenet' && useCube3D) {
@@ -569,7 +584,7 @@
       Theme.initButton(document.getElementById('btn-theme'));
       allocate();
       handleResize();
-      seedCars();
+      seed('soup');
       requestAnimationFrame(loop);
     });
   </script>
